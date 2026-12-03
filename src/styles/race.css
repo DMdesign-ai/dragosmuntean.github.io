@@ -634,6 +634,7 @@ html.js [data-reveal].is-in {
 .arrow { display: inline-block; transition: translate var(--dur-fast) var(--ease); }
 a:hover .arrow--back, a:focus-visible .arrow--back { translate: -2px 0; }
 a:hover .arrow--fwd,  a:focus-visible .arrow--fwd  { translate: 2px 0; }
+a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .words .w, .count__n { animation: none; }
