@@ -24,7 +24,7 @@ const {
 
 const nav = [
   { label: 'Work',  href: '/work/'  },
-  { label: 'Labs',  href: '/labs/'  },
+  { label: 'AI Labs', href: '/labs/' },
   { label: 'Notes', href: '/notes/' },
   { label: 'About', href: '/about/' },
 ];
@@ -152,7 +152,7 @@ const path = Astro.url.pathname;
     font-weight: 600; letter-spacing: 0.2em; color: var(--fg);
   }
   .dochead__nav { display: flex; margin-right: auto; }
-  .dochead__link { letter-spacing: 0.12em; color: var(--fg-dim); }
+  .dochead__link { letter-spacing: 0.12em; color: var(--fg-dim); white-space: nowrap; }
   /* Hover fills the whole target, which shows how big it really is. */
   .dochead__mark:hover, .dochead__link:hover {
     color: var(--fg); background-color: var(--raise);
@@ -180,8 +180,14 @@ const path = Astro.url.pathname;
     .dochead__mark { margin-left: -0.375rem; }
     .dochead__out .arrow { display: none; }
   }
-  @media (max-width: 360px) {
+  /* "AI Labs" made the row longer: smaller type from 400px down, and
+     tighter padding on the narrowest phones, so it never wraps or scrolls. */
+  @media (max-width: 400px) {
     .dochead__mark, .dochead__link { font-size: var(--t-12); letter-spacing: 0.04em; }
+  }
+  @media (max-width: 340px) {
+    .dochead__mark, .dochead__link { padding-inline: 0.25rem; letter-spacing: 0.02em; }
+    .dochead__mark { margin-left: -0.25rem; }
   }
 
   /* No margin: every page's last band already carries its own padding, and a
