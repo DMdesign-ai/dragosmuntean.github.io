@@ -33,13 +33,13 @@ export const roles: Role[] = [
   {
     org: 'TWINT',
     logo: '/images/logos/twint.webp',
-    title: 'Senior UX Designer',
+    title: 'UX Designer, senior level',
     kind: 'Full-time',
     from: 'Sep 2025',
     to: 'Present',
     span: '1 yr',
     place: 'Zurich, CH',
-    note: 'Swiss payments. The work is under NDA and does not appear on this site.',
+    note: 'Swiss payments. TWINT has no title ladder; I work at senior level. The work is under NDA and does not appear on this site.',
     current: true,
   },
   {
