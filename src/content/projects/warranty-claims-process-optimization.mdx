@@ -1,50 +1,61 @@
 ---
 title: "Warranty Claims Process Optimization"
-description: "Claims were slow because they arrived incomplete. Validating the data at entry cut the back-and-forth, and the processing time with it."
+description: "Claims were slow because they arrived incomplete. I moved the checks into the form, and claims got processed 2.3× faster."
 date: 2024-06-01
 tags: ["UX Research", "Prototyping", "UI Design"]
 category: "work"
 company: "On"
 figure: "2.3× faster"
-role: "UX Designer"
+role: "Senior UX/UI Designer"
 impact:
   - "Claim processing 2.3× faster"
   - "Case-to-order ratio cut by 4.4×"
   - "Higher customer retention"
 ---
 
+{/* GAP: team (who else worked on it: PM, engineers, support leads?) and duration. Add as `team:` and `duration:` above and they show in the header. */}
+
 ## The problem
 
-A warranty claim is a customer telling you that something you sold them broke. On's process made that a slow conversation. Claims waited on manual validation, support answered the same corrections over and over, and the case-to-order ratio climbed high enough to strain the team.
+A warranty claim is a customer telling you that something you sold them broke. On's process turned that into a slow conversation. Claims waited on manual validation, support kept asking customers for the same missing details, and the case-to-order ratio climbed high enough to strain the team.
 
-## Where the time actually went
+## My role
 
-I mapped the existing journey end to end, looking for where claims stalled and where people abandoned them.
+{/* GAP: confirm this paragraph. It's my reading of your part, from your notes and the old text. */}
+I owned the research and the design of the new claim flow, on mobile and desktop.
 
-Most of the delay wasn't the decision. It was the round trips. A claim would arrive missing something, support would write back asking for it, and the clock started again. The customer found out their claim was incomplete two days after they'd stopped thinking about it.
+{/* GAP: who you worked with and who decided what. One sentence. */}
+
+## Where the time went
+
+I mapped the journey end to end, looking for where claims stalled and where customers gave up.
+
+Most of the delay came from round trips. A claim arrived missing something, support wrote back asking for it, and the clock started again. Customers found out their claim was incomplete two days after they'd stopped thinking about it.
 
 ## The fix
 
-Move the checking upstream. I designed flows that validate claim data as it's entered, so what reaches support is already complete. The customer learns what's missing while they're still looking at the form.
+I moved the checking into the form. The flow validates claim data as it's entered, so whatever reaches support is already complete, and customers see what's missing while they're still on the page.
 
-That removes work in both directions: fewer messages for support to send, fewer for the customer to answer.
+That removes work on both sides: fewer messages for support to send, fewer for customers to answer.
 
-Prototypes went in front of real users, and the flow changed several times based on what they did with it.
+I tested prototypes with real users, and the flow changed several times based on what they did with it.
 
 <figure>
   <img src="/images/projects/warranty-claims-mobile.webp" alt="The full mobile warranty claim flow: eleven screens connected by arrows, running from the product page through sign-in and account creation, into the claim steps, including the error state shown when a purchase cannot be matched to an On order." />
-  <figcaption>The whole mobile flow, including the paths that fail. The screen on the right is the one that mattered most: what a customer sees when we cannot match their purchase.</figcaption>
+  <figcaption>The whole mobile flow, including the paths that fail. The screen on the right mattered most: what a customer sees when we can't match their purchase.</figcaption>
 </figure>
 
 <figure>
   <img src="/images/projects/warranty-claims-desktop.webp" alt="Two desktop states of the warranty claim form, showing the stepped contact and order sections beside a persistent claim summary, and the product picker separating items still under warranty from those that are not." />
-  <figcaption>On desktop the claim summary stays visible while you work. The product picker separates what is still covered from what is not, so nobody completes a claim that was never going to be accepted.</figcaption>
+  <figcaption>On desktop the claim summary stays visible while you work. The product picker separates what's still covered from what isn't, so nobody completes a claim that was never going to be accepted.</figcaption>
 </figure>
 
-## What changed
+## Results
 
-Processing became 2.3× faster, cutting the time on a claim to under half. The case-to-order ratio fell by 4.4×. Retention improved, because a claim resolved quickly is a customer who stays.
+Claims were processed 2.3× faster, under half the previous time. The case-to-order ratio fell by 4.4×. Retention went up too, because a claim resolved quickly keeps the customer.
+
+{/* GAP: over what period were these measured, and against what baseline? One line makes the numbers credible. Also: is there a retention number? */}
 
 ## What I took from it
 
-The win came from removing steps, not adding features. Every field that validates itself is a support conversation that never has to happen.
+The biggest gain came from removing steps. Every field that checks itself is a support conversation that never has to happen.
