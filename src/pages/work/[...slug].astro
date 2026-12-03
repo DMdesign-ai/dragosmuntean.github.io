@@ -2,8 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
-import Figure from '../../components/race/Figure.astro';
 import Quotes from '../../components/race/Quotes.astro';
+import Flow from '../../components/race/Flow.astro';
+import * as lucide from 'lucide-static';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -18,7 +19,10 @@ const d = entry.data;
 const quotesInBody = entry.body?.includes('<Quotes') ?? false;
 
 const year = d.date.getFullYear();
-const headline = d.figure;
+/* Outcome lines with their Lucide icons (used as published, inlined at build). */
+const outcomes = d.impact.map((i) =>
+  typeof i === 'string' ? { text: i, svg: null } : { text: i.text, svg: (lucide as Record<string, string>)[i.icon] ?? null },
+);
 ---
 
 <RaceLayout
@@ -30,11 +34,19 @@ const headline = d.figure;
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class="band casehero on-night">
-    <a class="back registry hit" href="/work/"><span class="arrow arrow--back" aria-hidden="true">←</span> Work</a>
-    <h1 class="casetitle words"><Words text={d.title} /></h1>
-    <p class="casedesc">{d.description}</p>
+    <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
+    <div class:list={['casetop', { 'casetop--flow': d.flow.length > 0 }]}>
+      <div>
+        <h1 class="casetitle words"><Words text={d.title} /></h1>
+        <p class="casedesc">{d.description}</p>
+      </div>
+      {d.flow.length > 0 && (
+        <div class="caseflow">
+          <Flow steps={d.flow} dir="down" label={`How ${d.title} works, step by step`} />
+        </div>
+      )}
+    </div>
     <dl class="specbar specbar--wide">
-      {headline && <div><dt>Headline</dt><dd class="is-now"><Figure value={headline} /></dd></div>}
       <div><dt>Role</dt><dd>{d.role}</dd></div>
       <div><dt>Company</dt><dd>{d.company}</dd></div>
       <div><dt>Year</dt><dd>{year}</dd></div>
@@ -48,8 +60,13 @@ const headline = d.figure;
   {d.impact.length > 0 && (
     <section class="band on-snow tight">
       <span class="registry">Outcome</span>
-      <ul class="impact">
-        {d.impact.map((line) => <li>{line}</li>)}
+      <ul class="impact" role="list">
+        {outcomes.map((o) => (
+          <li>
+            {o.svg && <span class="impact__icon" aria-hidden="true" set:html={o.svg} />}
+            <span class="impact__text">{o.text}</span>
+          </li>
+        ))}
       </ul>
     </section>
   )}
@@ -96,15 +113,32 @@ const headline = d.figure;
   .casedesc {
     font-size: var(--t-lead); line-height: 1.5; color: var(--fg-dim); margin-bottom: var(--s12);
   }
-
-  .impact { list-style: none; padding: 0; margin: var(--s4) 0 0;
-            display: grid; gap: 1px; background: var(--rule);
-            border-block: 1px solid var(--rule); }
-  .impact li {
-    background: var(--ground); padding: var(--s4) 0;
-    font-family: var(--f-display); font-size: var(--t-h3); font-weight: 500;
-    letter-spacing: -0.012em; max-width: none;
+  /* Title and description on the left, the real flow on the right. */
+  .casetop--flow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s12); align-items: start; }
+  .caseflow {
+    padding: var(--s8); border-radius: var(--r-lg);
+    background: var(--raise); border: 1px solid var(--rule);
+    margin-bottom: var(--s12);
   }
+  @media (max-width: 900px) {
+    .casetop--flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .caseflow { padding: var(--s6); }
+  }
+
+  /* Outcome: three across, an icon beside each line. Stacks on a phone. */
+  .impact {
+    list-style: none; padding: 0; margin: var(--s4) 0 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6);
+  }
+  .impact li { display: flex; align-items: flex-start; gap: var(--s4); max-width: none; }
+  .impact__icon {
+    flex: none; display: grid; place-items: center;
+    width: 2.75rem; height: 2.75rem; border-radius: var(--r-md);
+    background: var(--raise); color: var(--fg);
+  }
+  .impact__icon :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
+  .impact__text { padding-top: 0.55rem; font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
+  @media (max-width: 760px) { .impact { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
 
 </style>
 </RaceLayout>

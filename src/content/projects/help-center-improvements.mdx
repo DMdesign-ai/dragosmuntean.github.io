@@ -9,10 +9,22 @@ figure: "Fewer support inquiries"
 role: "Senior UX/UI Designer"
 team: "Two designers, PM, developers"
 impact:
-  - "Fewer support inquiries about common issues"
-  - "More customers solved problems without contacting support"
-  - "Higher engagement and lower bounce rates on mobile"
+  - { text: "Fewer support inquiries about common issues", icon: MessageCircleOff }
+  - { text: "More customers solved problems without contacting support", icon: SearchCheck }
+  - { text: "Higher engagement and lower bounce rates on mobile", icon: Smartphone }
+flow:
+  - - label: "A question, usually on a phone"
+  - - { label: "Suggested searches", kind: check }
+    - { label: "Most-asked answers first", kind: check }
+    - { label: "Track or return as a guest", kind: check }
+  - - label: "Answer found"
+    - { label: "Contact support", kind: removed, tag: "Less often" }
+  - - { label: "Solved on their own", kind: result }
 ---
+
+import Flow from '../../components/race/Flow.astro';
+import Search from '../../components/race/graphics/Search.astro';
+
 
 {/* GAP: a number for any of the results (inquiry volume, self-service rate, bounce rate). Without one the results read as claims. */}
 
@@ -21,6 +33,19 @@ impact:
 On's help centre had grown one article at a time, and it was organised by which internal team owned each topic. Customers couldn't find answers that were already there, so they contacted support, and the support team spent a lot of time on questions the help centre already covered. Most visitors came on their phones, where it was even harder to use.
 
 We wanted customers to solve common problems on their own, so that fewer of them needed support.
+
+<div class="gfx gfx--narrow">
+  <Flow
+    dir="down"
+    label="Before: a customer has a question, the help centre is sorted by internal team, the answer isn't found, and they contact support."
+    steps={[
+      [{ label: "A question" }],
+      [{ label: "Help centre sorted by internal team" }],
+      [{ label: "Answer not found" }],
+      [{ label: "Contact support" }],
+    ]}
+  />
+</div>
 
 ## My role
 
@@ -49,6 +74,13 @@ On desktop there's more space, so the main things are all visible before you scr
 ## Results
 
 Fewer customers contacted support about common issues, because they found the answers themselves, and the support team had more time for complex cases. On mobile, engagement went up and the bounce rate went down.
+
+<Search
+  label="After: a customer types track my order, picks a suggested search, and gets the answer: where can I track the status of my order."
+  query="track my order"
+  suggestions={["track my order", "returns", "return policy"]}
+  answer="Where can I track the status of my order?"
+/>
 
 ## What I took from it
 

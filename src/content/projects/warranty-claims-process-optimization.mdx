@@ -9,14 +9,32 @@ figure: "2.3× faster"
 role: "Senior UX/UI Designer"
 team: "Post-purchase team: PM, developers, me"
 impact:
-  - "Claim processing 2.3× faster"
-  - "Case-to-order ratio cut by 4.4×"
-  - "Higher customer retention"
+  - { text: "Claim processing 2.3× faster", icon: Timer }
+  - { text: "Case-to-order ratio cut by 4.4×", icon: TrendingDown }
+  - { text: "Higher customer retention", icon: UserCheck }
+flow:
+  - - label: "Customer starts a claim"
+  - - { label: "Still under warranty", kind: check }
+    - { label: "Purchase matched to an order", kind: check }
+    - { label: "Nothing missing", kind: check }
+  - - label: "Complete claim reaches support"
+    - { label: "Support writes back for missing details", kind: removed, tag: "Removed" }
+  - - { label: "Claim processed", kind: result }
 ---
+
+import Loop from '../../components/race/graphics/Loop.astro';
+import FormChecks from '../../components/race/graphics/FormChecks.astro';
+import Bars from '../../components/race/graphics/Bars.astro';
+
 
 ## The problem
 
 When something broke, customers filed a warranty claim, and at On that process was slow. Claims waited for manual checks, support kept writing back to ask for missing details, and the case-to-order ratio got high enough to put real pressure on the team.
+
+<Loop
+  label="The old loop: a claim arrives incomplete, support writes back, the customer replies, and the claim waits again."
+  steps={["Claim arrives incomplete", "Support writes back", "Customer replies", "Claim waits again"]}
+/>
 
 ## My role
 
@@ -39,6 +57,16 @@ Most of the delay came from the back and forth. A claim came in with something m
 I moved the checks into the form. The flow checks the claim while the customer fills it in, so they see what's missing while they're still on the page, and what reaches support is already complete. Support has fewer emails to send, and customers have fewer to answer.
 
 I built several prototypes to work through what we had learned and tested them with real users. The flow changed a few times based on how people used it. The final version was built with On's design system, and where the existing components didn't cover what the flow needed, I worked on evolving them.
+
+<FormChecks
+  label="The new claim form checks each part as it is filled in: still under warranty, matched to an order, nothing missing. The claim that reaches support is complete."
+  fields={[
+    { label: "Product", check: "Still under warranty" },
+    { label: "Order", check: "Matched to an order" },
+    { label: "Details", check: "Nothing missing" },
+  ]}
+  done="Complete claim reaches support"
+/>
 
 ## Dealing with fraud
 
@@ -63,6 +91,14 @@ Not every claim was genuine. Some people bought fake products from third-party s
 ## Results
 
 Claims were processed 2.3× faster, in less than half the time they used to take. The case-to-order ratio went down by 4.4×. Retention went up as well, since customers whose claim is solved quickly are more likely to stay.
+
+<Bars
+  label="Before and after: claims processed 2.3 times faster, and the case-to-order ratio 4.4 times lower."
+  rows={[
+    { label: "Time to process a claim", ratio: 2.3, result: "2.3× faster" },
+    { label: "Case-to-order ratio", ratio: 4.4, result: "4.4× lower" },
+  ]}
+/>
 
 ## What I'd do differently
 

@@ -1,0 +1,112 @@
+---
+/**
+ * A claim form that checks itself, one field at a time: the field's value
+ * fills in as a short lime-mist bar, a shimmering "Checking…" shows beside
+ * it, then a tick and the check's name, and the field's border turns lime.
+ * After the last field, the result line appears. Plays once on first sight;
+ * drawn finished under reduced motion. Plain CSS: no JavaScript beyond the
+ * shared in-view helper. The form is recreated for the illustration; it is
+ * not the real one.
+ */
+interface Props { fields: { label: string; check: string }[]; done: string; label: string }
+const { fields, done, label } = Astro.props;
+---
+<div class="gfx fc" role="img" aria-label={label}>
+  <div class="fc__card">
+    {fields.map((f, i) => (
+      <div class="fc__row" style={`--i:${i}`}>
+        <span class="fc__label">{f.label}</span>
+        <span class="fc__line">
+          <span class="fc__field"><span class="fc__fill"></span></span>
+          <span class="fc__status">
+            <span class="fc__checking" aria-hidden="true">Checking…</span>
+            <span class="fc__pass"><span class="fc__tick" aria-hidden="true">✓</span>{f.check}</span>
+          </span>
+        </span>
+      </div>
+    ))}
+    <span class="fc__done" style={`--i:${fields.length}`}><span aria-hidden="true">→</span> {done}</span>
+  </div>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.fc', 0.4);
+</script>
+
+<style>
+  /* Card as wide as its content, centred; one left edge inside. Fields share
+     one width, so the status column lines up. */
+  .fc { --step: 1400ms; --start: 300ms; display: flex; justify-content: center; }
+  .fc__card {
+    width: fit-content; max-width: 100%;
+    padding: var(--s6); display: grid; gap: var(--s4); justify-items: start;
+    background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r-md);
+  }
+  .fc__row { display: grid; gap: var(--s1); }
+  .fc__label { font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
+  .fc__line { display: flex; align-items: center; gap: var(--s4); }
+  @media (max-width: 560px) { .fc__line { flex-wrap: wrap; } }
+  .fc__field {
+    flex: none; display: flex; align-items: center; padding-inline: var(--s3);
+    width: 18rem; max-width: 100%; height: 2.5rem; box-sizing: border-box;
+    border: 1px solid var(--rule); border-radius: var(--r-sm);
+  }
+  .fc__fill { display: block; height: 0.5rem; width: 62%; border-radius: 999px; background: linear-gradient(90deg, #E4F2C8, #A8E24C); transform-origin: left; }
+  /* "Checking…" and the result share one slot. */
+  .fc__status { display: grid; min-width: 12rem; align-items: center; }
+  .fc__status > * { grid-area: 1 / 1; }
+  .fc__checking {
+    font-size: var(--t-14); font-weight: 600;
+    background: linear-gradient(90deg, var(--fg-dim) 35%, var(--fg) 50%, var(--fg-dim) 65%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .fc__pass { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-14); font-weight: 600; white-space: nowrap; }
+  .fc__tick { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--fg); color: var(--ground); font-size: 0.7rem; font-weight: 700; }
+  .fc__done { margin-top: var(--s2); font-size: var(--t-body); font-weight: 600; }
+
+  /* Finished state, for no JavaScript and reduced motion. */
+  .fc__checking { opacity: 0; }
+  .fc__field { border-color: color-mix(in srgb, var(--hivis) 70%, var(--rule)); }
+
+  /* --- the sequence: field i starts at --start + i × --step --- */
+  :global(html.js) .fc .fc__fill { transform: scaleX(0); }
+  :global(html.js) .fc .fc__pass { opacity: 0; transform: translateX(-6px); }
+  :global(html.js) .fc .fc__field { border-color: var(--rule); }
+  :global(html.js) .fc .fc__done { opacity: 0; transform: translateY(4px); }
+
+  :global(html.js) .fc.is-in .fc__fill {
+    transform: none; transition: transform 900ms var(--ease);
+    transition-delay: calc(var(--start) + var(--i) * var(--step));
+  }
+  /* Shows while the field is checked (about 1.1 s), shimmering. */
+  :global(html.js) .fc.is-in .fc__checking {
+    animation:
+      fcChecking 1100ms linear calc(var(--start) + var(--i) * var(--step)) forwards,
+      fcShimmer 1200ms linear infinite;
+  }
+  :global(html.js) .fc.is-in .fc__pass {
+    opacity: 1; transform: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition-delay: calc(var(--start) + var(--i) * var(--step) + 1100ms);
+  }
+  :global(html.js) .fc.is-in .fc__field {
+    border-color: color-mix(in srgb, var(--hivis) 70%, var(--rule));
+    transition: border-color var(--dur) var(--ease);
+    transition-delay: calc(var(--start) + var(--i) * var(--step) + 1100ms);
+  }
+  :global(html.js) .fc.is-in .fc__done {
+    opacity: 1; transform: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition-delay: calc(var(--start) + var(--i) * var(--step) + 200ms);
+  }
+  @keyframes fcChecking { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fcShimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .fc .fc__fill, :global(html.js) .fc .fc__pass, :global(html.js) .fc .fc__done { opacity: 1; transform: none; transition: none; }
+    :global(html.js) .fc .fc__field { border-color: color-mix(in srgb, var(--hivis) 70%, var(--rule)); transition: none; }
+    :global(html.js) .fc .fc__checking { animation: none; opacity: 0; }
+  }
+</style>

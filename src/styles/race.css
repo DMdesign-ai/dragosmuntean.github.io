@@ -116,6 +116,14 @@
      the fold. */
   --header-h: 3.5rem;   /* 56px: links fill it, so it is also the tap height */
 
+  /* --- corners ---
+     Rounded everywhere (Dec 2026). Three sizes: tiles and frames, media
+     and cards, small chips. Rules and rows stay straight: they are lines,
+     not boxes. */
+  --r-lg: 1.25rem;  /* 20px */
+  --r-md: 0.75rem;  /* 12px */
+  --r-sm: 0.375rem; /* 6px */
+
   /* --- motion ---
      One easing curve. Two durations. Nothing else. */
   --ease:     cubic-bezier(0.16, 1, 0.3, 1);
@@ -686,3 +694,24 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
   html.js [data-reveal] { opacity: 1; transform: none; filter: none; }
   .pacebar { display: none; }
 }
+
+/* ============================================================
+   CORNERS
+   Every box and every picture gets a radius. Outlines follow the
+   radius, so the image edge stays intact.
+   ============================================================ */
+.prose img, .prose video, .prose iframe,
+.logrow__peek img, .leadfig img { border-radius: var(--r-md); }
+.prose pre { border-radius: var(--r-md); }
+.prose code { border-radius: var(--r-sm); }
+.tag-nda { border-radius: 999px; padding-inline: var(--s3); }
+.role__logo, .client__logo { border-radius: var(--r-sm); }
+.exhibit__frame, .exhibit__play { border-radius: var(--r-lg); }
+.gcard, .demo, .entry { border-radius: var(--r-lg); }
+
+/* --- Graphics in case studies: one panel, same for every kind. --- */
+.gfx { margin: var(--s12) 0; padding: var(--s8) var(--s6); border-radius: var(--r-lg); background: var(--raise); }
+@media (max-width: 480px) { .gfx { padding: var(--s6) var(--s4); } }
+
+/* A graphic that should be as wide as its content, centred. */
+.gfx--narrow > * { max-width: 30rem; margin-inline: auto; }

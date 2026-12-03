@@ -10,6 +10,8 @@ interface Props {
   ground?: 'night' | 'snow';
   /** Registry code shown at the top right, e.g. "DOC RD-04 / WORK". */
   doc?: string;
+  /** Show the top menu. Off on the homepage, where the tiles are the menu. */
+  menu?: boolean;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
   description = 'Dragos Muntean, Senior Product Designer in Zurich. Product design at TWINT, previously On.',
   ground = 'night',
   doc = 'DOC RD-00',
+  menu = true,
 } = Astro.props;
 
 const nav = [
@@ -35,16 +38,17 @@ const path = Astro.url.pathname;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
+  <link rel="home" href="/" />
   <meta name="description" content={description} />
   <script is:inline>document.documentElement.classList.add('js');</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
-<body class={ground === 'night' ? 'on-night' : 'on-snow'}>
+<body class={`${ground === 'night' ? 'on-night' : 'on-snow'}${menu ? '' : ' no-menu'}`}>
 
   <a class="skip" href="#main">Skip to content</a>
   <div class="pacebar" aria-hidden="true"></div>
 
-  <header class={`dochead ${ground === 'night' ? 'on-night' : 'on-snow'}`}>
+  {menu && <header class={`dochead ${ground === 'night' ? 'on-night' : 'on-snow'}`}>
     <div class="dochead__in">
       <a class="dochead__mark" href="/">DM</a>
       <nav class="dochead__nav" aria-label="Primary">
@@ -55,7 +59,27 @@ const path = Astro.url.pathname;
       <a class="dochead__link dochead__out" href="https://www.linkedin.com/in/dragos-muntean/">LinkedIn<span class="arrow arrow--out" aria-hidden="true">↗</span></a>
       <span class="registry dochead__doc">{doc}</span>
     </div>
-  </header>
+  </header>}
+
+  <script is:inline define:vars={{ isHome: path === '/' }}>
+    // Back links marked data-back go to the homepage when that is where the
+    // visitor came from; otherwise they keep their own target (Work, Labs,
+    // Notes). Each page records, on leaving, whether it was the homepage.
+    (function () {
+      var store; try { store = sessionStorage; } catch (e) { return; }
+      var fromHome = store.getItem('dm-from') === 'home';
+      addEventListener('pagehide', function () { try { store.setItem('dm-from', isHome ? 'home' : 'page'); } catch (e) {} });
+      if (!fromHome || isHome) return;
+      var home = document.querySelector('link[rel="home"]');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[data-back]').forEach(function (a) {
+          a.href = home ? home.href : '/';
+          var label = a.querySelector('[data-back-label]');
+          if (label) label.textContent = 'Home';
+        });
+      });
+    })();
+  </script>
 
   <main id="main" tabindex="-1">
     <slot />
@@ -96,6 +120,7 @@ const path = Astro.url.pathname;
   </footer>
 
 <style>
+  :global(body.no-menu) { --header-h: 0px; }
   /* The header is a fixed height so the hero can subtract it exactly.
      Every link fills that height and carries real padding, so the visible
      control IS the target. The old version had 10px text with an invisible

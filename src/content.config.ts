@@ -19,7 +19,24 @@ const projects = defineCollection({
     duration: z.string().optional(),
     /** Who did the work with you, e.g. "Me, one researcher". */
     team: z.string().optional(),
-    impact: z.array(z.string()).default([]),
+    /** Outcome lines. Each may name a Lucide icon (its export name,
+        e.g. "Timer"); the case page shows them in a row of three. */
+    impact: z
+      .array(z.union([z.string(), z.object({ text: z.string(), icon: z.string() })]))
+      .default([]),
+    /** The real flow, drawn at the top of the case study. Steps run in
+        order; a step may hold several boxes. Facts only, from the text. */
+    flow: z
+      .array(
+        z.array(
+          z.object({
+            label: z.string(),
+            kind: z.enum(['step', 'check', 'removed', 'result']).default('step'),
+            tag: z.string().optional(),
+          }),
+        ),
+      )
+      .default([]),
     testimonials: z
       .array(
         z.object({
