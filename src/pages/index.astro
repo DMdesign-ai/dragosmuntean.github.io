@@ -283,9 +283,9 @@ const short: Record<string, string> = {
     -webkit-background-clip: text; background-clip: text; color: transparent;
     width: fit-content;
   }
-  .name__role { margin: var(--s4) 0 0; font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 500; }
+  .name__role { margin: var(--s4) 0 0; font-size: var(--t-lead); font-weight: 500; }
   .name__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s6); }
-  .name__lede { margin: 0; max-width: 26rem; font-size: var(--t-lead); line-height: 1.45; color: #C9CEC5; }
+  .name__lede { margin: 0; max-width: 24rem; font-size: var(--t-body); line-height: 1.5; color: #C9CEC5; }
   .name__pause {
     flex: none; background: rgba(14,16,15,0.6); color: var(--mist);
     border: 1px solid rgba(233,237,230,0.22); border-radius: 999px;
@@ -331,8 +331,12 @@ const short: Record<string, string> = {
     padding: var(--s4) var(--s6) var(--s6);
   }
   .case__meta { font-family: var(--f-mono); font-size: var(--t-12); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
-  .case__title { font-family: var(--f-display); font-weight: 600; font-size: 1.25rem; line-height: 1.15; }
-  .case__fig { font-family: var(--f-display); font-weight: 600; font-size: 1.125rem; color: var(--fig); }
+  /* Three steps from the site scale, each a different job: 12 mono label,
+     22 display title, 17 text result. Adjacent steps differ by at least
+     1.25x, and the result also changes face and weight, so it reads as data
+     under the title, not as a second headline. */
+  .case__title { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.01em; }
+  .case__fig { font-size: var(--t-body); font-weight: 600; line-height: 1.3; color: var(--fig); font-variant-numeric: tabular-nums; margin-top: var(--s1); }
 
   /* ---------- TWINT ---------- */
   .twint { padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); }
@@ -342,18 +346,19 @@ const short: Record<string, string> = {
     border: 1px solid currentColor; border-radius: 999px; padding: 0.3em 0.8em;
   }
   .twint__body { display: flex; flex-direction: column; gap: var(--s1); }
-  .twint__name { font-family: var(--f-display); font-weight: 600; font-size: 2rem; line-height: 1; }
-  .twint__role { font-size: 1rem; color: var(--fg-dim); }
+  .twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
+  .twint__role { font-size: var(--t-body); color: var(--fg-dim); }
 
   /* ---------- photo + LinkedIn ---------- */
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); min-height: 0; }
   .photo { display: grid; place-items: center; }
   .photo img { width: min(78%, 9.5rem); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; display: block; }
   .linkedin { padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; }
-  .linkedin__name { font-family: var(--f-display); font-weight: 600; font-size: 1.375rem; }
+  .linkedin__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3); }
   .linkedin__arrow { font-size: 2rem; line-height: 1; align-self: flex-end; transition: transform var(--dur-fast) var(--ease); }
   .linkedin:hover .linkedin__arrow { transform: translate(3px, -3px); }
   @media (max-width: 640px) { .pair { min-height: 10rem; } }
+  @media (max-width: 480px) { .name__foot { flex-direction: column; align-items: flex-start; } }
 
   /* ---------- shared tile head ---------- */
   .labs, .notes { display: flex; flex-direction: column; }
@@ -363,7 +368,7 @@ const short: Record<string, string> = {
   }
   .tile__title {
     display: inline-flex; align-items: baseline; gap: var(--s2);
-    font-family: var(--f-display); font-weight: 600; font-size: 1.25rem;
+    font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3);
     color: inherit; text-decoration: none; min-height: 2.75rem; align-items: center;
   }
   .count {
@@ -418,7 +423,7 @@ const short: Record<string, string> = {
   .fan__all {
     align-items: center; justify-content: center; aspect-ratio: 16 / 13;
     background: var(--hivis); color: var(--hivis-ink);
-    font-family: var(--f-display); font-weight: 600; font-size: 1.125rem;
+    font-family: var(--f-display); font-weight: 600; font-size: var(--t-body);
   }
   .fan__item--all { margin-inline-end: var(--s6); }
 
@@ -435,7 +440,7 @@ const short: Record<string, string> = {
     padding: var(--s3); color: inherit; text-decoration: none; border-radius: var(--r-sm);
   }
   .notes__list li:hover .note { background: rgba(0,0,0,0.045); }
-  .note__title { font-weight: 700; font-size: 1rem; line-height: 1.3;
+  .note__title { font-weight: 700; font-size: var(--t-body); line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note__sub { font-size: var(--t-14); color: var(--fg-dim);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
