@@ -296,7 +296,9 @@ ol.rows { list-style: none; margin-block: 0; padding-inline-start: 0; }
 
 /* --- Row beam: the one hover signal for "this opens".
        A short light runs once along the row's rule, on hover or keyboard
-       focus. Only rows with somewhere to go get it; static rows (the
+       focus, at an even speed: the beam is the one place the site
+       moves linearly, because the house curve front-loads it into a
+       flick too fast to see. Only rows with somewhere to go get it; static rows (the
        withheld TWINT entry) never do. Accent on night, ink on snow, via
        --accent-text, so it reads on either ground. Reduced motion: the
        global switch above cuts it to nothing. --- */
@@ -313,9 +315,9 @@ a.logrow::after {
   pointer-events: none;
 }
 @media (hover: hover) {
-  a.logrow:hover::after { animation: rowBeam var(--dur) var(--ease); }
+  a.logrow:hover::after { animation: rowBeam var(--dur) linear; }
 }
-a.logrow:focus-visible::after { animation: rowBeam var(--dur) var(--ease); }
+a.logrow:focus-visible::after { animation: rowBeam var(--dur) linear; }
 @keyframes rowBeam {
   from { opacity: 1; background-position: -50% 0; }
   to   { opacity: 1; background-position: 150% 0; }
@@ -587,7 +589,7 @@ html.js [data-reveal].is-in {
 /* ============================================================
    MOTION GRAMMAR
    One behaviour per component type, nowhere else:
-     list rows      fade in on enter (data-reveal), beam on hover   (above)
+     list rows      fade in on enter (data-reveal), beam on hover   (above; linear)
      section heads  fade in on enter (data-reveal)                  (above)
      page titles    words fade in on load, 80 ms apart              (.words)
      head figure    a leading number counts up once on load        (.count)
