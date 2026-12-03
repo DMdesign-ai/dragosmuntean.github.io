@@ -1,0 +1,38 @@
+---
+title: "A Design System in Plain Text"
+description: "We rewrote our design system as plain Markdown files, then built a sync where Figma changes arrive in Git as pull requests a person reviews."
+date: 2026-11-20
+tags: ["Design Systems", "AI", "Figma", "Git"]
+platform: "LinkedIn"
+url: "https://www.linkedin.com/feed/update/urn:li:activity:7529524442935283712/"
+---
+
+Written with Oskar Levinson, in two parts.
+
+## Where a design system lives
+
+New AI tools come out every month, and nobody knows which ones will still be around in two years. I believe every designer will end up working on their canvas of choice, whether that's Figma, an AI tool or something we haven't seen yet. A design system has to work wherever they are.
+
+That made us rethink where ours actually lives. It was built in Figma libraries, helper kits and a lot of knowledge in people's heads. That's fine as long as everyone works in the same tool. It's a risk once the tools keep changing.
+
+So we wrote it down as a set of plain Markdown files:
+
+- Lean spec files for foundations and components
+- An exceptions file for platform-native values on iOS and Android
+- A decision log that records why things are the way they are
+
+Text is the one format every tool can read: today's AI tools, tomorrow's, and the people who use them. The system no longer depends on any one tool. Figma becomes one way to show it.
+
+What we learned:
+
+- Writing it down shows you how much was only implied.
+- Writing exceptions down makes them easier to remove.
+- Text will outlast whatever tool we use next.
+
+## Keeping Figma and code in step
+
+A week later we had a small utility that shows each component in Figma and in code side by side, for SwiftUI, Jetpack Compose and React.
+
+The sync works like this: when something changes in Figma, an AI agent opens a pull request in the Git repository. A person reviews it before it's merged. Design and code stay in step, and nothing ships without a human check.
+
+For now it's a proof of concept. We still need to check the output, set up proper governance and test it in a real staging environment. It looks very promising, and I'm excited to keep working on it.
