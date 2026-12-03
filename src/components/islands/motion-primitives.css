@@ -1,0 +1,6 @@
+/* Motion Primitives ships Tailwind utility classes. Race pages have no
+   Tailwind, so the few it uses are defined here, scoped to .mp.
+   .sr-only lives in race.css. */
+.mp .block { display: block; }
+.mp .inline-block { display: inline-block; }
+.mp .whitespace-pre { white-space: pre; }
