@@ -1,0 +1,12 @@
+---
+/** The current role, which is under NDA, as a tile. Styles in tiles.css. */
+interface Props { style?: string; class?: string }
+const { style, class: extra } = Astro.props;
+---
+<section class:list={['tile', 't-lime', 'twint', extra]} style={style} aria-label="TWINT, current role">
+  <span class="pill">Under NDA</span>
+  <span class="twint__body">
+    <span class="twint__name">TWINT</span>
+    <span class="twint__role">UX Designer, senior level · Since 2025</span>
+  </span>
+</section>

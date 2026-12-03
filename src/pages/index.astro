@@ -3,15 +3,9 @@ import RaceLayout from '../layouts/RaceLayout.astro';
 import { getCollection } from 'astro:content';
 import { monthYear } from '../lib/date';
 import { previewImage } from '../lib/preview';
-import Flow from '../components/race/Flow.astro';
-
-/* Help Center tile: the case's flow in a few words, so it fits a small tile.
-   The full version opens the case study. */
-const helpFlow = [
-  [{ label: 'A question' }],
-  [{ label: 'Suggested search', kind: 'check' as const }, { label: 'Top answers', kind: 'check' as const }],
-  [{ label: 'Answer found' }, { label: 'Ticket', kind: 'removed' as const, tag: 'Less' }],
-];
+import CaseTile from '../components/race/CaseTile.astro';
+import TwintTile from '../components/race/TwintTile.astro';
+import '../styles/tiles.css';
 
 const byDate = <T extends { data: { date: Date; draft: boolean } }>(list: T[]) =>
   list.filter((e) => !e.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -20,33 +14,11 @@ const projects = byDate(await getCollection('projects'));
 const labs = byDate(await getCollection('labs'));
 const notes = byDate(await getCollection('blog'));
 
-/* Each case tile gets its own picture and ground. The phone screens sit on a
-   colour field; Hybrid Explorer is a photograph, so it runs full bleed. */
-const caseLook: Record<string, { img: string; alt: string; kind: 'screen' | 'photo' | 'flow'; tone: string }> = {
-  'warranty-claims-process-optimization': {
-    img: '/images/home/warranty-screen.webp',
-    alt: "On's warranty claim form on a phone",
-    kind: 'screen', tone: 't-olive',
-  },
-  'help-center-improvements': {
-    img: '/images/home/help-screen.webp',
-    alt: "On's help centre on a phone",
-    kind: 'flow', tone: 't-sky',
-  },
-  'hybrid-explorer': {
-    img: '/images/projects/hybrid1.webp',
-    alt: 'A shoe on the Hybrid Explorer table in an On store',
-    kind: 'photo', tone: 't-photo',
-  },
-};
+/* Where each case sits in the bento grid. */
 const area: Record<string, string> = {
   'warranty-claims-process-optimization': 'w',
   'help-center-improvements': 'h',
   'hybrid-explorer': 'x',
-};
-const short: Record<string, string> = {
-  'warranty-claims-process-optimization': 'Warranty Claims',
-  'help-center-improvements': 'Help Center',
 };
 ---
 
@@ -74,34 +46,9 @@ const short: Record<string, string> = {
       </div>
     </section>
 
-    {projects.map((p) => {
-      const look = caseLook[p.id];
-      if (!look) return null;
-      return (
-        <a class={`tile case ${look.tone} case--${look.kind}`} style={`grid-area:${area[p.id]}`} href={`/work/${p.id}/`}>
-          <span class="case__media">
-            {look.kind === 'flow'
-              ? <span aria-hidden="true" style="display:contents"><Flow steps={helpFlow} dir="down" compact label="How a help centre question gets answered" /></span>
-              : look.kind === 'screen'
-                ? <span class="phone"><span class="phone__island" aria-hidden="true"></span><img src={look.img} alt={look.alt} loading="eager" decoding="async" /></span>
-                : <img src={look.img} alt={look.alt} loading="eager" decoding="async" />}
-          </span>
-          <span class="case__text">
-            <span class="case__meta">{p.data.company} · {p.data.date.getFullYear()}</span>
-            <span class="case__title">{short[p.id] ?? p.data.title}</span>
-            <span class="case__fig">{p.data.figure}</span>
-          </span>
-        </a>
-      );
-    })}
+    {projects.map((p) => area[p.id] && <CaseTile entry={p} style={`grid-area:${area[p.id]}`} eager />)}
 
-    <section class="tile t-lime twint" style="grid-area:t" aria-label="TWINT, current role">
-      <span class="pill">Under NDA</span>
-      <span class="twint__body">
-        <span class="twint__name">TWINT</span>
-        <span class="twint__role">UX Designer, senior level · Since 2025</span>
-      </span>
-    </section>
+    <TwintTile style="grid-area:t" />
 
     <div class="pair" style="grid-area:p">
       <div class="tile t-mist photo">
@@ -311,32 +258,6 @@ const short: Record<string, string> = {
     }
   }
 
-  /* ---------- tiles ---------- */
-  .tile {
-    position: relative; overflow: hidden; min-height: 0;
-    border-radius: var(--r-lg);
-    color: var(--fg); text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  a.tile { transition: transform var(--dur-fast) var(--ease); }
-  a.tile:hover { transform: translateY(-2px); }
-  a.tile:focus-visible, .tile a:focus-visible, .tile button:focus-visible {
-    outline: 2px solid var(--focus); outline-offset: 3px;
-  }
-
-  /* Each tile has its own ground. Text colour is set per tone and was
-     measured against it (see the build notes); lime only sets text on the
-     dark grounds. */
-  .t-name   { background: var(--night-raise); --fg: var(--mist); }
-  .t-olive  { background: linear-gradient(160deg, #2E3B1C 0%, #151B0F 100%); --fg: var(--mist); --fg-dim: #A9B1A6; --fig: var(--hivis); }
-  .t-sky    { background: linear-gradient(160deg, #DCE7EF 0%, #B7C8D6 100%); --fg: var(--ink); --fg-dim: #3B4440; --fig: var(--ink); }
-  .t-photo  { background: var(--night); --fg: var(--mist); --fg-dim: #B9C0B5; --fig: var(--hivis); }
-  .t-lime   { background: var(--hivis); --fg: var(--hivis-ink); --fg-dim: #2E3A16; }
-  .t-mist   { background: linear-gradient(170deg, #E4F2C8 0%, #BFE08A 100%); }
-  .t-snow   { background: var(--mist); --fg: var(--ink); }
-  .t-violet { background: linear-gradient(160deg, #2A2550 0%, #15122A 100%); --fg: var(--mist); --fg-dim: #B3AECB; }
-  .t-paper  { background: #F7F2E4; --fg: var(--ink); --fg-dim: #4F5149; --rule: #E4DCC6; }
-
   /* ---------- name ---------- */
   .t-name { touch-action: pan-y; }
   .t-name.is-3d { cursor: grab; }
@@ -400,69 +321,6 @@ const short: Record<string, string> = {
     font: inherit; font-size: var(--t-14); cursor: pointer;
   }
   .name__pause:hover { background: rgba(14,16,15,0.85); }
-
-  /* ---------- case tiles ---------- */
-  .case { display: flex; flex-direction: column; }
-  .case__media { position: relative; flex: 1; min-height: 0; display: block; overflow: hidden; }
-  /* Warranty: the real screen inside a phone frame drawn in CSS (a
-     recreated frame, not a product mockup file). */
-  .phone {
-    position: absolute; left: 50%; top: var(--s6);
-    width: min(58%, 14rem);
-    padding: 2.2%; box-sizing: border-box;
-    background: #0B0C0B; border-radius: 2rem;
-    box-shadow: 0 24px 48px -16px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12);
-    transform: translateX(-50%) rotate(-4deg);
-    transition: transform var(--dur) var(--ease);
-  }
-  .phone img { width: 100%; height: auto; display: block; border-radius: 1.6rem / 1.6rem; }
-  .phone__island { position: absolute; top: 3.2%; left: 50%; width: 30%; height: 3%; translate: -50% 0; border-radius: 999px; background: #0B0C0B; z-index: 1; }
-  .case--screen:hover .phone { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
-  /* Help Center: the flow, drawn in the tile's ink. */
-  .case--flow .case__media { display: flex; align-items: center; padding: var(--s6) var(--s6) 0; }
-  .case--flow .flow { width: 100%; }
-  .t-sky :global(.packet) { fill: var(--ink); }
-  /* The diagram scales with the room the tile has, so it never clips. */
-  .case--flow .case__media { container-type: size; }
-  .case--flow .flow { --fs: clamp(0.625rem, 7cqh, 0.8125rem); }
-  .case--flow :global(.flow__node) { font-size: var(--fs); padding: 0.35em 0.7em; }
-  .case--flow :global(.flow__steps) { gap: clamp(0.75rem, 11cqh, 2.25rem) !important; }
-  /* Photo runs full bleed; a scrim under the words keeps them readable. */
-  .case--photo { justify-content: flex-end; }
-  .case--photo .case__media { position: absolute; inset: 0; }
-  .case--photo .case__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; }
-  .case--photo .case__media::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(to bottom, rgba(14,16,15,0) 30%, rgba(14,16,15,0.5) 60%);
-  }
-  /* The shoe is bright and moves with the crop, so the words get their own
-     near-solid ground (measured: the figure dipped to 1.6:1 without it). */
-  .case--photo .case__text {
-    padding-top: var(--s12);
-    background: linear-gradient(to bottom, rgba(14,16,15,0) 0, rgba(14,16,15,0.9) var(--s8));
-  }
-  .case__text {
-    position: relative; display: flex; flex-direction: column; gap: var(--s1);
-    padding: var(--s4) var(--s6) var(--s6);
-  }
-  .case__meta { font-family: var(--f-mono); font-size: var(--t-12); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
-  /* Three steps from the site scale, each a different job: 12 mono label,
-     22 display title, 17 text result. Adjacent steps differ by at least
-     1.25x, and the result also changes face and weight, so it reads as data
-     under the title, not as a second headline. */
-  .case__title { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.01em; }
-  .case__fig { font-size: var(--t-body); font-weight: 600; line-height: 1.3; color: var(--fig); font-variant-numeric: tabular-nums; margin-top: var(--s1); }
-
-  /* ---------- TWINT ---------- */
-  .twint { padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); }
-  .pill {
-    align-self: flex-start; font-family: var(--f-mono); font-size: var(--t-12);
-    letter-spacing: var(--tr-mono-t); text-transform: uppercase;
-    border: 1px solid currentColor; border-radius: 999px; padding: 0.3em 0.8em;
-  }
-  .twint__body { display: flex; flex-direction: column; gap: var(--s1); }
-  .twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
-  .twint__role { font-size: var(--t-body); color: var(--fg-dim); }
 
   /* ---------- photo + LinkedIn ---------- */
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); min-height: 0; }
@@ -577,20 +435,20 @@ const short: Record<string, string> = {
   /* ---------- stacked sizes ---------- */
   @media (max-width: 1023px) {
     .t-name { min-height: min(62svh, 34rem); }
-    .case { min-height: 22rem; }
+    :global(.bento .case) { min-height: 22rem; }
     .labs { min-height: 19rem; }
   }
   @media (max-width: 640px) {
     /* 3:4 keeps the scene in its portrait framing on every phone, so the
        runner and its label sit clear of the intro line. */
     .t-name { min-height: min(58svh, 30rem); aspect-ratio: 3 / 4; }
-    .case { min-height: 24rem; }
-    .case--photo { min-height: 18rem; }
-    .twint { min-height: 10rem; }
+    :global(.bento .case) { min-height: 24rem; }
+    :global(.bento .case--photo) { min-height: 18rem; }
+    :global(.bento .twint) { min-height: 10rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    a.tile:hover, .deck__item { transition: none; }
+    :global(a.tile:hover), .deck__item { transition: none; }
   }
 </style>
 </RaceLayout>

@@ -1,0 +1,25 @@
+---
+/**
+ * The opening of a list page (Work, Labs, Notes), on night like the case
+ * studies: section label, title, one paragraph.
+ */
+import Words from './Words.astro';
+interface Props { label: string; title: string }
+const { label, title } = Astro.props;
+---
+<section class="listhead on-night">
+  <div class="listhead__in">
+    <span class="registry">{label}</span>
+    <h1 class="words"><Words text={title} /></h1>
+    <p class="listhead__lede"><slot /></p>
+  </div>
+</section>
+
+<style>
+  .listhead { padding: var(--s16) var(--s6) var(--s12); }
+  .listhead__in { max-width: 68rem; margin-inline: auto; }
+  .listhead .registry { display: block; margin-bottom: var(--s6); color: var(--fg-dim); }
+  .listhead h1 { font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98; margin-bottom: var(--s6); max-width: 18ch; }
+  .listhead__lede { font-size: var(--t-lead); line-height: 1.5; color: var(--fg-dim); max-width: 44rem; }
+  @media (max-width: 640px) { .listhead { padding: var(--s12) var(--s4) var(--s8); } }
+</style>
