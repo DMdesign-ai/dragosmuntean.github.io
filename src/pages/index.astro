@@ -3,6 +3,15 @@ import RaceLayout from '../layouts/RaceLayout.astro';
 import { getCollection } from 'astro:content';
 import { monthYear } from '../lib/date';
 import { previewImage } from '../lib/preview';
+import Flow from '../components/race/Flow.astro';
+
+/* Help Center tile: the case's flow in a few words, so it fits a small tile.
+   The full version opens the case study. */
+const helpFlow = [
+  [{ label: 'A question' }],
+  [{ label: 'Suggested search', kind: 'check' as const }, { label: 'Top answers', kind: 'check' as const }],
+  [{ label: 'Answer found' }, { label: 'Ticket', kind: 'removed' as const, tag: 'Less' }],
+];
 
 const byDate = <T extends { data: { date: Date; draft: boolean } }>(list: T[]) =>
   list.filter((e) => !e.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -13,7 +22,7 @@ const notes = byDate(await getCollection('blog'));
 
 /* Each case tile gets its own picture and ground. The phone screens sit on a
    colour field; Hybrid Explorer is a photograph, so it runs full bleed. */
-const caseLook: Record<string, { img: string; alt: string; kind: 'screen' | 'photo'; tone: string }> = {
+const caseLook: Record<string, { img: string; alt: string; kind: 'screen' | 'photo' | 'flow'; tone: string }> = {
   'warranty-claims-process-optimization': {
     img: '/images/home/warranty-screen.webp',
     alt: "On's warranty claim form on a phone",
@@ -22,7 +31,7 @@ const caseLook: Record<string, { img: string; alt: string; kind: 'screen' | 'pho
   'help-center-improvements': {
     img: '/images/home/help-screen.webp',
     alt: "On's help centre on a phone",
-    kind: 'screen', tone: 't-sky',
+    kind: 'flow', tone: 't-sky',
   },
   'hybrid-explorer': {
     img: '/images/projects/hybrid1.webp',
@@ -41,7 +50,7 @@ const short: Record<string, string> = {
 };
 ---
 
-<RaceLayout title="Dragos Muntean, Senior Product Designer" doc="DOC RD-00 / INDEX">
+<RaceLayout title="Dragos Muntean, Senior Product Designer" doc="DOC RD-00 / INDEX" menu={false}>
   <div class="bento">
 
     <!-- Name over the 3D runner. Plain night until the scene has drawn,
@@ -65,9 +74,13 @@ const short: Record<string, string> = {
       const look = caseLook[p.id];
       if (!look) return null;
       return (
-        <a class={`tile case ${look.tone} case--${look.kind}${area[p.id] === 'h' ? ' case--side' : ''}`} style={`grid-area:${area[p.id]}`} href={`/work/${p.id}/`}>
+        <a class={`tile case ${look.tone} case--${look.kind}`} style={`grid-area:${area[p.id]}`} href={`/work/${p.id}/`}>
           <span class="case__media">
-            <img src={look.img} alt={look.alt} loading="eager" decoding="async" />
+            {look.kind === 'flow'
+              ? <span aria-hidden="true" style="display:contents"><Flow steps={helpFlow} dir="down" compact label="How a help centre question gets answered" /></span>
+              : look.kind === 'screen'
+                ? <span class="phone"><span class="phone__island" aria-hidden="true"></span><img src={look.img} alt={look.alt} loading="eager" decoding="async" /></span>
+                : <img src={look.img} alt={look.alt} loading="eager" decoding="async" />}
           </span>
           <span class="case__text">
             <span class="case__meta">{p.data.company} · {p.data.date.getFullYear()}</span>
@@ -97,33 +110,30 @@ const short: Record<string, string> = {
       </a>
     </div>
 
-    <!-- Labs: a fanned row of cards. It scrolls sideways inside the tile; the
-         last card is cut by the edge so it reads as "there is more". -->
+    <!-- Labs: a deck of cards. Swipe or press the arrows and the top card
+         goes to the back. The tile title opens the full list. -->
     <section class="tile t-violet labs" style="grid-area:l" aria-labelledby="labs-h">
       <div class="tile__head">
         <a id="labs-h" class="tile__title" href="/labs/">Labs <span class="count">{labs.length}</span><span class="go" aria-hidden="true">→</span></a>
         <span class="labs__nav">
-          <button class="labs__btn" type="button" data-dir="-1" aria-label="Previous labs">‹</button>
-          <button class="labs__btn" type="button" data-dir="1" aria-label="More labs">›</button>
+          <button class="labs__btn" type="button" data-dir="-1" aria-label="Previous lab">‹</button>
+          <button class="labs__btn" type="button" data-dir="1" aria-label="Next lab">›</button>
         </span>
       </div>
-      <ul class="fan" role="list">
+      <ul class="deck" role="list">
         {labs.map((l, i) => {
           const img = previewImage(l);
           return (
-            <li class="fan__item" style={`--i:${i}`}>
-              <a class="fan__card" href={`/labs/${l.id}/`}>
+            <li class="deck__item" data-pos={i}>
+              <a class="deck__card" href={`/labs/${l.id}/`} draggable="false">
                 {img
-                  ? <img src={img} alt="" loading="lazy" decoding="async" />
-                  : <span class="fan__blank" aria-hidden="true">{l.data.title}</span>}
-                <span class="fan__name">{l.data.title}</span>
+                  ? <img src={img} alt="" loading="lazy" decoding="async" draggable="false" />
+                  : <span class="deck__blank" aria-hidden="true">{l.data.title}</span>}
+                <span class="deck__name">{l.data.title}</span>
               </a>
             </li>
           );
         })}
-        <li class="fan__item fan__item--all">
-          <a class="fan__card fan__all" href="/labs/">All {labs.length} <span aria-hidden="true">→</span></a>
-        </li>
       </ul>
     </section>
 
@@ -144,18 +154,85 @@ const short: Record<string, string> = {
           </li>
         ))}
       </ol>
+      <span class="notes__bar" aria-hidden="true" hidden></span>
     </section>
   </div>
 
 <script>
-  /* Labs arrows: a mouse can't scroll sideways without a trackpad. */
-  const fan = document.querySelector<HTMLElement>('.fan');
-  document.querySelectorAll<HTMLButtonElement>('.labs__btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      if (!fan) return;
-      fan.scrollBy({ left: Number(b.dataset.dir) * fan.clientWidth * 0.8, behavior: 'smooth' });
+  /* Labs deck. Each card has a position: 0 is on top, the last is at the
+     back. Next sends the top card to the back; Previous brings the back card
+     to the top. A horizontal drag on the top card does the same. Only the
+     top card can be focused or opened. */
+  const deck = document.querySelector<HTMLElement>('.deck');
+  if (deck) {
+    const items = [...deck.querySelectorAll<HTMLLIElement>('.deck__item')];
+    const n = items.length;
+    let order = items.map((_, i) => i);   // order[pos] = item index
+    const paint = () => {
+      order.forEach((idx, pos) => {
+        const el = items[idx];
+        el.dataset.pos = String(Math.min(pos, 3));
+        el.style.zIndex = String(n - pos);
+        const top = pos === 0;
+        el.inert = !top;
+      });
+    };
+    const next = () => { order = [...order.slice(1), order[0]]; paint(); };
+    const prev = () => { order = [order[n - 1], ...order.slice(0, n - 1)]; paint(); };
+    document.querySelectorAll<HTMLButtonElement>('.labs__btn').forEach((b) =>
+      b.addEventListener('click', () => (b.dataset.dir === '1' ? next() : prev())));
+
+    let startX = 0, dx = 0, dragging = false, moved = false, active: HTMLElement | null = null;
+    deck.addEventListener('pointerdown', (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('.deck__item');
+      if (!li || li.dataset.pos !== '0') return;
+      active = li; startX = e.clientX; dx = 0; dragging = true; moved = false;
+      li.classList.add('is-drag');
     });
-  });
+    addEventListener('pointermove', (e) => {
+      if (!dragging || !active) return;
+      dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      active.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
+    });
+    const release = () => {
+      if (!dragging || !active) return;
+      dragging = false;
+      const li = active; active = null;
+      li.classList.remove('is-drag');
+      li.style.transform = '';
+      if (Math.abs(dx) > 70) {
+        li.classList.add(dx > 0 ? 'is-out-r' : 'is-out-l');
+        setTimeout(() => { li.classList.remove('is-out-r', 'is-out-l'); next(); }, 260);
+      }
+    };
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    // A drag must not open the card it started on.
+    deck.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    paint();
+  }
+
+  /* Notes scrollbar: size and place the drawn thumb from the list's scroll. */
+  const list = document.querySelector<HTMLElement>('.notes__list');
+  const bar = document.querySelector<HTMLElement>('.notes__bar');
+  if (list && bar) {
+    let t = 0;
+    const place = () => {
+      const { scrollTop, scrollHeight, clientHeight, offsetTop } = list;
+      if (scrollHeight <= clientHeight + 1) { bar.hidden = true; return; }
+      bar.hidden = false;
+      const h = Math.max(24, (clientHeight / scrollHeight) * clientHeight);
+      const y = offsetTop + (scrollTop / (scrollHeight - clientHeight)) * (clientHeight - h);
+      bar.style.height = `${h}px`;
+      bar.style.transform = `translateY(${y}px)`;
+    };
+    list.addEventListener('scroll', () => {
+      place(); bar.classList.add('is-live');
+      clearTimeout(t); t = window.setTimeout(() => bar.classList.remove('is-live'), 700);
+    }, { passive: true });
+    new ResizeObserver(place).observe(list);
+  }
 
   /* 3D runner in the name tile. Same rules as the old full-screen header:
      only after load, only where it runs well. */
@@ -195,6 +272,10 @@ const short: Record<string, string> = {
 </script>
 
 <style>
+  @media (min-width: 1024px) {
+    :global(body.no-menu) { overflow: hidden; }
+    :global(body.no-menu .docfoot) { display: none; }
+  }
   /* ---------- grid ---------- */
   .bento {
     --gap: var(--s4);
@@ -204,10 +285,9 @@ const short: Record<string, string> = {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
     grid-template-areas: 'w n n t' 'w n n p' 'h x l o';
-    height: calc(100svh - var(--header-h));
-    /* Below ~820px tall the bottom row gets too short to show a picture,
-       so the grid stops shrinking and the page scrolls a little instead. */
-    min-height: 47rem; max-height: 62rem;
+    /* On a laptop or desktop the grid is exactly the window: everything
+       resizes, nothing scrolls. Stacked layouts below scroll as usual. */
+    height: 100svh; box-sizing: border-box;
   }
   @media (max-width: 1023px) {
     .bento {
@@ -297,21 +377,29 @@ const short: Record<string, string> = {
   /* ---------- case tiles ---------- */
   .case { display: flex; flex-direction: column; }
   .case__media { position: relative; flex: 1; min-height: 0; display: block; overflow: hidden; }
-  .case--screen .case__media img {
+  /* Warranty: the real screen inside a phone frame drawn in CSS (a
+     recreated frame, not a product mockup file). */
+  .phone {
     position: absolute; left: 50%; top: var(--s6);
-    width: min(62%, 15rem); height: auto;
-    transform: translateX(-50%) rotate(-2deg);
-    border-radius: var(--r-md);
-    box-shadow: 0 18px 40px -12px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.08);
+    width: min(58%, 14rem);
+    padding: 2.2%; box-sizing: border-box;
+    background: #0B0C0B; border-radius: 2rem;
+    box-shadow: 0 24px 48px -16px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12);
+    transform: translateX(-50%) rotate(-4deg);
     transition: transform var(--dur) var(--ease);
   }
-  .case--screen:hover .case__media img { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
-  /* Wide, short tile: the phone sits on the right, the words on the left. */
-  .case--side { justify-content: flex-end; }
-  .case--side .case__media { position: absolute; inset: 0; }
-  .case--side .case__media img { left: auto; right: var(--s4); width: min(40%, 12rem); transform: rotate(3deg); }
-  .case--side:hover .case__media img { transform: rotate(0deg) translateY(-4px); }
-  .case--side .case__text { max-width: 60%; padding-right: 0; }
+  .phone img { width: 100%; height: auto; display: block; border-radius: 1.6rem / 1.6rem; }
+  .phone__island { position: absolute; top: 3.2%; left: 50%; width: 30%; height: 3%; translate: -50% 0; border-radius: 999px; background: #0B0C0B; z-index: 1; }
+  .case--screen:hover .phone { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
+  /* Help Center: the flow, drawn in the tile's ink. */
+  .case--flow .case__media { display: flex; align-items: center; padding: var(--s6) var(--s6) 0; }
+  .case--flow .flow { width: 100%; }
+  .t-sky :global(.packet) { fill: var(--ink); }
+  /* The diagram scales with the room the tile has, so it never clips. */
+  .case--flow .case__media { container-type: size; }
+  .case--flow .flow { --fs: clamp(0.625rem, 7cqh, 0.8125rem); }
+  .case--flow :global(.flow__node) { font-size: var(--fs); padding: 0.35em 0.7em; }
+  .case--flow :global(.flow__steps) { gap: clamp(0.75rem, 11cqh, 2.25rem) !important; }
   /* Photo runs full bleed; a scrim under the words keeps them readable. */
   .case--photo { justify-content: flex-end; }
   .case--photo .case__media { position: absolute; inset: 0; }
@@ -379,7 +467,7 @@ const short: Record<string, string> = {
   .go { transition: transform var(--dur-fast) var(--ease); }
   .tile__title:hover .go { transform: translateX(3px); }
 
-  /* ---------- Labs fan ---------- */
+  /* ---------- Labs deck ---------- */
   .labs__nav { display: flex; gap: var(--s1); }
   .labs__btn {
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
@@ -387,45 +475,42 @@ const short: Record<string, string> = {
     font-size: 1.375rem; line-height: 1; cursor: pointer;
   }
   .labs__btn:hover { background: rgba(233,237,230,0.2); }
-  .fan {
-    flex: 1; min-height: 0; margin: 0; list-style: none;
-    display: flex; align-items: center;
-    padding: var(--s3) var(--s6) var(--s4);
-    overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x proximity; scroll-padding-inline: var(--s6);
-    overscroll-behavior-x: contain; scrollbar-width: none;
+  .deck {
+    position: relative; flex: 1; min-height: 11rem; margin: 0; padding: 0; list-style: none;
+    touch-action: pan-y;
   }
-  .fan::-webkit-scrollbar { display: none; }
-  .fan__item { flex: none; scroll-snap-align: start; position: relative; z-index: var(--i); }
-  .fan__item + .fan__item { margin-inline-start: calc(var(--s6) * -1); }
-  .fan__card {
+  .deck__item {
+    position: absolute; left: 50%; top: 46%;
+    width: min(15rem, 64%);
+    translate: -50% -50%;
+    transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+  /* Before the script runs, only the first card shows. */
+  .deck__item:not([data-pos="0"]) { opacity: 0; }
+  .deck__item[data-pos="0"] { transform: rotate(-2deg); opacity: 1; }
+  .deck__item[data-pos="1"] { transform: translate(10%, -6%) rotate(4deg) scale(0.95); opacity: 1; }
+  .deck__item[data-pos="2"] { transform: translate(18%, -11%) rotate(9deg) scale(0.9); opacity: 0.85; }
+  .deck__item[data-pos="3"] { transform: translate(18%, -11%) rotate(9deg) scale(0.9); opacity: 0; }
+  .deck__item.is-drag { transition: none; cursor: grabbing; }
+  .deck__item.is-out-r { transform: translateX(140%) rotate(18deg) !important; opacity: 0; }
+  .deck__item.is-out-l { transform: translateX(-140%) rotate(-18deg) !important; opacity: 0; }
+  .deck__card {
     display: flex; flex-direction: column; gap: var(--s2);
-    width: clamp(8.5rem, 11vw, 11.5rem); padding: var(--s2) var(--s2) var(--s3);
+    padding: var(--s2) var(--s2) var(--s3);
     border-radius: var(--r-md); background: #F4F5F1; color: var(--ink);
-    text-decoration: none;
-    box-shadow: 0 12px 24px -10px rgba(0,0,0,0.55);
-    transform: rotate(-4deg);
-    transition: transform var(--dur) var(--ease);
+    text-decoration: none; cursor: grab; user-select: none; -webkit-user-drag: none;
+    box-shadow: 0 14px 28px -12px rgba(0,0,0,0.6);
   }
-  .fan__item:nth-child(even) .fan__card { transform: rotate(3deg) translateY(6px); }
-  .fan__item:hover, .fan__item:focus-within { z-index: 99; }
-  .fan__item .fan__card:hover, .fan__item .fan__card:focus-visible { transform: rotate(0) translateY(-6px) scale(1.04); }
-  .fan__card img, .fan__blank {
+  .deck__card img, .deck__blank {
     width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
-    border-radius: calc(var(--r-md) - 4px);
+    border-radius: calc(var(--r-md) - 4px); pointer-events: none;
   }
-  .fan__blank {
+  .deck__blank {
     display: grid; place-items: center; padding: var(--s2); box-sizing: border-box;
     background: #E9E2CB; font-family: var(--f-display); font-weight: 600; text-align: center;
   }
-  .fan__name { font-size: var(--t-14); font-weight: 600; line-height: 1.2; padding-inline: var(--s1);
+  .deck__name { font-size: var(--t-14); font-weight: 600; line-height: 1.2; padding-inline: var(--s1);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fan__all {
-    align-items: center; justify-content: center; aspect-ratio: 16 / 13;
-    background: var(--hivis); color: var(--hivis-ink);
-    font-family: var(--f-display); font-weight: 600; font-size: var(--t-body);
-  }
-  .fan__item--all { margin-inline-end: var(--s6); }
 
   /* ---------- Notes list ---------- */
   .notes__list {
@@ -434,6 +519,18 @@ const short: Record<string, string> = {
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
             mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
   }
+  /* The list's own scrollbar is hidden; a thin bar drawn here shows where
+     you are. It is quiet at rest and darker while you scroll or hover. */
+  .notes__list { scrollbar-width: none; }
+  .notes__list::-webkit-scrollbar { display: none; }
+  .notes__bar {
+    position: absolute; right: 6px; top: 0; width: 3px; border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 18%, transparent);
+    transition: background var(--dur-fast) var(--ease);
+    pointer-events: none;
+  }
+  .notes:hover .notes__bar, .notes__bar.is-live { background: color-mix(in srgb, var(--fg) 38%, transparent); }
+  .notes__bar[hidden] { display: none; }
   .notes__list li + li .note { border-top: 1px solid var(--rule); }
   .note {
     display: flex; flex-direction: column; gap: 2px;
@@ -454,7 +551,7 @@ const short: Record<string, string> = {
   @media (max-width: 1023px) {
     .t-name { min-height: min(62svh, 34rem); }
     .case { min-height: 22rem; }
-    .labs { min-height: 17rem; }
+    .labs { min-height: 19rem; }
   }
   @media (max-width: 640px) {
     .t-name { min-height: min(58svh, 30rem); }
@@ -464,7 +561,7 @@ const short: Record<string, string> = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    a.tile:hover, .fan__card, .fan__item .fan__card:hover { transition: none; }
+    a.tile:hover, .deck__item { transition: none; }
   }
 </style>
 </RaceLayout>

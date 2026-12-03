@@ -12,6 +12,14 @@ impact:
   - "Claim processing 2.3× faster"
   - "Case-to-order ratio cut by 4.4×"
   - "Higher customer retention"
+flow:
+  - - label: "Customer starts a claim"
+  - - { label: "Still under warranty", kind: check }
+    - { label: "Purchase matched to an order", kind: check }
+    - { label: "Nothing missing", kind: check }
+  - - label: "Complete claim reaches support"
+    - { label: "Support writes back for missing details", kind: removed, tag: "Removed" }
+  - - { label: "2.3× faster", kind: result }
 ---
 
 ## The problem

@@ -4,6 +4,7 @@ import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
 import Figure from '../../components/race/Figure.astro';
 import Quotes from '../../components/race/Quotes.astro';
+import Flow from '../../components/race/Flow.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -31,8 +32,17 @@ const headline = d.figure;
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class="band casehero on-night">
     <a class="back registry hit" href="/work/"><span class="arrow arrow--back" aria-hidden="true">←</span> Work</a>
-    <h1 class="casetitle words"><Words text={d.title} /></h1>
-    <p class="casedesc">{d.description}</p>
+    <div class:list={['casetop', { 'casetop--flow': d.flow.length > 0 }]}>
+      <div>
+        <h1 class="casetitle words"><Words text={d.title} /></h1>
+        <p class="casedesc">{d.description}</p>
+      </div>
+      {d.flow.length > 0 && (
+        <div class="caseflow">
+          <Flow steps={d.flow} dir="down" label={`How ${d.title} works, step by step`} />
+        </div>
+      )}
+    </div>
     <dl class="specbar specbar--wide">
       {headline && <div><dt>Headline</dt><dd class="is-now"><Figure value={headline} /></dd></div>}
       <div><dt>Role</dt><dd>{d.role}</dd></div>
@@ -95,6 +105,17 @@ const headline = d.figure;
   }
   .casedesc {
     font-size: var(--t-lead); line-height: 1.5; color: var(--fg-dim); margin-bottom: var(--s12);
+  }
+  /* Title and description on the left, the real flow on the right. */
+  .casetop--flow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s12); align-items: start; }
+  .caseflow {
+    padding: var(--s8); border-radius: var(--r-lg);
+    background: var(--raise); border: 1px solid var(--rule);
+    margin-bottom: var(--s12);
+  }
+  @media (max-width: 900px) {
+    .casetop--flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .caseflow { padding: var(--s6); }
   }
 
   .impact { list-style: none; padding: 0; margin: var(--s4) 0 0;

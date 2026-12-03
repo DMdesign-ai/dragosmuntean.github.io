@@ -12,6 +12,14 @@ impact:
   - "Fewer support inquiries about common issues"
   - "More customers solved problems without contacting support"
   - "Higher engagement and lower bounce rates on mobile"
+flow:
+  - - label: "A question, usually on a phone"
+  - - { label: "Suggested searches", kind: check }
+    - { label: "Most-asked answers first", kind: check }
+    - { label: "Track or return as a guest", kind: check }
+  - - label: "Answer found"
+    - { label: "Contact support", kind: removed, tag: "Less often" }
+  - - { label: "Fewer support inquiries", kind: result }
 ---
 
 {/* GAP: a number for any of the results (inquiry volume, self-service rate, bounce rate). Without one the results read as claims. */}
