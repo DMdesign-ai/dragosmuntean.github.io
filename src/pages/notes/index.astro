@@ -1,5 +1,6 @@
 ---
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
 import { getCollection } from 'astro:content';
 import LogRow from '../../components/race/LogRow.astro';
 import { previewImage } from '../../lib/preview';
@@ -20,7 +21,7 @@ const notes = (await getCollection('blog'))
 
   <section class="band on-snow head">
     <span class="registry">03 / Notes</span>
-    <h1>Field notes</h1>
+    <h1 class="words"><Words text="Field notes" /></h1>
     <p class="lede">
       Articles and shorter pieces, most of them written for somewhere else and
       collected here so they stop scattering across platforms. Newest first.
@@ -37,6 +38,8 @@ const notes = (await getCollection('blog'))
           href={`/notes/${n.id}/`}
           figure={monthYear(n.data.date).toUpperCase()}
           image={previewImage(n)}
+          stagger={i}
+          reveal
         /></li>
       ))}
     </ol>

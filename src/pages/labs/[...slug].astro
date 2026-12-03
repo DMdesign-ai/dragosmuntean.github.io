@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
 import ResponsiveGameMount from '../../components/sections/ResponsiveGameMount.tsx';
 
 export async function getStaticPaths() {
@@ -29,8 +30,8 @@ const playable = entry.id === 'runner';
 >
 
   <section class="band labhero on-night">
-    <a class="back registry hit" href="/labs/">← Labs</a>
-    <h1 class="labtitle">{d.title}</h1>
+    <a class="back registry hit" href="/labs/"><span class="arrow arrow--back" aria-hidden="true">←</span> Labs</a>
+    <h1 class="labtitle words"><Words text={d.title} /></h1>
     <p class="labdesc">{d.description}</p>
     <dl class="specbar specbar--wide">
       <div><dt>Year</dt><dd>{d.date.getFullYear()}</dd></div>
@@ -54,7 +55,7 @@ const playable = entry.id === 'runner';
     <section class="band on-night exhibit">
       <span class="registry">Live</span>
       <p class="exhibit__cta">
-        <a class="link" href={d.live}>Open {d.title} →</a>
+        <a class="link" href={d.live}>Open {d.title} <span class="arrow arrow--fwd" aria-hidden="true">→</span></a>
       </p>
     </section>
   )}
@@ -79,7 +80,7 @@ const playable = entry.id === 'runner';
         Written up in <a class="link" href={`/notes/${related.id}/`}>{related.data.title}</a>.
       </p>
     )}
-    <a class="backlink link hit" href="/labs/">← All labs</a>
+    <a class="backlink link hit" href="/labs/"><span class="arrow arrow--back" aria-hidden="true">←</span> All labs</a>
   </section>
 
 <style>

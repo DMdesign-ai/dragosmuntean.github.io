@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
 
 export async function getStaticPaths() {
   const notes = await getCollection('blog');
@@ -29,8 +30,8 @@ const minutes = Math.max(1, Math.ceil(words / 230));
 >
 
   <section class="band notehero on-night">
-    <a class="back registry hit" href="/notes/">← Notes</a>
-    <h1 class="notetitle">{d.title}</h1>
+    <a class="back registry hit" href="/notes/"><span class="arrow arrow--back" aria-hidden="true">←</span> Notes</a>
+    <h1 class="notetitle words"><Words text={d.title} /></h1>
     <p class="notedesc">{d.description}</p>
     <dl class="specbar specbar--wide">
       <div><dt>Published</dt><dd>{fmtLong(d.date)}</dd></div>
@@ -55,7 +56,7 @@ const minutes = Math.max(1, Math.ceil(words / 230));
   </section>
 
   <section class="band on-snow tight">
-    <a class="backlink link hit" href="/notes/">← All notes</a>
+    <a class="backlink link hit" href="/notes/"><span class="arrow arrow--back" aria-hidden="true">←</span> All notes</a>
   </section>
 
 <style>

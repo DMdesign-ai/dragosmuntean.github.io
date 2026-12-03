@@ -1,5 +1,6 @@
 ---
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
 import { getCollection } from 'astro:content';
 import { roles, initials, DESIGN_SINCE } from '../../lib/experience';
 
@@ -32,7 +33,7 @@ const elsewhere = [
 
 <RaceLayout
   title="About — Dragos Muntean"
-  description="Design technologist in Zurich. Product design at TWINT, previously On."
+  description="Senior Product Designer in Zurich. Product design at TWINT, previously On."
   ground="snow"
   doc="DOC RD-04 / ABOUT"
 >
@@ -40,7 +41,7 @@ const elsewhere = [
   <!-- ── profile header ─────────────────────────────────── -->
   <section class="band on-night head">
     <span class="registry">04 / About</span>
-    <h1 class="name">Dragos Muntean</h1>
+    <h1 class="name words"><Words text="Dragos Muntean" /></h1>
     <p class="headline">
       Senior UX/UI Designer. {years} years designing product, now building it too.
     </p>

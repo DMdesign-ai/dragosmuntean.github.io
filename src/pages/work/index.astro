@@ -1,5 +1,6 @@
 ---
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
 import { getCollection } from 'astro:content';
 import LogRow from '../../components/race/LogRow.astro';
 import { previewImage } from '../../lib/preview';
@@ -15,7 +16,7 @@ const projects = (await getCollection('projects'))
 
   <section class="band on-snow head">
     <span class="registry">01 / Work</span>
-    <h1>Work</h1>
+    <h1 class="words"><Words text="Work" /></h1>
     <p class="lede">
       Newest first. Current work at TWINT is under NDA and appears as a withheld entry —
       the method behind it is written up in <a class="link" href="/notes/">Notes</a>.
@@ -53,6 +54,8 @@ const projects = (await getCollection('projects'))
           href={`/work/${p.id}/`}
           figure={p.data.figure ?? 'Case study'}
           image={previewImage(p)}
+          stagger={i}
+          reveal
         /></li>
       ))}
     </ol>

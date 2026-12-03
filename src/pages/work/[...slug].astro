@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
+import Words from '../../components/race/Words.astro';
+import Figure from '../../components/race/Figure.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -26,15 +28,15 @@ const headline = d.figure;
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class="band casehero on-night">
-    <a class="back registry hit" href="/work/">← Work</a>
-    <h1 class="casetitle">{d.title}</h1>
+    <a class="back registry hit" href="/work/"><span class="arrow arrow--back" aria-hidden="true">←</span> Work</a>
+    <h1 class="casetitle words"><Words text={d.title} /></h1>
     <p class="casedesc">{d.description}</p>
     <dl class="specbar specbar--wide">
       <div><dt>Company</dt><dd>{d.company}</dd></div>
       <div><dt>Role</dt><dd>{d.role}</dd></div>
       <div><dt>Year</dt><dd>{year}</dd></div>
       <div><dt>Practice</dt><dd>{d.tags.join(', ')}</dd></div>
-      {headline && <div><dt>Headline</dt><dd class="is-now">{headline}</dd></div>}
+      {headline && <div><dt>Headline</dt><dd class="is-now"><Figure value={headline} /></dd></div>}
     </dl>
   </section>
 
