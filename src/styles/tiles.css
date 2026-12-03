@@ -87,6 +87,17 @@
     border: 1px solid currentColor; border-radius: 999px; padding: 0.3em 0.8em;
   }
   .twint__body { display: flex; flex-direction: column; gap: var(--s1); }
-  .twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
+.twint { container-type: inline-size; }
+.twint__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.twint__now { font-size: var(--t-body); font-weight: 500; white-space: nowrap; }
+.twint .pill { white-space: nowrap; }
+/* Narrow tile (small laptops): one step down on every line so it fits. */
+@container (max-width: 16rem) {
+  .twint__now { font-size: var(--t-14); }
+  .twint .pill { font-size: var(--t-10); }
+  .twint__name { font-size: var(--t-h3); }
+  .twint__role { font-size: var(--t-14); }
+}
+.twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
   .twint__role { font-size: var(--t-body); color: var(--fg-dim); }
 
