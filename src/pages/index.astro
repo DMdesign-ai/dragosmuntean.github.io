@@ -65,10 +65,10 @@ const area: Record<string, string> = {
          goes to the back. The tile title opens the full list. -->
     <section class="tile t-violet labs" style="grid-area:l" aria-labelledby="labs-h">
       <div class="tile__head">
-        <a id="labs-h" class="tile__title" href="/labs/">Labs <span class="count">{labs.length}</span><span class="go" aria-hidden="true">→</span></a>
+        <a id="labs-h" class="tile__title" href="/labs/">AI Labs <span class="count">{labs.length}</span><span class="go" aria-hidden="true">→</span></a>
         <span class="labs__nav">
-          <button class="labs__btn" type="button" data-dir="-1" aria-label="Previous lab">‹</button>
-          <button class="labs__btn" type="button" data-dir="1" aria-label="Next lab">›</button>
+          <button class="labs__btn" type="button" data-dir="-1" aria-label="Previous AI Labs project">‹</button>
+          <button class="labs__btn" type="button" data-dir="1" aria-label="Next AI Labs project">›</button>
         </span>
       </div>
       <ul class="deck" role="list">
@@ -232,7 +232,8 @@ const area: Record<string, string> = {
     --gap: var(--s4);
     display: grid; gap: var(--gap);
     padding: var(--s6);
-    max-width: 96rem; margin-inline: auto;
+    /* Fills the window in both directions, at any size. */
+    width: 100%; box-sizing: border-box;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
     grid-template-areas: 'w n n t' 'w n n p' 'h x l o';
