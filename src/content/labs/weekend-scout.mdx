@@ -1,0 +1,25 @@
+---
+title: "Weekend Scout"
+description: "A weekend planner I can rerun for any city. It researches events across a dozen categories, checks every link, and builds one page with day tabs and filters."
+date: 2026-09-11
+tags: ["AI agents", "Research", "Automation"]
+figure: "About 150 events a run"
+stack: ["Claude", "Skills", "Scheduled tasks"]
+status: "In use"
+---
+
+## What I wanted
+
+Every week I want to know what's on at the weekend: pottery classes, markets, art, hikes, running events, games, meetups. With prices and times, and links that go to the actual event page, not a homepage.
+
+## What it is
+
+A reusable skill and a scheduled task. Each run researches the categories in parallel, checks every link, and builds a single page: day tabs, an hour timeline, category filters, prices and links, and a mark showing how well each event was verified. Extra tabs cover the rest of Switzerland and things later in the month.
+
+A Zürich run finds about 150 events. The city can change: a Basel run found 112, and the link check dropped three booking pages that had already been taken down.
+
+## What I learned
+
+Every scheduled run starts from nothing. It can't see the last run's files, so the skill has to carry the whole spec, down to the layout of the page. Once it did, the runs became predictable.
+
+The pages themselves stay private.
