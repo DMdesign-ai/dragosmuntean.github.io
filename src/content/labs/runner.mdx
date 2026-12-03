@@ -1,6 +1,6 @@
 ---
 title: "Runner"
-description: "A side-scrolling canvas game with a hand-written engine. It used to be the entire homepage."
+description: "A side-scrolling canvas game with a hand-written engine. It used to be the whole homepage."
 date: 2026-03-01
 tags: ["Canvas", "TypeScript", "Game engine"]
 figure: "1 685 lines"
@@ -11,20 +11,20 @@ status: "Playable"
 
 ## What it is
 
-A side-scroller with two modes. **Road Runner** puts you in city traffic dodging cars, cones and manholes. **Trail Runner** moves it outdoors, where the obstacles are bears, logs and bushes.
+A side-scroller with two modes. **Road Runner** puts you in city traffic, dodging cars, cones and manholes. **Trail Runner** takes it outdoors, where the obstacles are bears, logs and bushes.
 
-## What is actually in it
+## What's in it
 
-No game framework. The engine is 1 685 lines of TypeScript split the way an engine usually is:
+No game framework. The engine is 1 685 lines of TypeScript, split into files:
 
-- `loop.ts` — 539 lines, the game loop and state machine
-- `renderer.ts` — 447 lines, all drawing
-- `sprites.ts` — 368 lines, sprite definitions
-- `input.ts` — 154 lines, keyboard and touch
-- `entities.ts` — 145 lines, the player and obstacles
+- `loop.ts`: 539 lines, the game loop and state machine
+- `renderer.ts`: 447 lines, all the drawing
+- `sprites.ts`: 368 lines, sprite definitions
+- `input.ts`: 154 lines, keyboard and touch
+- `entities.ts`: 145 lines, the player and obstacles
 
-The touch handling exists because the game had to work on a phone, which is a harder problem than the desktop version: swipe gestures, tap-to-select on the character screen, and scrolling the canvas into view when play starts.
+The touch handling is there because the game had to work on a phone, which was harder than desktop: swipe gestures, tapping to pick a character, and scrolling the canvas into view when the game starts.
 
-## Why it is here and not on the front page
+## Why it moved here
 
-It was the homepage of the previous version of this site. As navigation it was a toll booth: you had to play a game to read a case study. As an exhibit it is evidence of range, so it moved here and the front door became a door.
+It was the homepage of the previous version of this site. As navigation it got in the way: you had to play a game before you could read a case study. So it moved to Labs, and the homepage now goes straight to the work.

@@ -1,6 +1,6 @@
 ---
 title: "svg-normalize"
-description: "A Figma plugin and web tool that makes a pile of inconsistent SVG icons behave like a set."
+description: "A Figma plugin and web tool that makes a pile of inconsistent SVG icons work as one set."
 date: 2026-03-01
 tags: ["Figma plugin", "SVG", "Design systems"]
 figure: "43 commits, 4 rewrites"
@@ -12,16 +12,16 @@ status: "Parked"
 
 ## The problem
 
-Icon sets drift. Different artboard sizes, inconsistent stroke widths, transforms baked into paths, coordinates that assume a viewBox nobody kept. Individually each icon looks fine. Together they will not line up.
+Icon sets drift over time. Different artboard sizes, different stroke widths, transforms baked into paths, coordinates that assume a viewBox nobody kept. Each icon looks fine on its own, but together they don't line up.
 
 ## What it does
 
-Normalises SVG icons so a set behaves like a set: consistent viewBox, flattened transforms, predictable stroke handling. It was built twice over, as a Figma plugin for working inside a file and as a web tool for working on exported ones.
+It normalises SVG icons so they work as a set: the same viewBox, flattened transforms and predictable strokes. I built it twice, as a Figma plugin for working inside a file and as a web tool for exported icons.
 
-Not published. It does the job it was built for and it sits where it was built.
+It's not published. It does what I needed it to do.
 
-## What the build was like
+## The build
 
-**43 commits and four rewrites.** The rewrites are the honest part of that number: the transform-flattening maths was wrong three times before it was right, and each attempt looked correct until it met an icon with a nested `transform` on a group.
+**43 commits and four rewrites.** Three of the rewrites were about the maths for flattening transforms. Each version looked right until it met an icon with a nested `transform` on a group.
 
-Built with Claude Code, which is written up in the note.
+I built it with Claude Code. More about that in the note.

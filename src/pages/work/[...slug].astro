@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
 import Figure from '../../components/race/Figure.astro';
+import Quotes from '../../components/race/Quotes.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -14,13 +15,14 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const quotesInBody = entry.body?.includes('<Quotes') ?? false;
 
 const year = d.date.getFullYear();
 const headline = d.figure;
 ---
 
 <RaceLayout
-  title={`${d.title} — Dragos Muntean`}
+  title={`${d.title} · Dragos Muntean`}
   description={d.description}
   ground="snow"
   doc={`DOC RD-01 / ${d.company?.toUpperCase() ?? 'WORK'}`}
@@ -55,25 +57,17 @@ const headline = d.figure;
   <!-- ── body ───────────────────────────────────────────── -->
   <section class="band on-snow tight">
     <article class="prose">
-      <Content />
+      <Content components={{ Quotes }} />
     </article>
   </section>
 
   <!-- ── testimonials ───────────────────────────────────── -->
-  {d.testimonials.length > 0 && (
+  {/* Usually placed in the body next to the sentence that introduces them;
+      this fallback only shows quotes the body doesn't place itself. */}
+  {d.testimonials.length > 0 && !quotesInBody && (
     <section class="band on-snow tight">
       <span class="registry">On the record</span>
-      <div class="quotes">
-        {d.testimonials.map((t) => (
-          <figure class="quote">
-            <blockquote>{t.quote}</blockquote>
-            <figcaption>
-              <b>{t.author}</b>
-              <span>{t.role}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      <Quotes items={d.testimonials} />
     </section>
   )}
 
@@ -112,22 +106,5 @@ const headline = d.figure;
     letter-spacing: -0.012em; max-width: none;
   }
 
-  .quotes { display: grid; gap: var(--s6); margin-top: var(--s4); }
-  .quote { margin: 0; border-top: 1px solid var(--rule); padding-top: var(--s4); }
-  .quote blockquote {
-    margin: 0; font-family: var(--f-read); font-size: var(--t-lead);
-    line-height: 1.5; max-width: 58ch;
-  }
-  .quote blockquote::before { content: '“'; }
-  .quote blockquote::after  { content: '”'; }
-  .quote figcaption { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
-  .quote figcaption b {
-    font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono);
-    text-transform: uppercase; font-weight: 600; color: var(--fg);
-  }
-  .quote figcaption span {
-    font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono);
-    text-transform: uppercase; color: var(--fg-faint);
-  }
 </style>
 </RaceLayout>

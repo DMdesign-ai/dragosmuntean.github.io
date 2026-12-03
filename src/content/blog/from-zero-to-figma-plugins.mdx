@@ -1,6 +1,6 @@
 ---
 title: "From 0 to Figma Plugins and SVG Transform Tools"
-description: "I kept hitting the same problem with icons — so I built a Figma plugin and web tool to normalize SVGs. 43 commits, 4 major rewrites, and a lot of SVG path math."
+description: "I kept hitting the same problem with icons, so I built a Figma plugin and web tool to normalize SVGs. 43 commits, 4 major rewrites, and a lot of SVG path math."
 date: 2026-03-03
 tags: ["Claude Code", "Figma Plugin", "Design Systems", "SVG"]
 image: "/images/blog/figma-plugins.webp"
@@ -24,7 +24,7 @@ Some things that bit me: Figma's `outlineStroke()` API silently fails on strokes
 
 `figma.flatten()` only unions fills. Does NOT outline strokes. Nowhere in the docs.
 
-My favorite bug though — compensating thin line weight by expanding the filled shapes just... closes all the gaps between them. Your carefully designed icon becomes a solid black blob. The fix was a proportional formula `max(0, 1 - scaleFactor)` that compensates just enough without destroying everything.
+My favorite bug: compensating thin line weight by expanding the filled shapes just... closes all the gaps between them. Your carefully designed icon becomes a solid black blob. The fix was a proportional formula `max(0, 1 - scaleFactor)` that compensates just enough without destroying everything.
 
 ## Claude Code as Pair Programmer
 

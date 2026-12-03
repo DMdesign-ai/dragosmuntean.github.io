@@ -51,7 +51,7 @@ export const roles: Role[] = [
     to: 'Jun 2025',
     span: '3 yr 2 mo',
     place: 'Zurich, CH',
-    note: 'Everything after the order: returns and exchanges, the help centre, warranty claims. Making the post-purchase experience as smooth as the buying.',
+    note: 'Everything after the order: returns and exchanges, the help centre and warranty claims.',
   },
   {
     org: 'dragos.is',
@@ -76,7 +76,7 @@ export const roles: Role[] = [
     from: 'Nov 2014',
     to: 'Jun 2017',
     span: '2 yr 8 mo',
-    note: 'Built the whole UX and design. Sat on the decision-making board and the strategy team, which meant shaping how the product developed rather than only how it looked.',
+    note: 'Built the whole UX and design. I was also on the decision-making board and the strategy team, so I had a say in where the product went next.',
   },
   {
     org: 'KeepCalling',
