@@ -33,7 +33,7 @@ export const roles: Role[] = [
   {
     org: 'TWINT',
     logo: '/images/logos/twint.webp',
-    title: 'UX Designer',
+    title: 'Senior UX Designer',
     kind: 'Full-time',
     from: 'Sep 2025',
     to: 'Present',
