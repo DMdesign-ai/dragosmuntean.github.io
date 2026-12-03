@@ -3,7 +3,6 @@ import { Picture } from 'astro:assets';
 /* AVIF is deliberately not generated: measured on this photograph it came out
    larger than WebP at the same quality (235 KB vs 164 KB at 1440w), and the
    browser picks the first supported source, so it would ship the bigger file. */
-import ridge from '../../assets/hero/ridge.jpg';
 
 interface Props {
   /** Mono code shown top left, e.g. "FIELD LOG / 001". */
@@ -22,10 +21,10 @@ const {
   doc = 'DOC RD-00 / INDEX',
   meta = '47.3769°N 8.5417°E · 03:40',
   kicker = 'Zurich · Senior Product Designer',
-  lede = 'Designing product since 2008. Now building it too.',
+  lede = 'Designing digital products since 2009. These days I prototype in code, with AI.',
   spec = [
     { k: 'Base',   v: 'Zurich CH' },
-    { k: 'Since',  v: '2008' },
+    { k: 'Since', v: '2009' },
     { k: 'Focus',  v: 'Product, agents' },
     { k: 'Status', v: 'Building', now: true },
   ],
@@ -36,21 +35,9 @@ const NAME2 = 'MUNTEAN'.split('');
 ---
 
 <section class="phero on-night">
-  <Picture
-    class="phero__bed"
-    src={ridge}
-    alt=""
-    aria-hidden="true"
-    widths={[900, 1440, 1587]}
-    sizes="100vw"
-    formats={['webp']}
-    fallbackFormat="jpg"
-    quality={70}
-    loading="eager"
-    fetchpriority="high"
-  />
-  <!-- 3D Eiger. The photograph above stays as the poster and the fallback:
-       the canvas only fades in once the scene has drawn its first frame. -->
+  <!-- 3D Eiger. Until it has drawn its first frame the hero is plain night,
+       and it stays that way where the scene can't run. The old photograph was
+       licensed with a paid template, so it is gone. -->
   <canvas class="phero__3d" aria-hidden="true"></canvas>
   <div class="phero__grade" aria-hidden="true"></div>
 
@@ -144,15 +131,6 @@ const NAME2 = 'MUNTEAN'.split('');
     --t-mark: clamp(3.5rem, 16.5vw, 15rem);
   }
 
-  .phero__bed {
-    position: absolute; inset: 0; z-index: 0;
-    width: 100%; height: 100%;
-    object-fit: cover; object-position: center 58%;
-    transform-origin: 52% 55%;
-    /* The source is bright daylight, so it is cooled and desaturated to sit
-       with the rest of the document rather than reading as a postcard. */
-    filter: saturate(0.62) contrast(1.06) brightness(0.86) hue-rotate(-6deg);
-  }
 
   /* Scrim over the photograph. The mid-band alphas are set by measurement,
      not by eye: the snowfield behind the wordmark reaches rgb(172,174,177)
@@ -165,6 +143,11 @@ const NAME2 = 'MUNTEAN'.split('');
      brighter than the photo's, and at brightness 0.86 text contrast measured
      about 6% below the photo hero. 0.80 brings it back level. Re-measure if
      the scene colours change. */
+  /* The 10px labels sit on moving terrain. At the night palette's faint grey
+     they dipped to 3.3:1 where the runner's light pool passes under them, so
+     inside the hero they use a lighter grey (measured over the 3D flight). */
+  .phero :global(.registry), .phero :global(.specbar dt) { color: #A9B1A6; }
+
   .phero__3d {
     position: absolute; inset: 0; z-index: 0;
     width: 100%; height: 100%; display: block;
@@ -258,13 +241,9 @@ const NAME2 = 'MUNTEAN'.split('');
   }
   @keyframes pheroFade { to { opacity: 1; } }
 
-  :global(html.js) .phero__bed { animation: pheroKen 24s var(--ease) forwards; }
-  @keyframes pheroKen { from { transform: scale(1.06); } to { transform: scale(1); } }
-
   @media (prefers-reduced-motion: reduce) {
     :global(html.js) .phero__ch,
     :global(html.js) .phero__lede { opacity: 1; transform: none; filter: none; animation: none; }
-    :global(html.js) .phero__bed { animation: none; transform: none; }
   }
 
   @media (max-width: 640px) {
