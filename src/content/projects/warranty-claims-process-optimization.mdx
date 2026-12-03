@@ -23,7 +23,7 @@ flow:
 ---
 
 import Loop from '../../components/race/graphics/Loop.astro';
-import FormChecks from '../../components/race/graphics/FormChecks.astro';
+import ClaimCheck from '../../components/islands/ClaimCheck.tsx';
 import Bars from '../../components/race/graphics/Bars.astro';
 
 
@@ -58,15 +58,17 @@ I moved the checks into the form. The flow checks the claim while the customer f
 
 I built several prototypes to work through what we had learned and tested them with real users. The flow changed a few times based on how people used it. The final version was built with On's design system, and where the existing components didn't cover what the flow needed, I worked on evolving them.
 
-<FormChecks
-  label="The new claim form checks each part as it is filled in, so the claim that reaches support is complete."
-  fields={[
-    { label: "Product", check: "Still under warranty" },
-    { label: "Order", check: "Matched to an order" },
-    { label: "Details", check: "Nothing missing" },
-  ]}
-  done="Complete claim reaches support"
-/>
+<div class="gfx" role="img" aria-label="The new claim form checks each part as it is filled in: still under warranty, matched to an order, nothing missing. The claim that reaches support is complete.">
+  <ClaimCheck
+    client:visible
+    fields={[
+      { label: "Product", check: "Still under warranty" },
+      { label: "Order", check: "Matched to an order" },
+      { label: "Details", check: "Nothing missing" },
+    ]}
+    done="Complete claim reaches support"
+  />
+</div>
 
 ## Dealing with fraud
 
