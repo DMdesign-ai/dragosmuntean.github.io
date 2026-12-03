@@ -1,0 +1,67 @@
+---
+/**
+ * A form that fills itself in, one field at a time, with the check for each
+ * field lighting up beside it. Then the send button wakes up and the result
+ * appears. Plays once on first sight; drawn complete under reduced motion.
+ * The form is recreated in HTML for the illustration; it is not the real one.
+ */
+interface Props { fields: { label: string; check: string }[]; submit: string; done: string; label: string }
+const { fields, submit, done, label } = Astro.props;
+---
+<div class="gfx fc" role="img" aria-label={label}>
+  <div class="fc__form">
+    {fields.map((f, i) => (
+      <div class="fc__row" style={`--i:${i}`}>
+        <span class="fc__label">{f.label}</span>
+        <span class="fc__field"><span class="fc__fill"></span></span>
+        <span class="fc__check"><span class="fc__tick" aria-hidden="true">✓</span>{f.check}</span>
+      </div>
+    ))}
+    <div class="fc__foot" style={`--i:${fields.length}`}>
+      <span class="fc__btn">{submit}</span>
+      <span class="fc__done">{done}</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.fc');
+</script>
+
+<style>
+  .fc__form {
+    max-width: 34rem; margin-inline: auto; padding: var(--s6);
+    background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r-md);
+    display: grid; gap: var(--s4);
+    box-shadow: 0 18px 40px -24px rgba(0,0,0,0.25);
+  }
+  .fc__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'l l' 'f c'; gap: var(--s1) var(--s3); align-items: center; }
+  .fc__label { grid-area: l; font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
+  .fc__field { grid-area: f; height: 2.5rem; border: 1px solid var(--rule); border-radius: var(--r-sm); display: flex; align-items: center; padding-inline: var(--s3); }
+  .fc__fill { display: block; height: 0.5rem; width: 62%; border-radius: 999px; background: color-mix(in srgb, var(--fg) 22%, transparent); transform-origin: left; }
+  .fc__check {
+    grid-area: c; display: inline-flex; align-items: center; gap: var(--s2);
+    font-size: var(--t-14); font-weight: 600; white-space: nowrap;
+  }
+  .fc__tick { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--hivis); color: var(--hivis-ink); font-size: 0.7rem; font-weight: 700; }
+  .fc__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; padding-top: var(--s2); }
+  .fc__btn { padding: var(--s2) var(--s6); border-radius: 999px; background: var(--fg); color: var(--ground); font-weight: 600; font-size: var(--t-14); }
+  .fc__done { font-size: var(--t-14); font-weight: 600; padding: var(--s1) var(--s3); border-radius: 999px; background: color-mix(in srgb, var(--hivis) 45%, var(--ground)); }
+  @media (max-width: 480px) {
+    .fc__row { grid-template-areas: 'l' 'f' 'c'; grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Sequence: each field fills, then its check appears; then the button and the result. */
+  :global(html.js) .fc .fc__fill { transform: scaleX(0); }
+  :global(html.js) .fc .fc__check { opacity: 0; transform: translateX(-6px); }
+  :global(html.js) .fc .fc__btn { opacity: 0.3; }
+  :global(html.js) .fc .fc__done { opacity: 0; transform: translateY(4px); }
+  :global(html.js) .fc.is-in .fc__fill { transform: none; transition: transform 700ms var(--ease); transition-delay: calc(200ms + var(--i) * 900ms); }
+  :global(html.js) .fc.is-in .fc__check { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay: calc(800ms + var(--i) * 900ms); }
+  :global(html.js) .fc.is-in .fc__btn { opacity: 1; transition: opacity var(--dur) var(--ease); transition-delay: calc(200ms + var(--i) * 900ms); }
+  :global(html.js) .fc.is-in .fc__done { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay: calc(700ms + var(--i) * 900ms); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .fc .fc__fill, :global(html.js) .fc .fc__check, :global(html.js) .fc .fc__btn, :global(html.js) .fc .fc__done { opacity: 1; transform: none; transition: none; }
+  }
+</style>

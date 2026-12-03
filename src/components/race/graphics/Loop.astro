@@ -1,0 +1,73 @@
+---
+/**
+ * A loop of four steps around a ring, with a dot that keeps going round.
+ * For a process that repeats until something breaks the cycle. The step
+ * under the dot lights up as it passes. Moves only while on screen; still
+ * under reduced motion.
+ */
+interface Props { steps: [string, string, string, string]; label: string }
+const { steps, label } = Astro.props;
+const at = ['top', 'right', 'bottom', 'left'];
+---
+<div class="gfx loop" role="img" aria-label={label}>
+  <div class="loop__stage">
+    <svg class="loop__ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="36" />
+      {[45, 135, 225, 315].map((a) => (
+        <path class="loop__chev" d="M-2.2,-2.6 L1.6,0 L-2.2,2.6" transform={`rotate(${a} 50 50) translate(50 14) `} />
+      ))}
+    </svg>
+    <div class="loop__spin" aria-hidden="true"><span class="loop__dot"></span></div>
+    {steps.map((s, i) => (
+      <span class={`loop__node loop__node--${at[i]}`} style={`--i:${i}`}>{s}</span>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.loop');
+</script>
+
+<style>
+  .loop__stage { position: relative; width: min(100%, 26rem); aspect-ratio: 1; margin-inline: auto; }
+  .loop__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .loop__ring circle { fill: none; stroke: var(--rule); stroke-width: 0.6; }
+  .loop__chev { fill: none; stroke: var(--fg-faint); stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; }
+  /* The dot rides a square box the size of the ring, which turns. */
+  .loop__spin { position: absolute; inset: 14%; border-radius: 50%; }
+  .loop__dot {
+    position: absolute; top: 0; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    border-radius: 50%; background: var(--hivis); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hivis) 35%, transparent);
+  }
+  .loop__node {
+    position: absolute; max-width: 46%; text-align: center;
+    padding: var(--s2) var(--s3); border-radius: var(--r-md);
+    background: var(--ground); border: 1px solid var(--rule);
+    font-size: var(--t-14); font-weight: 600; line-height: 1.3;
+  }
+  .loop__node--top    { top: 14%;  left: 50%; translate: -50% -50%; }
+  .loop__node--right  { top: 50%;  right: 0;  translate: 0 -50%; max-width: 34%; }
+  .loop__node--bottom { bottom: 14%; left: 50%; translate: -50% 50%; }
+  .loop__node--left   { top: 50%;  left: 0;   translate: 0 -50%; max-width: 34%; }
+
+  :global(html.js) .loop .loop__node { opacity: 0; }
+  :global(html.js) .loop.is-in .loop__node { opacity: 1; transition: opacity var(--dur) var(--ease); transition-delay: calc(var(--i) * 200ms); }
+  :global(html.js) .loop .loop__dot { opacity: 0; }
+  :global(html.js) .loop.is-in .loop__dot { opacity: 1; transition: opacity var(--dur) var(--ease) 900ms; }
+
+  /* One lap is 6 s; each step lights while the dot is near it. */
+  .loop.is-in .loop__spin { animation: loopSpin 6s linear 900ms infinite; animation-play-state: paused; }
+  .loop.is-in .loop__node { animation: loopLit 6s linear infinite; animation-delay: calc(900ms + var(--i) * 1.5s - 0.5s); animation-play-state: paused; }
+  .loop.is-live .loop__spin, .loop.is-live .loop__node { animation-play-state: running; }
+  @keyframes loopSpin { to { transform: rotate(360deg); } }
+  @keyframes loopLit {
+    0%, 22%, 100% { background: var(--ground); border-color: var(--rule); }
+    6%, 16% { background: color-mix(in srgb, var(--hivis) 45%, var(--ground)); border-color: var(--hivis); }
+  }
+  @media (max-width: 480px) { .loop__node { font-size: var(--t-12); padding: var(--s1) var(--s2); } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .loop .loop__node, :global(html.js) .loop .loop__dot { opacity: 1; transition: none; }
+    .loop .loop__spin, .loop .loop__node { animation: none !important; }
+  }
+</style>

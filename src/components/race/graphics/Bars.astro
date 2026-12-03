@@ -1,0 +1,50 @@
+---
+/**
+ * Before and after, as bars drawn to the stated ratio: the "after" bar is
+ * exactly 1/ratio of the "before" bar. Use only real, published ratios.
+ */
+interface Props { rows: { label: string; ratio: number; result: string }[]; label: string }
+const { rows, label } = Astro.props;
+---
+<div class="gfx bars" role="img" aria-label={label}>
+  {rows.map((r, i) => (
+    <div class="bars__row" style={`--i:${i}`}>
+      <span class="bars__label">{r.label}</span>
+      <span class="bars__pair">
+        <span class="bars__k">Before</span>
+        <span class="bars__track"><span class="bars__bar bars__bar--before" style="--w:100%"></span></span>
+        <span class="bars__k">After</span>
+        <span class="bars__track">
+          <span class="bars__bar bars__bar--after" style={`--w:${(100 / r.ratio).toFixed(1)}%`}></span>
+          <span class="bars__result">{r.result}</span>
+        </span>
+      </span>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.bars');
+</script>
+
+<style>
+  .bars { display: grid; gap: var(--s8); }
+  .bars__label { display: block; font-weight: 600; font-size: var(--t-body); margin-bottom: var(--s3); }
+  .bars__pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2) var(--s4); align-items: center; }
+  .bars__k { font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
+  .bars__track { position: relative; display: flex; align-items: center; gap: var(--s3); height: 1.75rem; }
+  .bars__bar { display: block; height: 100%; width: var(--w); border-radius: var(--r-sm); transform-origin: left; }
+  .bars__bar--before { background: color-mix(in srgb, var(--fg) 16%, transparent); }
+  .bars__bar--after { background: var(--hivis); }
+  .bars__result { font-family: var(--f-display); font-weight: 600; font-size: var(--t-body); white-space: nowrap; }
+
+  :global(html.js) .bars .bars__bar { transform: scaleX(0); }
+  :global(html.js) .bars .bars__result { opacity: 0; }
+  :global(html.js) .bars.is-in .bars__bar--before { transform: none; transition: transform 900ms var(--ease); transition-delay: calc(var(--i) * 300ms); }
+  :global(html.js) .bars.is-in .bars__bar--after { transform: none; transition: transform 900ms var(--ease); transition-delay: calc(500ms + var(--i) * 300ms); }
+  :global(html.js) .bars.is-in .bars__result { opacity: 1; transition: opacity var(--dur) var(--ease); transition-delay: calc(1200ms + var(--i) * 300ms); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .bars .bars__bar, :global(html.js) .bars .bars__result { transform: none; opacity: 1; transition: none; }
+  }
+</style>

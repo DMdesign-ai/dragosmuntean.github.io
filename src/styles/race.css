@@ -708,3 +708,7 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 .role__logo, .client__logo { border-radius: var(--r-sm); }
 .exhibit__frame, .exhibit__play { border-radius: var(--r-lg); }
 .gcard, .demo, .entry { border-radius: var(--r-lg); }
+
+/* --- Graphics in case studies: one panel, same for every kind. --- */
+.gfx { margin: var(--s12) 0; padding: var(--s8) var(--s6); border-radius: var(--r-lg); background: var(--raise); }
+@media (max-width: 480px) { .gfx { padding: var(--s6) var(--s4); } }

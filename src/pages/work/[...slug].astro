@@ -36,7 +36,7 @@ const outcomes = d.impact.map((i) =>
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class="band casehero on-night">
-    <a class="back registry hit" href="/work/"><span class="arrow arrow--back" aria-hidden="true">←</span> Work</a>
+    <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
     <div class:list={['casetop', { 'casetop--flow': d.flow.length > 0 }]}>
       <div>
         <h1 class="casetitle words"><Words text={d.title} /></h1>

@@ -30,7 +30,7 @@ const playable = entry.id === 'runner';
 >
 
   <section class="band labhero on-night">
-    <a class="back registry hit" href="/labs/"><span class="arrow arrow--back" aria-hidden="true">←</span> Labs</a>
+    <a class="back registry hit" href="/labs/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Labs</span></a>
     <h1 class="labtitle words"><Words text={d.title} /></h1>
     <p class="labdesc">{d.description}</p>
     <dl class="specbar specbar--wide">

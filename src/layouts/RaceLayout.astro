@@ -38,6 +38,7 @@ const path = Astro.url.pathname;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
+  <link rel="home" href="/" />
   <meta name="description" content={description} />
   <script is:inline>document.documentElement.classList.add('js');</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -59,6 +60,26 @@ const path = Astro.url.pathname;
       <span class="registry dochead__doc">{doc}</span>
     </div>
   </header>}
+
+  <script is:inline define:vars={{ isHome: path === '/' }}>
+    // Back links marked data-back go to the homepage when that is where the
+    // visitor came from; otherwise they keep their own target (Work, Labs,
+    // Notes). Each page records, on leaving, whether it was the homepage.
+    (function () {
+      var store; try { store = sessionStorage; } catch (e) { return; }
+      var fromHome = store.getItem('dm-from') === 'home';
+      addEventListener('pagehide', function () { try { store.setItem('dm-from', isHome ? 'home' : 'page'); } catch (e) {} });
+      if (!fromHome || isHome) return;
+      var home = document.querySelector('link[rel="home"]');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[data-back]').forEach(function (a) {
+          a.href = home ? home.href : '/';
+          var label = a.querySelector('[data-back-label]');
+          if (label) label.textContent = 'Home';
+        });
+      });
+    })();
+  </script>
 
   <main id="main" tabindex="-1">
     <slot />
