@@ -1,0 +1,325 @@
+---
+/**
+ * Motion lab: three motion needs, three options each, side by side on the
+ * real tokens. Not linked from the site, not indexed. Pick one per row, then
+ * delete this page.
+ *
+ * ?ground=snow flips every row to the snow ground.
+ * Each row starts when it scrolls into view; Replay reloads at that row.
+ */
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/race.css';
+import LogRow from '../components/race/LogRow.astro';
+import FigureCountAnimateUI from '../components/islands/FigureCountAnimateUI';
+import StatusOrb from '../components/islands/StatusOrb';
+import BeamRow from '../components/islands/BeamRow';
+import TitleRevealMP from '../components/islands/TitleRevealMP';
+
+// The one numeric case-study figure on the site today.
+const FIGURE = { value: 2.3, suffix: '× faster' };
+const TITLE = 'Warranty Claims Process Optimization';
+const words = TITLE.split(' ');
+
+// Page JS (gzip) when the option is the only one on a page.
+// Measured 2026-12-03 on production builds of this site.
+const rows = [
+  { id: 'figure', n: '01', name: 'Case-study figure', opts: ['A · CSS · 0 KB', 'B · Motion script · 30 KB', 'C · Animate UI CountingNumber · 94 KB'] },
+  { id: 'title', n: '02', name: 'Title reveal', opts: ['A · CSS · 0 KB', 'B · motion/mini script · 4 KB', 'C · Motion Primitives text-effect · 113 KB'] },
+  { id: 'status', n: '03', name: 'Labs status', opts: ['A · CSS · 0 KB', 'B · thinking-orbs · 72 KB', 'C · border-beam · 73 KB'] },
+];
+const label = (id: string, i: number) => rows.find((r) => r.id === id)!.opts[i];
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Motion lab</title>
+  <script is:inline>
+    document.documentElement.classList.add('js');
+    if (new URLSearchParams(location.search).get('ground') === 'snow') {
+      document.documentElement.setAttribute('data-ground', 'snow');
+    }
+  </script>
+</head>
+<body class="on-night">
+  <header class="lab-head">
+    <span class="registry">DOC RD-LAB / MOTION</span>
+    <nav class="registry" aria-label="Ground">
+      <a class="hit" href="?ground=night">Night</a>
+      <a class="hit" href="?ground=snow">Snow</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="lab-title">Motion lab</h1>
+    <p class="registry lab-note">Weights are page JS, gzipped, with the option alone on a page.</p>
+
+    <!-- ══ 01 FIGURE ══════════════════════════════════════════ -->
+    <section class="row" id="figure" aria-labelledby="figure-h">
+      <div class="row-head">
+        <h2 class="registry" id="figure-h">01 · Case-study figure</h2>
+        <button class="registry hit replay" type="button" data-replay="figure">Replay</button>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('figure', 0)}</span>
+        <dl class="specbar specbar--wide">
+          <div><dt>Year</dt><dd>2024</dd></div>
+          <div><dt>Headline</dt><dd class="is-now">
+            <span class="fig-css" aria-hidden="true"></span><span class="sr-only">{FIGURE.value}{FIGURE.suffix}</span>
+          </dd></div>
+        </dl>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('figure', 1)}</span>
+        <dl class="specbar specbar--wide">
+          <div><dt>Year</dt><dd>2024</dd></div>
+          <div><dt>Headline</dt><dd class="is-now">
+            <span class="fig-js" aria-hidden="true" data-to={FIGURE.value}>{FIGURE.value}</span>{FIGURE.suffix}<span class="sr-only">{FIGURE.value}{FIGURE.suffix}</span>
+          </dd></div>
+        </dl>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('figure', 2)}</span>
+        <dl class="specbar specbar--wide">
+          <div><dt>Year</dt><dd>2024</dd></div>
+          <div><dt>Headline</dt><dd class="is-now">
+            <FigureCountAnimateUI client:visible value={FIGURE.value} suffix={FIGURE.suffix} />
+          </dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ══ 02 TITLE ═══════════════════════════════════════════ -->
+    <section class="row" id="title" aria-labelledby="title-h">
+      <div class="row-head">
+        <h2 class="registry" id="title-h">02 · Title reveal</h2>
+        <button class="registry hit replay" type="button" data-replay="title">Replay</button>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('title', 0)}</span>
+        <p class="casetitle reveal-css">
+          {words.map((w, i) => <><span class="w" style={`--i:${i}`}>{w}</span>{' '}</>)}
+        </p>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('title', 1)}</span>
+        <p class="casetitle reveal-js">
+          {words.map((w) => <><span class="w">{w}</span>{' '}</>)}
+        </p>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('title', 2)}</span>
+        <TitleRevealMP client:visible text={TITLE} className="casetitle" />
+      </div>
+    </section>
+
+    <!-- ══ 03 STATUS ══════════════════════════════════════════ -->
+    <section class="row" id="status" aria-labelledby="status-h">
+      <div class="row-head">
+        <h2 class="registry" id="status-h">03 · Labs status</h2>
+        <button class="registry hit replay" type="button" data-replay="status">Replay</button>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('status', 0)}</span>
+        <ol class="rows" role="list">
+          <li>
+            <div class="logrow logrow--static">
+              <span class="logrow__n">008</span>
+              <span class="logrow__body">
+                <span class="logrow__t">AI projects</span>
+                <span class="logrow__meta">Boss zone · agents, tools, prototypes</span>
+              </span>
+              <span class="logrow__fig status"><span class="status__dot" aria-hidden="true"></span>Building</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('status', 1)}</span>
+        <ol class="rows" role="list">
+          <li>
+            <div class="logrow logrow--static">
+              <span class="logrow__n">008</span>
+              <span class="logrow__body">
+                <span class="logrow__t">AI projects</span>
+                <span class="logrow__meta">Boss zone · agents, tools, prototypes</span>
+              </span>
+              <span class="logrow__fig"><StatusOrb client:visible label="Building" /></span>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="opt">
+        <span class="registry opt-label">{label('status', 2)}</span>
+        <ol class="rows" role="list">
+          <li>
+            <BeamRow client:visible>
+              <LogRow n="008" title="AI projects" meta="Boss zone · agents, tools, prototypes" figure="Building" />
+            </BeamRow>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lab scaffolding: start each row when it enters the viewport, replay on demand. -->
+  <script is:inline>
+    (function () {
+      if (document.documentElement.getAttribute('data-ground') === 'snow') {
+        document.body.classList.replace('on-night', 'on-snow');
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('play'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.35 });
+      document.querySelectorAll('.row').forEach(function (r) { io.observe(r); });
+      document.querySelectorAll('[data-replay]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          history.replaceState(null, '', location.search + '#' + b.getAttribute('data-replay'));
+          location.reload();
+        });
+      });
+    })();
+  </script>
+
+  <!-- 01 B: Motion counts the figure up. Needs `motion` (value animation is not in motion/mini). -->
+  <script>
+    import { animate } from 'motion';
+    import { DUR, EASE } from '../lib/motion';
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('.fig-js').forEach((el) => {
+      const to = Number(el.dataset.to);
+      const places = (el.dataset.to!.split('.')[1] ?? '').length;
+      if (!reduce) el.textContent = (0).toFixed(places);
+      el.classList.add('armed');
+      if (reduce) return;
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        animate(0, to, { duration: DUR, ease: EASE, onUpdate: (v) => { el.textContent = v.toFixed(places); } });
+      }, { threshold: 0.35 });
+      io.observe(el);
+    });
+  </script>
+
+  <!-- 02 B: motion/mini fades each word in, one after another. -->
+  <script>
+    import { animate } from 'motion/mini';
+    import { DUR, DUR_FAST, EASE } from '../lib/motion';
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('.reveal-js').forEach((title) => {
+      const ws = [...title.querySelectorAll<HTMLElement>('.w')];
+      if (reduce) return;
+      title.classList.add('armed');
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        ws.forEach((w, i) => animate(
+          w,
+          { opacity: [0, 1], filter: ['blur(6px)', 'blur(0px)'], transform: ['translateY(0.25em)', 'none'] },
+          { duration: DUR, ease: EASE, delay: i * (DUR_FAST / 2) },
+        ));
+      }, { threshold: 0.35 });
+      io.observe(title);
+    });
+  </script>
+</body>
+</html>
+
+<style>
+  body { min-height: 100vh; }
+  .lab-head {
+    display: flex; justify-content: space-between; align-items: center;
+    height: var(--header-h); padding-inline: var(--s6);
+    border-bottom: 1px solid var(--rule);
+  }
+  .lab-head nav { display: flex; gap: var(--s4); }
+  .lab-head a { color: var(--fg-dim); text-decoration: none; }
+  .lab-head a:hover { color: var(--fg); }
+  main { max-width: var(--col); margin-inline: auto; padding: var(--s16) var(--s6) var(--s32); }
+  .lab-title { font-family: var(--f-display); font-size: var(--t-h2); letter-spacing: var(--tr-h2); font-weight: 500; }
+  .lab-note { display: block; margin-top: var(--s3); color: var(--fg-faint); }
+
+  .row { margin-top: var(--s24); border-top: 1px solid var(--rule); padding-top: var(--s4); }
+  .row-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .row-head h2 { margin: 0; color: var(--fg); }
+  .replay {
+    background: none; border: 0; padding: 0; cursor: pointer; color: var(--fg-dim);
+  }
+  .replay:hover { color: var(--fg); }
+  .opt { margin-top: var(--s12); }
+  .opt-label { display: block; margin-bottom: var(--s4); color: var(--fg-faint); }
+
+  :global(.casetitle) {
+    font-family: var(--f-display); font-weight: 500;
+    font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98;
+    max-width: 18ch; margin: 0;
+  }
+
+  /* ── 01 A: a registered integer counts 0 → 23, split into 2 and 3 for "2.3" ── */
+  @property --fig   { syntax: '<integer>'; inherits: false; initial-value: 23; }
+  @property --fig-w { syntax: '<integer>'; inherits: false; initial-value: 2; }
+  @property --fig-t { syntax: '<integer>'; inherits: false; initial-value: 3; }
+  .fig-css {
+    --fig-w: round(down, var(--fig) / 10, 1);
+    --fig-t: calc(var(--fig) - var(--fig-w) * 10);
+    counter-reset: fw var(--fig-w) ft var(--fig-t);
+  }
+  .fig-css::before { content: counter(fw) "." counter(ft) "× faster"; }
+  :global(.js) .row:not(.play) .fig-css { --fig: 0; }
+  .play .fig-css { animation: figCount var(--dur) var(--ease) both; }
+  @keyframes figCount { from { --fig: 0; } }
+
+  /* ── 01 B: hidden until the script resets it to 0, so the final value never flashes first.
+     If the script never runs, the value shows after 1.5 s anyway. ── */
+  :global(.js) .fig-js:not(.armed) { visibility: hidden; animation: failsafe 0s 1.5s forwards; }
+  @keyframes failsafe { to { visibility: visible; } }
+
+  /* ── 02 A: words fade in one after another; stagger is half of --dur-fast ── */
+  .reveal-css .w, .reveal-js .w { display: inline-block; }
+  :global(.js) .row:not(.play) .reveal-css .w { opacity: 0; }
+  .play .reveal-css .w {
+    animation: wordIn var(--dur) var(--ease) both;
+    animation-delay: calc(var(--i) * var(--dur-fast) / 2);
+  }
+  @keyframes wordIn { from { opacity: 0; filter: blur(6px); translate: 0 0.25em; } }
+
+  /* ── 02 B: the script arms the title before hiding it, so a failed script leaves it visible ── */
+  .reveal-js.armed .w { opacity: 0; }
+
+  /* ── 03: status mark ── */
+  :global(.status) { display: inline-flex; align-items: center; gap: var(--s2); }
+  :global(.status__mark) { display: inline-flex; width: 20px; height: 20px; }
+  /* A: CSS pulse. Loops need a duration the system lacks: 4 × --dur. */
+  .status__dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-text);
+    animation: pulse calc(var(--dur) * 4) var(--ease) infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.25; scale: 0.7; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play .reveal-css .w { animation: none; }
+    :global(.js) .row:not(.play) .reveal-css .w { opacity: 1; }
+  }
+
+  @media (max-width: 40rem) {
+    main { padding-top: var(--s12); }
+  }
+</style>
