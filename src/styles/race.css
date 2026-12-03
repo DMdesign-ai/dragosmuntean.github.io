@@ -558,6 +558,24 @@ html.js [data-reveal].is-in {
 }
 
 /* ============================================================
+   SCREEN-READER TEXT
+   Present for assistive tech, invisible on screen. Animated text
+   keeps its real string here while the visible copy moves.
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
    REDUCED MOTION
    Everything resolves to its final state instantly. Content is
    never gated behind an animation that does not run.
