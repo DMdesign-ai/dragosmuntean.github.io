@@ -1,0 +1,467 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Turntable Trivia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Layout: one-screen host console. Scoreboard on top, a single big "record sleeve" card, actions pinned below. Deliberately single dark stage look. */
+:root{
+  --stage:#17142b;
+  --sleeve:#241f40;
+  --sleeve-2:#2f2952;
+  --ink:#f4f0ff;
+  --muted:#a9a2c9;
+  --spot:#ffb547;
+  --spot-ink:#2a1a00;
+  --hit:#5fd6b4;
+  --line:#3b3462;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--stage);color:var(--ink);font-family:var(--body);font-size:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:12px 20px;
+  background-image:radial-gradient(120% 60% at 50% -10%, #2c2560 0%, transparent 60%);
+}
+.app{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:900;font-size:1.9rem;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1;display:flex;align-items:center;gap:10px}
+.disc{width:28px;height:28px;border-radius:50%;flex:none;
+  background:radial-gradient(circle,var(--spot) 0 18%,#111 19% 22%,#222 23% 100%);
+  box-shadow:inset 0 0 0 3px #2b2b2b,inset 0 0 0 6px #1a1a1a}
+.spinning .disc{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.count{font-size:.8rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.count b{color:var(--ink);font-size:1rem}
+
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.team{background:var(--sleeve);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;min-width:0}
+.team input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:600 .95rem var(--body);padding:4px 0;border-bottom:1px dashed transparent}
+.team input:focus{outline:none;border-bottom-color:var(--muted)}
+.team .pts{font-family:var(--display);font-weight:900;font-size:1.7rem;font-variant-numeric:tabular-nums;min-width:1.4ch;text-align:right}
+.team .minus{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 4px;border-radius:6px}
+.team.flash{border-color:var(--hit);box-shadow:0 0 0 2px color-mix(in srgb,var(--hit) 40%,transparent)}
+
+.chips-wrap{overflow-x:auto;margin-inline:-4px;padding:2px 4px 4px;scrollbar-width:none}
+.chips-wrap::-webkit-scrollbar{display:none}
+.chips{display:flex;gap:6px;width:max-content}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 12px;font:600 .82rem var(--body);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--stage);border-color:var(--ink)}
+
+.card{flex:1;background:linear-gradient(160deg,var(--sleeve-2),var(--sleeve));border:1px solid var(--line);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;min-height:300px;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;right:-90px;bottom:-90px;width:220px;height:220px;border-radius:50%;
+  background:repeating-radial-gradient(circle,rgba(255,255,255,.035) 0 2px,transparent 2px 6px);pointer-events:none}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tag{color:var(--spot)}
+.q{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(1.9rem,7.5vw,2.8rem);line-height:1.02;margin:0;text-wrap:balance;letter-spacing:.01em}
+.answer{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.answer .label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.answer .a{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,10vw,3.4rem);line-height:1;color:var(--spot);text-transform:uppercase}
+.answer .f{color:var(--muted);font-size:.95rem;line-height:1.45;max-width:60ch}
+.timer{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--spot);transform-origin:left;transition:transform .2s linear}
+.timer.out i{background:#ff6b6b}
+
+.actions{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sleeve);color:var(--ink);font:700 1rem var(--body);cursor:pointer;padding:10px 14px}
+.btn.primary{background:var(--spot);color:var(--spot-ink);border-color:var(--spot);font-size:1.1rem}
+.btn.hit{background:color-mix(in srgb,var(--hit) 18%,var(--sleeve));border-color:var(--hit)}
+.btn.small{flex:0 0 auto;min-height:44px;font-size:.9rem;color:var(--muted)}
+.btn:focus-visible,.chip:focus-visible,.team input:focus-visible,.minus:focus-visible{outline:2px solid var(--spot);outline-offset:2px}
+.hint{font-size:.8rem;color:var(--muted);text-align:center}
+.empty{margin:auto 0;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty p{color:var(--muted);margin:0}
+.foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.confirm{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.spinning .disc{animation:none}.timer i{transition:none}}
+</style>
+
+<div class="app" id="app">
+  <header>
+    <h1><span class="disc" aria-hidden="true"></span>Turntable Trivia</h1>
+    <div class="count" id="count"></div>
+  </header>
+
+  <section class="scores" id="scores" aria-label="Team scores"></section>
+
+  <div class="chips-wrap"><div class="chips" id="chips" role="group" aria-label="Categories"></div></div>
+
+  <main class="card" id="card" aria-live="polite"></main>
+
+  <div class="actions" id="actions"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+// [category, question, answer, host fact]
+const Q = [
+// 80s
+["80s","Which 1982 Michael Jackson album is the best-selling album of all time?","Thriller","Produced by Quincy Jones."],
+["80s","Which Norwegian band had a worldwide hit with 'Take On Me'?","a-ha","The pencil-sketch video is one of the most famous of the decade."],
+["80s","Which Swedish duo released 'The Look' and 'Listen to Your Heart'?","Roxette","Per Gessle and Marie Fredriksson."],
+["80s","Which Scottish band sang 'Don't You (Forget About Me)' for The Breakfast Club?","Simple Minds","Released in 1985."],
+["80s","Prince's 1984 album and film share which title?","Purple Rain",""],
+["80s","Which country is named in the title of Bruce Springsteen's 1984 album?","USA","Born in the U.S.A."],
+["80s","Bruce Springsteen's nickname?","The Boss",""],
+["80s","Which 1985 charity concert was held in London and Philadelphia on the same day?","Live Aid","13 July 1985, organised by Bob Geldof and Midge Ure."],
+["80s","Which Guns N' Roses guitarist is known for his top hat?","Slash",""],
+["80s","Annie Lennox and Dave Stewart formed which duo?","Eurythmics","'Sweet Dreams' was their 1983 breakthrough."],
+["80s","Which Irish band released The Joshua Tree in 1987?","U2",""],
+["90s","Which 1990 Madonna single is named after a dance from the New York ballroom scene?","Vogue",""],
+["80s","Which British duo had a 1981 hit with 'Tainted Love'?","Soft Cell","It was a cover of a song Gloria Jones first recorded in 1964."],
+["80s","Which synth-pop band from Basildon released 'Just Can't Get Enough'?","Depeche Mode","1981, written by Vince Clarke."],
+["80s","Which Swedish band released 'The Final Countdown'?","Europe","Released in 1986."],
+["80s","'Eye of the Tiger' by Survivor was written for which Rocky film?","Rocky III","Released in 1982."],
+["80s","Which Kenny Loggins song shares its title with a 1984 Kevin Bacon film?","Footloose",""],
+["80s","Which singer released 'Like a Prayer' in 1989?","Madonna",""],
+["80s","Boy George fronted which band, famous for 'Karma Chameleon'?","Culture Club","1983."],
+["80s","Which band's 'Money for Nothing' features Sting on backing vocals?","Dire Straits","1985, from Brothers in Arms."],
+["80s","Which German singer had a 1983 hit with '99 Luftballons'?","Nena",""],
+["80s","Which New Jersey band released 'Livin' on a Prayer' in 1986?","Bon Jovi",""],
+["80s","Which band named themselves after a villain in the film Barbarella?","Duran Duran","The character was Dr. Durand Durand."],
+["80s","In which year did MTV launch?","1981","1 August 1981."],
+
+// 90s
+["90s","Which 1992 House of Pain single became a party and stadium anthem?","Jump Around","Produced by DJ Muggs of Cypress Hill."],
+["90s","Which 1991 Nirvana album has a swimming baby on the cover?","Nevermind",""],
+["90s","Who was the frontman of Nirvana?","Kurt Cobain",""],
+["90s","Which Seattle band is fronted by Eddie Vedder?","Pearl Jam",""],
+["90s","Which city is called the birthplace of grunge?","Seattle",""],
+["90s","What was Posh Spice's first name?","Victoria","Victoria Beckham, then Victoria Adams."],
+["90s","What was the Spice Girls' 1996 debut single?","Wannabe",""],
+["90s","Which Swedish group released 'The Sign' in 1993?","Ace of Base",""],
+["90s","Which band was led by brothers Liam and Noel Gallagher?","Oasis",""],
+["90s","Which band beat Oasis in the 1995 'Battle of Britpop' chart race?","Blur","'Country House' outsold 'Roll With It'."],
+["90s","Which Canadian singer released 'Ironic'?","Alanis Morissette",""],
+["90s","Celine Dion's 'My Heart Will Go On' comes from which 1997 film?","Titanic",""],
+["90s","Which singer debuted with '...Baby One More Time' in 1998?","Britney Spears",""],
+["90s","Which boy band released 'I Want It That Way' in 1999?","Backstreet Boys",""],
+["90s","Justin Timberlake started out in which boy band?","NSYNC",""],
+["90s","Which Irish band released 'Zombie' in 1994?","The Cranberries",""],
+["90s","Who released 'Gangsta's Paradise' in 1995?","Coolio",""],
+["90s","Which rapper's alter ego is Slim Shady?","Eminem",""],
+["90s","What was Dr. Dre's 1992 debut solo album called?","The Chronic",""],
+["90s","Which girl group released 'No Scrubs' in 1999?","TLC",""],
+["90s","Which Radiohead album came out in 1997?","OK Computer",""],
+["90s","Which Los del Río song became a mid-90s dance craze?","Macarena",""],
+["90s","Who sang 'What Is Love' in 1993?","Haddaway",""],
+["90s","Which Italian group released 'Blue (Da Ba Dee)'?","Eiffel 65",""],
+["90s","Which band did Gwen Stefani front in the 90s?","No Doubt",""],
+["90s","Which Fugees member released a hugely acclaimed solo album in 1998?","Lauryn Hill","The Miseducation of Lauryn Hill."],
+["90s","In which year was Mariah Carey's 'All I Want for Christmas Is You' first released?","1994",""],
+["90s","Which band released 'Bitter Sweet Symphony' in 1997?","The Verve",""],
+["90s","Which Danish-Norwegian group released 'Barbie Girl'?","Aqua","1997."],
+["90s","Which country-pop singer released 'Man! I Feel Like a Woman!'?","Shania Twain",""],
+["90s","Which band released 'All Star' in 1999?","Smash Mouth",""],
+["90s","Who had a 1997 hit with 'Torn'?","Natalie Imbruglia","First recorded in Danish by Lis Sørensen in 1993. Ednaswap made the first English version."],
+["90s","Whitney Houston's 'I Will Always Love You' is from which 1992 film?","The Bodyguard",""],
+
+// 2000s
+["2000s","Beyoncé first became famous in which group?","Destiny's Child",""],
+["2000s","André 3000 and Big Boi make up which duo?","OutKast","'Hey Ya!' came out in 2003."],
+["2000s","Which singer was born Stefani Germanotta?","Lady Gaga",""],
+["2000s","What was Lady Gaga's 2008 debut album called?","The Fame",""],
+["2000s","Which London singer released 'Rehab' in 2006?","Amy Winehouse",""],
+["2000s","Which Las Vegas band released 'Mr. Brightside'?","The Killers",""],
+["2000s","Which Coldplay song from 2000 is named after a colour?","Yellow",""],
+["2000s","What was Gnarls Barkley's 2006 hit?","Crazy","Gnarls Barkley is CeeLo Green and Danger Mouse."],
+["2000s","Which 2007 Rihanna single features Jay-Z?","Umbrella",""],
+["2000s","Eminem starred in which 2002 film?","8 Mile","'Lose Yourself' won the Oscar for Best Original Song."],
+["2000s","Which duo released 'Seven Nation Army' in 2003?","The White Stripes",""],
+["2000s","Who released 'Hips Don't Lie' in 2006?","Shakira",""],
+["2000s","Which Colombian city is Shakira from?","Barranquilla",""],
+["2000s","Who released 'Crazy in Love' in 2003?","Beyoncé",""],
+["2000s","Chester Bennington was the singer of which band?","Linkin Park",""],
+["2000s","Which Canadian singer released 'Complicated' in 2002?","Avril Lavigne",""],
+["2000s","Which 2001 Daft Punk album includes 'One More Time'?","Discovery",""],
+["2000s","Which country is Daft Punk from?","France",""],
+["2000s","Who won the first season of American Idol in 2002?","Kelly Clarkson",""],
+["2000s","Which group led by will.i.am released 'I Gotta Feeling'?","Black Eyed Peas",""],
+["2000s","Damon Albarn co-created Gorillaz with which artist?","Jamie Hewlett",""],
+["2000s","Which 2006 Nelly Furtado album includes 'Maneater' and 'Promiscuous'?","Loose","Produced mostly by Timbaland."],
+["2000s","Which 2004 Usher hit features Lil Jon and Ludacris?","Yeah!",""],
+["2000s","What was James Blunt's big 2005 hit?","You're Beautiful",""],
+["2000s","Which Leona Lewis single topped charts worldwide in 2007?","Bleeding Love","She won The X Factor in 2006."],
+["2000s","Which English city are Arctic Monkeys from?","Sheffield",""],
+["2000s","Which singer released 'I Kissed a Girl' in 2008?","Katy Perry",""],
+["2000s","What was Welsh singer Duffy's biggest hit in 2008?","Mercy",""],
+["2000s","Which duo released 'Kids' and 'Time to Pretend'?","MGMT",""],
+
+// 2010s
+["2010s","What was Adele's 2011 album called?","21",""],
+["2010s","Adele's album titles are named after what?","Her age","19, 21, 25 and 30."],
+["2010s","Which song was the first YouTube video to reach one billion views?","Gangnam Style","PSY, December 2012."],
+["2010s","Which Pharrell Williams song was written for Despicable Me 2?","Happy",""],
+["2010s","'Uptown Funk' is Mark Ronson featuring which singer?","Bruno Mars",""],
+["2010s","Which 2017 Luis Fonsi hit features Daddy Yankee?","Despacito",""],
+["2010s","Who released 'Shape of You' in 2017?","Ed Sheeran",""],
+["2010s","Which Belgian-Australian artist released 'Somebody That I Used to Know'?","Gotye","Featuring Kimbra, 2011."],
+["2010s","Which Taylor Swift album, named after a year, marked her full move to pop?","1989","Released in 2014."],
+["2010s","What was Lorde's breakthrough hit from 2013?","Royals","She is from New Zealand."],
+["2010s","Which Swedish DJ released 'Wake Me Up' in 2013?","Avicii",""],
+["2010s","Which 2019 Billie Eilish single won Record of the Year?","Bad Guy",""],
+["2010s","What is the name of Billie Eilish's brother and producer?","Finneas",""],
+["2010s","Which Lil Nas X song became a 2019 smash after a remix with Billy Ray Cyrus?","Old Town Road",""],
+["2010s","Which Carly Rae Jepsen song was the hit of 2012?","Call Me Maybe",""],
+["2010s","Which 2013 Daft Punk hit features Pharrell?","Get Lucky",""],
+["2010s","Which Macklemore & Ryan Lewis hit is about secondhand shopping?","Thrift Shop",""],
+["2010s","Which Canadian rapper released 'Hotline Bling'?","Drake",""],
+["2010s","Which Irish singer released 'Take Me to Church'?","Hozier",""],
+["2010s","Who released 'Blinding Lights' in 2019?","The Weeknd",""],
+["2010s","Which Kendrick Lamar album won a Pulitzer Prize in 2018?","DAMN.","The first Pulitzer for Music given to a non-classical or jazz work."],
+["2010s","Which 2014 Sia video starred dancer Maddie Ziegler?","Chandelier",""],
+
+// 2020s
+["2020s","Which K-pop group released 'Dynamite' in 2020?","BTS",""],
+["2020s","What was Dua Lipa's 2020 album called?","Future Nostalgia",""],
+["2020s","What was Olivia Rodrigo's 2021 debut single?","Drivers License",""],
+["2020s","Which former One Direction member released 'As It Was'?","Harry Styles",""],
+["2020s","Which Miley Cyrus song was the big hit of early 2023?","Flowers",""],
+["2020s","Which Taylor Swift tour became the highest-grossing tour ever?","The Eras Tour","Ran from 2023 to December 2024."],
+["2020s","Which singer's 1985 song returned to the charts in 2022 thanks to Stranger Things?","Kate Bush","'Running Up That Hill'."],
+["2020s","Which 2024 Beyoncé country album won the Grammy for Album of the Year?","Cowboy Carter",""],
+["2020s","Sabrina Carpenter's 2024 summer hit shares its name with which coffee?","Espresso",""],
+["2020s","Which singer released 'Pink Pony Club' and 'Good Luck, Babe!'?","Chappell Roan",""],
+["2020s","Kendrick Lamar's 2024 track 'Not Like Us' was aimed at which rapper?","Drake",""],
+["2020s","What was Charli XCX's 2024 album with the lime-green cover called?","Brat",""],
+["2020s","Which musician was Time's Person of the Year for 2023?","Taylor Swift",""],
+["2020s","Who headlined the Super Bowl halftime show in February 2025?","Kendrick Lamar",""],
+
+// Legends
+["Legends","John, Paul, George and Ringo were which band?","The Beatles",""],
+["Legends","Which city are The Beatles from?","Liverpool",""],
+["Legends","Which Beatles album cover shows them on a zebra crossing?","Abbey Road","1969."],
+["Legends","Which instrument did Ringo Starr play?","Drums",""],
+["Legends","Mick Jagger is the singer of which band?","Rolling Stones","The name comes from a Muddy Waters song."],
+["Legends","Who is called the King of Rock and Roll?","Elvis Presley",""],
+["Legends","What is the name of Elvis Presley's Memphis mansion?","Graceland",""],
+["Legends","Which 1979 Pink Floyd double album tells the story of a rock star named Pink?","The Wall",""],
+["Legends","Which band recorded 'Stairway to Heaven'?","Led Zeppelin",""],
+["Legends","What was David Bowie's 1972 alter ego from Mars?","Ziggy Stardust",""],
+["Legends","Bob Marley's backing band was called what?","The Wailers",""],
+["Legends","Which country was Bob Marley from?","Jamaica",""],
+["Legends","Which guitarist set his guitar on fire at the Monterey Pop Festival in 1967?","Jimi Hendrix",""],
+["Legends","In which year did Woodstock take place?","1969",""],
+["Legends","Who is called the Queen of Soul?","Aretha Franklin",""],
+["Legends","Which 1977 Fleetwood Mac album is one of the best-selling of all time?","Rumours",""],
+["Legends","Which Eagles song is about a hotel in a US state?","Hotel California",""],
+["Legends","Elton John rewrote 'Candle in the Wind' in 1997 as a tribute to whom?","Princess Diana","The 1973 original was about Marilyn Monroe."],
+["Legends","Which singer was born Reginald Dwight?","Elton John",""],
+["Legends","Which singer was born Gordon Sumner?","Sting",""],
+["Legends","Sting was the frontman of which band?","The Police",""],
+["Legends","Who replaced Bon Scott as AC/DC's singer in 1980?","Brian Johnson",""],
+["Legends","Which 1975 Queen song is a six-minute mock opera?","Bohemian Rhapsody",""],
+["Legends","Freddie Mercury was the singer of which band?","Queen",""],
+["Legends","In which prison did Johnny Cash record his famous 1968 live album?","Folsom","At Folsom Prison."],
+["Legends","Which Simon & Garfunkel song from The Graduate is named after one of its characters?","Mrs. Robinson",""],
+["Legends","Which trumpeter recorded the 1959 jazz album Kind of Blue?","Miles Davis",""],
+["Legends","Diana Ross first found fame with which Motown group?","The Supremes",""],
+["Legends","Which 1966 Beach Boys album is often ranked among the greatest ever?","Pet Sounds",""],
+["Legends","Which Swedish group won Eurovision 1974 with 'Waterloo'?","ABBA",""],
+["Legends","Who wrote and first recorded 'I Will Always Love You'?","Dolly Parton","1974. Whitney's version came in 1992."],
+["Legends","Phil Collins was the drummer and later singer of which band?","Genesis",""],
+
+// One-hit wonders
+["One-hit wonders","Which band's 'Video Killed the Radio Star' was the first video played on MTV?","The Buggles",""],
+["One-hit wonders","Which band released 'Tubthumping' in 1997?","Chumbawamba",""],
+["One-hit wonders","Who sang 'Mambo No. 5' in 1999?","Lou Bega",""],
+["One-hit wonders","Who released 'Ice Ice Baby' in 1990?","Vanilla Ice",""],
+["One-hit wonders","'Ice Ice Baby' famously borrows its bassline from which Queen and David Bowie song?","Under Pressure",""],
+["One-hit wonders","Which group asked 'Who Let the Dogs Out' in 2000?","Baha Men","They are from the Bahamas."],
+["80s","Rick Astley's 1987 hit 'Never Gonna Give You Up' became which internet prank?","Rickroll",""],
+["One-hit wonders","Which band released 'Teenage Dirtbag' in 2000?","Wheatus",""],
+["One-hit wonders","Which Danish singer had a 1994 dance hit with 'Saturday Night'?","Whigfield",""],
+["One-hit wonders","Which Spanish girl group released 'The Ketchup Song (Aserejé)'?","Las Ketchup","2002."],
+["One-hit wonders","Which Moldovan group sang 'Dragostea Din Tei', the 'Numa Numa' song?","O-Zone",""],
+["One-hit wonders","Who sang 'Kung Fu Fighting' in 1974?","Carl Douglas",""],
+
+// Europe & Eurovision
+["Europe","Which Swiss singer won Eurovision 2024?","Nemo","With 'The Code', in Malmö."],
+["Europe","Which Swiss city hosted Eurovision 2025?","Basel",""],
+["Europe","Which country won Eurovision 2025?","Austria","JJ with 'Wasted Love'."],
+["Europe","Céline Dion won Eurovision 1988 representing which country?","Switzerland",""],
+["Europe","Which country won the very first Eurovision in 1956?","Switzerland","Lys Assia with 'Refrain'."],
+["Europe","Which Finnish monster-masked band won Eurovision 2006?","Lordi",""],
+["Europe","Which Swedish singer won Eurovision twice, in 2012 and 2023?","Loreen","With 'Euphoria' and 'Tattoo'."],
+["Europe","Which Italian rock band won Eurovision 2021?","Måneskin",""],
+["Europe","Conchita Wurst won Eurovision 2014 for which country?","Austria",""],
+["Europe","Kraftwerk were formed in which German city?","Düsseldorf",""],
+["Europe","Which Swiss duo made 'Oh Yeah', heard in Ferris Bueller's Day Off?","Yello","Dieter Meier and Boris Blank."],
+["Europe","Which Swiss hard rock band was formed in Solothurn in 1975?","Krokus",""],
+["Europe","Which country is DJ BoBo from?","Switzerland",""],
+["Europe","Stromae, the singer of 'Alors on danse', is from which country?","Belgium",""],
+["Europe","Which German band released 'Du hast'?","Rammstein",""],
+["Europe","Which French DJ made 'Titanium' with Sia?","David Guetta",""],
+["Europe","Who released 'Faded' in 2015?","Alan Walker",""],
+["Europe","Which Romanian singer had a 2011 hit with 'Mr. Saxobeat'?","Alexandra Stan",""],
+["Europe","Which music streaming service was founded in Stockholm in 2006?","Spotify",""],
+
+// Behind the music
+["Behind the music","Who is Beyoncé married to?","Jay-Z",""],
+["Behind the music","Former Nirvana drummer Dave Grohl now fronts which band?","Foo Fighters",""],
+["Behind the music","Which instrument is Kenny G known for?","Saxophone",""],
+["Behind the music","Who holds the record for the most Grammy wins?","Beyoncé","35 wins as of 2025."],
+["Behind the music","Which Detroit record label was founded by Berry Gordy?","Motown",""],
+["Behind the music","Who is the lead singer of Coldplay?","Chris Martin",""],
+["Behind the music","Who is the lead singer of U2?","Bono",""],
+["Behind the music","What does MTV stand for?","Music Television",""],
+["Behind the music","How many strings does a standard bass guitar have?","Four",""],
+["Behind the music","How many keys does a standard piano have?","88",""],
+["Behind the music","Whose fans call themselves 'Beliebers'?","Justin Bieber",""],
+["Behind the music","Lady Gaga calls her fans what?","Little Monsters",""],
+["Behind the music","Whose fan base is called the BeyHive?","Beyoncé",""],
+["Behind the music","Whose fans are called Swifties?","Taylor Swift",""],
+];
+
+const CATS = ["80s","90s","2000s","2010s","2020s","Legends","One-hit wonders","Europe","Behind the music"];
+const KEY = "turntable-trivia-v1";
+const TIMER_S = 20;
+
+let S = {teams:[{name:"Team 1",score:0},{name:"Team 2",score:0}], seen:[], cats:[...CATS], cur:null, revealed:false, played:0};
+try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); S = Object.assign(S, d); } }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pool = () => Q.map((q,i)=>i).filter(i => S.cats.includes(Q[i][0]) && !S.seen.includes(i));
+const totalInCats = () => Q.filter(q => S.cats.includes(q[0])).length;
+
+let confirmReset = false, timerId = null, timerLeft = 0;
+
+function pick(){
+  stopTimer();
+  const p = pool();
+  S.cur = p.length ? p[Math.floor(Math.random()*p.length)] : null;
+  S.revealed = false;
+  save(); render();
+}
+function markSeen(){ if(S.cur!=null && !S.seen.includes(S.cur)) S.seen.push(S.cur); }
+function award(t){
+  if(t!=null){ S.teams[t].score++; flash(t); }
+  S.played++; markSeen(); pick();
+}
+function skip(){ markSeen(); pick(); }
+function reveal(){ stopTimer(); S.revealed = true; save(); render(); }
+function flash(t){ requestAnimationFrame(()=>{ const el = document.querySelectorAll(".team")[t]; if(el){ el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),700);} }); }
+
+function startTimer(){
+  stopTimer(); timerLeft = TIMER_S; document.body.classList.add("spinning"); tick();
+  timerId = setInterval(()=>{ timerLeft--; tick(); if(timerLeft<=0){ clearInterval(timerId); timerId=null; document.body.classList.remove("spinning"); } },1000);
+}
+function stopTimer(){ if(timerId){clearInterval(timerId); timerId=null;} timerLeft=0; document.body.classList.remove("spinning"); }
+function tick(){
+  const bar = $("timer"); if(!bar) return;
+  bar.hidden = false;
+  bar.querySelector("i").style.transform = `scaleX(${Math.max(0,timerLeft)/TIMER_S})`;
+  bar.classList.toggle("out", timerLeft<=0);
+  const b = $("timerBtn"); if(b) b.textContent = timerLeft>0 ? `${timerLeft}s` : "Time's up";
+}
+
+function renderScores(){
+  $("scores").innerHTML = S.teams.map((t,i)=>`
+    <div class="team">
+      <input id="team-${i}" value="${esc(t.name)}" aria-label="Team ${i+1} name" maxlength="16">
+      <button class="minus" data-minus="${i}" aria-label="Remove a point from ${esc(t.name)}">−</button>
+      <span class="pts">${t.score}</span>
+    </div>`).join("");
+  $("scores").querySelectorAll("input").forEach((inp,i)=>{
+    inp.addEventListener("input",()=>{ S.teams[i].name = inp.value || `Team ${i+1}`; save(); renderActions(); });
+  });
+  $("scores").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.minus; if(S.teams[i].score>0){S.teams[i].score--; save(); renderScores();} });
+}
+
+function renderChips(){
+  const all = S.cats.length === CATS.length;
+  $("chips").innerHTML = `<button class="chip" aria-pressed="${all}" data-cat="__all">All</button>` +
+    CATS.map(c=>`<button class="chip" aria-pressed="${!all && S.cats.includes(c)}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const c = b.dataset.cat;
+    if(c==="__all") S.cats=[...CATS];
+    else if(S.cats.length===CATS.length) S.cats=[c];
+    else { S.cats = S.cats.includes(c) ? S.cats.filter(x=>x!==c) : [...S.cats,c]; if(!S.cats.length) S.cats=[...CATS]; }
+    if(S.cur!=null && !S.cats.includes(Q[S.cur][0])) pick(); else { save(); render(); }
+  });
+}
+
+function renderCard(){
+  const card = $("card");
+  if(S.cur==null){
+    const left = pool().length;
+    card.innerHTML = left ? `<div class="empty"><p>${left} questions ready.</p></div>`
+      : `<div class="empty"><p class="q" style="font-size:2rem">You've played them all</p><p>Every question in these categories has been asked. Shuffle to start the deck again.</p></div>`;
+    return;
+  }
+  const [cat,q,a,f] = Q[S.cur];
+  card.innerHTML = `
+    <div class="meta"><span class="tag">${esc(cat)}</span><span>Round ${S.played+1}</span></div>
+    <h2 class="q">${esc(q)}</h2>
+    <div class="timer" id="timer" hidden><i></i></div>
+    ${S.revealed ? `<div class="answer"><span class="label">Answer</span><span class="a">${esc(a)}</span>${f?`<span class="f">${esc(f)}</span>`:""}</div>` : ""}`;
+  if(timerId) tick();
+}
+
+function renderActions(){
+  const act = $("actions");
+  if(S.cur==null){
+    const left = pool().length;
+    act.innerHTML = left ? `<button class="btn primary" id="go">Start</button>`
+      : `<button class="btn primary" id="reshuffle">Shuffle the deck again</button>`;
+    if($("go")) $("go").onclick = pick;
+    if($("reshuffle")) $("reshuffle").onclick = ()=>{ S.seen = S.seen.filter(i=>!S.cats.includes(Q[i][0])); pick(); };
+    return;
+  }
+  if(!S.revealed){
+    act.innerHTML = `<button class="btn primary" id="reveal">Reveal answer</button>
+      <div class="row"><button class="btn small" id="timerBtn">Start ${TIMER_S}s timer</button><button class="btn small" id="skip">Skip question</button></div>`;
+    $("reveal").onclick = reveal; $("skip").onclick = skip; $("timerBtn").onclick = startTimer;
+  } else {
+    act.innerHTML = `<p class="hint">Who got it?</p>
+      <div class="row">${S.teams.map((t,i)=>`<button class="btn hit" data-award="${i}">${esc(t.name)} +1</button>`).join("")}</div>
+      <button class="btn" id="nobody">Nobody, next question</button>`;
+    act.querySelectorAll("[data-award]").forEach(b=>b.onclick=()=>award(+b.dataset.award));
+    $("nobody").onclick = ()=>award(null);
+  }
+}
+
+function renderFoot(){
+  const f = $("foot");
+  if(confirmReset){
+    f.innerHTML = `<div class="confirm">Reset scores and the played list?<button class="btn small" id="yes">Reset</button><button class="btn small" id="no">Cancel</button></div>`;
+    $("yes").onclick=()=>{ S.teams.forEach(t=>t.score=0); S.seen=[]; S.played=0; S.cur=null; S.revealed=false; confirmReset=false; save(); render(); };
+    $("no").onclick=()=>{ confirmReset=false; renderFoot(); };
+    return;
+  }
+  f.innerHTML = `
+    ${S.teams.length<4?`<button class="btn small" id="addT">Add team</button>`:""}
+    ${S.teams.length>2?`<button class="btn small" id="remT">Remove team</button>`:""}
+    <button class="btn small" id="newGame">New game</button>`;
+  if($("addT")) $("addT").onclick=()=>{ S.teams.push({name:`Team ${S.teams.length+1}`,score:0}); save(); render(); };
+  if($("remT")) $("remT").onclick=()=>{ S.teams.pop(); save(); render(); };
+  $("newGame").onclick=()=>{ confirmReset=true; renderFoot(); };
+}
+
+function renderCount(){
+  const left = pool().length, tot = totalInCats();
+  $("count").innerHTML = `<b>${left}</b> of ${tot}<br>left to play`;
+}
+
+function render(){ renderCount(); renderScores(); renderChips(); renderCard(); renderActions(); renderFoot(); }
+
+// Keep the screen on during a game, where the browser allows it.
+async function wake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+document.addEventListener("click", wake, {once:true});
+
+if(S.cur!=null && (S.cur>=Q.length)) S.cur=null;
+render();
+</script>
+
+</body></html>

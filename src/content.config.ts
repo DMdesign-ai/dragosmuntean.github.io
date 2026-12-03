@@ -62,6 +62,8 @@ const labs = defineCollection({
     stack: z.array(z.string()).default([]),
     /** Where it can be used, if it is live. */
     live: z.string().optional(),
+    /** Path of a self-hosted copy that can be played on the page, if any. */
+    play: z.string().optional(),
     /** Slug of a related note, if one exists. */
     note: z.string().optional(),
     /** Preview image used for the hover thumbnail and any card treatment. */

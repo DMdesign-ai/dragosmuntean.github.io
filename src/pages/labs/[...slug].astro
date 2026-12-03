@@ -51,7 +51,15 @@ const playable = entry.id === 'runner';
     </section>
   )}
 
-  {d.live && !playable && (
+  {d.play && (
+    <section class="band on-night exhibit">
+      <span class="registry">Playable here · runs in your browser, nothing to sign in to</span>
+      <iframe class="exhibit__play" src={d.play} title={`${d.title}, playable`} loading="lazy"></iframe>
+      <p class="exhibit__cta"><a class="link" href={d.play}>Open full screen <span class="arrow arrow--fwd" aria-hidden="true">→</span></a></p>
+    </section>
+  )}
+
+  {d.live && !playable && !d.play && (
     <section class="band on-night exhibit">
       <span class="registry">Live</span>
       <p class="exhibit__cta">
@@ -84,6 +92,7 @@ const playable = entry.id === 'runner';
   </section>
 
 <style>
+  .exhibit__play { display: block; width: 100%; max-width: 440px; height: 760px; margin: var(--s4) auto 0; border: 1px solid var(--rule); border-radius: 12px; background: #17142b; }
   /* Lead image. Notes and labs carry their image in frontmatter rather than
      inline in the body, so the page renders it here — otherwise it would only
      ever be seen as a hover thumbnail on an index. */
