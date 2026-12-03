@@ -1,7 +1,8 @@
 ---
 /**
  * A form that fills itself in, one field at a time, with the check for each
- * field lighting up beside it, then the result. Plays once on first sight; drawn complete under reduced motion.
+ * field lighting up beside it, then the result. The card is as wide as
+ * its content and centred. Plays once on first sight; drawn complete under reduced motion.
  * The form is recreated in HTML for the illustration; it is not the real one.
  */
 interface Props { fields: { label: string; check: string }[]; done: string; label: string }
@@ -29,21 +30,24 @@ const { fields, done, label } = Astro.props;
 
 <style>
   /* Everything sits on one left edge. Fields share one width, so the checks
-     line up in a column; each field fills with the lime-mist gradient. */
+     line up in a column. */
   .fc__form {
     padding: var(--s6);
     background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r-md);
     display: grid; gap: var(--s4); justify-items: start;
+    width: fit-content; max-width: 100%; margin-inline: auto;
   }
   .fc__row { display: grid; gap: var(--s1); width: 100%; }
   .fc__label { font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
-  .fc__line { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+  .fc__line { display: flex; align-items: center; gap: var(--s4); }
+  @media (max-width: 560px) { .fc__line { flex-wrap: wrap; } }
   .fc__field {
-    position: relative; overflow: hidden; flex: none;
-    width: min(100%, 18rem); height: 2.5rem;
+    flex: none; display: flex; align-items: center; padding-inline: var(--s3);
+    width: 18rem; max-width: 100%; height: 2.5rem; box-sizing: border-box;
     border: 1px solid var(--rule); border-radius: var(--r-sm);
   }
-  .fc__fill { position: absolute; inset: 0; background: linear-gradient(90deg, #E4F2C8, #A8E24C); transform-origin: left; }
+  /* The typed value, drawn as a short bar in the lime-mist gradient. */
+  .fc__fill { display: block; height: 0.5rem; width: 62%; border-radius: 999px; background: linear-gradient(90deg, #E4F2C8, #A8E24C); transform-origin: left; }
   .fc__check { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-14); font-weight: 600; white-space: nowrap; }
   .fc__tick { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--fg); color: var(--ground); font-size: 0.7rem; font-weight: 700; }
   .fc__done { margin-top: var(--s2); font-size: var(--t-body); font-weight: 600; }
