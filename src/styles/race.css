@@ -715,3 +715,20 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 
 /* A graphic that should be as wide as its content, centred. */
 .gfx--narrow > * { max-width: 30rem; margin-inline: auto; }
+
+/* --- CTA: a link that takes you somewhere (open the project, play it full
+       screen, read the original). A real button, so it reads as the next
+       step. Ink on snow; lime on night, where lime may carry text. --- */
+.cta {
+  display: inline-flex; align-items: center; gap: var(--s3);
+  min-height: 3rem; padding: var(--s3) var(--s6); box-sizing: border-box;
+  border-radius: 999px; text-decoration: none;
+  font-family: var(--f-display); font-weight: 600; font-size: var(--t-body); line-height: 1.2;
+  background: var(--fg); color: var(--ground);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.on-night .cta { background: var(--hivis); color: var(--hivis-ink); }
+.cta:hover { transform: translateY(-1px); }
+.cta .arrow { transition: transform var(--dur-fast) var(--ease); }
+.cta:hover .arrow { transform: translateX(3px); }
+.cta:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }

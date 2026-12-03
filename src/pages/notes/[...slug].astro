@@ -55,6 +55,12 @@ const minutes = Math.max(1, Math.ceil(words / 230));
     </article>
   </section>
 
+  {d.url && (
+    <section class="band on-snow tight">
+      <a class="cta" href={d.url}>Read the original on {d.platform ?? 'the web'} <span class="arrow" aria-hidden="true">↗</span></a>
+    </section>
+  )}
+
   <section class="band on-snow tight">
     <a class="backlink link hit" href="/notes/"><span class="arrow arrow--back" aria-hidden="true">←</span> All notes</a>
   </section>

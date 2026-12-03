@@ -2,18 +2,18 @@
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
 import { getCollection } from 'astro:content';
-import { roles, initials, DESIGN_SINCE } from '../../lib/experience';
+import { roles, initials, PRODUCT_SINCE } from '../../lib/experience';
 
 const projects = (await getCollection('projects')).filter((p) => !p.data.draft);
 const labs = (await getCollection('labs')).filter((l) => !l.data.draft);
 const notes = (await getCollection('blog')).filter((n) => !n.data.draft);
 
-const years = new Date().getFullYear() - DESIGN_SINCE;
+const years = new Date().getFullYear() - PRODUCT_SINCE;
 
 const facts = [
   { k: 'Based',  v: 'Zurich, CH' },
   { k: 'Now',    v: 'TWINT' },
-  { k: 'Since',  v: String(DESIGN_SINCE) },
+  { k: 'Since',  v: String(PRODUCT_SINCE) },
   { k: 'Years',  v: String(years) },
   { k: 'Roles',  v: String(roles.length) },
   { k: 'Status', v: 'Employed', now: true },
@@ -43,7 +43,7 @@ const elsewhere = [
     <span class="registry">04 / About</span>
     <h1 class="name words"><Words text="Dragos Muntean" /></h1>
     <p class="headline">
-      Senior Product Designer. In design since 2008, and building what I design these days.
+      Senior Product Designer. Designing digital products since 2009, and prototyping them in code, with AI, these days.
     </p>
     <dl class="specbar specbar--wide">
       {facts.map((f) => (
@@ -77,8 +77,8 @@ const elsewhere = [
           It has changed how I work with engineers.
         </p>
         <p>
-          I'm also a runner, and this site is built like a training log: one entry after
-          another, over the years.
+          I'm also a trail runner. That's me on the trail on the homepage, and the site is
+          built like a training log: one entry after another, over the years.
         </p>
       </div>
     </div>

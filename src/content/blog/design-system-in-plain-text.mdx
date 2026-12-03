@@ -1,38 +1,38 @@
 ---
-title: "A Design System in Plain Text"
-description: "We rewrote our design system as plain Markdown files, then built a sync where Figma changes arrive in Git as pull requests a person reviews."
+title: "Our Design System, Written as Text"
+description: "Oskar Levinson and I moved our design system into plain Markdown files, then tried a sync that turns Figma changes into pull requests someone reviews."
 date: 2026-11-20
 tags: ["Design Systems", "AI", "Figma", "Git"]
 platform: "LinkedIn"
 url: "https://www.linkedin.com/feed/update/urn:li:activity:7529524442935283712/"
 ---
 
-Written with Oskar Levinson, in two parts.
+Oskar Levinson wrote about this work on LinkedIn, in two posts. What follows is my own account of what we did together. The link at the bottom goes to his original.
 
-## Where a design system lives
+## Why text
 
-New AI tools come out every month, and nobody knows which ones will still be around in two years. I believe every designer will end up working on their canvas of choice, whether that's Figma, an AI tool or something we haven't seen yet. A design system has to work wherever they are.
+New AI design tools keep arriving, and it's hard to say which of them will last. Oskar's point, and I agree with him, is that designers will each end up in whatever canvas suits them. So the design system can't belong to any one of them.
 
-That made us rethink where ours actually lives. It was built in Figma libraries, helper kits and a lot of knowledge in people's heads. That's fine as long as everyone works in the same tool. It's a risk once the tools keep changing.
+Ours was spread across Figma libraries, helper kits and things people just knew. That holds up while everyone uses the same tool. It gets fragile when the tools change every few months.
 
-So we wrote it down as a set of plain Markdown files:
+We moved it into Markdown:
 
-- Lean spec files for foundations and components
-- An exceptions file for platform-native values on iOS and Android
-- A decision log that records why things are the way they are
+- short spec files for the foundations and each component
+- one file for the iOS and Android exceptions
+- a log of decisions, with the reason behind each one
 
-Text is the one format every tool can read: today's AI tools, tomorrow's, and the people who use them. The system no longer depends on any one tool. Figma becomes one way to show it.
+Any tool can read a text file, and so can any person. Figma stays, as one way of looking at the system.
 
-What we learned:
+What stood out:
 
-- Writing it down shows you how much was only implied.
-- Writing exceptions down makes them easier to remove.
-- Text will outlast whatever tool we use next.
+- Much of the system had never been written down. It was assumed.
+- Once an exception is on paper, it's easier to argue it away.
+- The files will outlive the tools around them.
 
-## Keeping Figma and code in step
+## Figma and code, side by side
 
-A week later we had a small utility that shows each component in Figma and in code side by side, for SwiftUI, Jetpack Compose and React.
+About a week in, we had a small tool that puts each component's Figma version next to its code, in SwiftUI, Jetpack Compose and React.
 
-The sync works like this: when something changes in Figma, an AI agent opens a pull request in the Git repository. A person reviews it before it's merged. Design and code stay in step, and nothing ships without a human check.
+The sync is simple. A change in Figma makes an AI agent open a pull request in Git, and a person reviews it before anything is merged.
 
-For now it's a proof of concept. We still need to check the output, set up proper governance and test it in a real staging environment. It looks very promising, and I'm excited to keep working on it.
+It's still a proof of concept. The output needs checking, the governance isn't set up, and it hasn't run in a real staging environment yet. I want to see how far it goes.

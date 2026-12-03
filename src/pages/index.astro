@@ -58,6 +58,10 @@ const short: Record<string, string> = {
     <section class="tile t-name" style="grid-area:n" aria-labelledby="who">
       <canvas class="name__3d" aria-hidden="true"></canvas>
       <div class="name__scrim" aria-hidden="true"></div>
+      <!-- Points at the runner, who the scene keeps at 72% / 80% of the tile
+           (50% / 64% when the tile is portrait; see eigerScene.ts). Shown only
+           once the scene is running. -->
+      <span class="name__me" aria-hidden="true"><span class="name__tick"></span>That's me on the trail.</span>
       <div class="name__in">
         <div>
           <h1 id="who" class="name__mark">Dragos<br />Muntean</h1>
@@ -343,6 +347,29 @@ const short: Record<string, string> = {
     filter: saturate(0.62) contrast(1.06) brightness(0.80) hue-rotate(-6deg);
   }
   .t-name.is-3d .name__3d { opacity: 1; }
+  .name__me {
+    position: absolute; left: 72%; top: 80%; z-index: 1;
+    display: inline-flex; align-items: center; gap: var(--s2);
+    translate: -50% -3.25rem;
+    padding: var(--s1) var(--s3); border-radius: 999px;
+    background: rgba(14,16,15,0.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    font-size: var(--t-14); font-weight: 500; color: var(--mist); white-space: nowrap;
+    pointer-events: none; opacity: 0;
+  }
+  /* A short leader from the label down to the runner. */
+  .name__tick {
+    position: absolute; left: 50%; top: 100%; width: 1px; height: 1.1rem;
+    background: rgba(233,237,230,0.55);
+  }
+  .t-name.is-3d .name__me { opacity: 1; transition: opacity var(--dur) var(--ease) 1.8s; }
+  /* Same switch as the scene's framing: portrait when width/height < 0.8. */
+  .t-name { container-type: size; }
+  @container (aspect-ratio < 0.8) {
+    /* Portrait: the runner sits mid-tile, beside the intro line, so the
+       label goes up and to the right of it. */
+    .name__me { left: 50%; top: 64%; translate: 1.25rem -2.75rem; }
+    .name__tick { left: -0.9rem; top: auto; bottom: -1.35rem; height: 1.9rem; rotate: 35deg; transform-origin: bottom; }
+  }
   .name__scrim {
     position: absolute; inset: 0; pointer-events: none;
     background:
@@ -554,7 +581,9 @@ const short: Record<string, string> = {
     .labs { min-height: 19rem; }
   }
   @media (max-width: 640px) {
-    .t-name { min-height: min(58svh, 30rem); }
+    /* 3:4 keeps the scene in its portrait framing on every phone, so the
+       runner and its label sit clear of the intro line. */
+    .t-name { min-height: min(58svh, 30rem); aspect-ratio: 3 / 4; }
     .case { min-height: 24rem; }
     .case--photo { min-height: 18rem; }
     .twint { min-height: 10rem; }
