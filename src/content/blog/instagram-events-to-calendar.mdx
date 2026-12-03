@@ -1,0 +1,26 @@
+---
+title: "Instagram Events to My Calendar, Finally"
+description: "An idea I'd failed to build for over a year with APIs, scrapers and automation tools took about five minutes with a screenshot, a folder and Cowork."
+date: 2026-03-25
+tags: ["AI", "Automation", "Claude", "Cowork"]
+platform: "LinkedIn"
+url: "https://www.linkedin.com/feed/update/urn:li:activity:7442642448595587072/"
+---
+
+My wish was simple. I see an event in an Instagram post, and I want it in my calendar. That's it.
+
+The attempts weren't simple. Back in November 2024 I tried a Python scraper with the Instagram API, SQLite and BeautifulSoup, which sounds like a foreign language to a designer. The Instagram API turned out to be locked down and mostly dead for third-party use. Then came a Chrome extension idea, an n8n automation flow and a Notion database as a middle layer. Each one got complicated fast, and none of them worked easily enough to stick.
+
+One evening I built the same thing in about five minutes with Cowork:
+
+1. I take a screenshot of the post on my phone.
+2. I drop it into a folder called "Events" in iCloud.
+3. I tell Cowork to check the folder. Scheduling comes later.
+4. It reads the image and pulls out the event name, date, time, location and lineup.
+5. It asks if I want to add it, and it's in my Google Calendar.
+
+No API keys, no automation tools, no database, no browser extension. Just a screenshot and a folder.
+
+I don't mind the human in the loop. It feels like I'm curating the events, and my calendar doesn't fill up with random slop.
+
+The problem was always simple. The tools finally caught up with it.
