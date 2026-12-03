@@ -1,95 +1,43 @@
 ---
 import RaceLayout from '../../layouts/RaceLayout.astro';
-import Words from '../../components/race/Words.astro';
+import ListHead from '../../components/race/ListHead.astro';
+import CaseTile from '../../components/race/CaseTile.astro';
+import TwintTile from '../../components/race/TwintTile.astro';
 import { getCollection } from 'astro:content';
-import LogRow from '../../components/race/LogRow.astro';
-import { previewImage } from '../../lib/preview';
-import { monthYear } from '../../lib/date';
+import '../../styles/tiles.css';
 
 const projects = (await getCollection('projects'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
 ---
 
 <RaceLayout title="Work · Dragos Muntean" ground="snow" doc="DOC RD-01 / WORK">
 
-  <section class="band on-snow head">
-    <span class="registry">01 / Work</span>
-    <h1 class="words"><Words text="Work" /></h1>
-    <p class="lede">
-      Newest first. My work at TWINT is under NDA, so it shows as a withheld entry, and
-      I write about the method behind it in <a class="link" href="/notes/">Notes</a>.
-      Below it are three projects from On, each with its outcome.
-    </p>
-  </section>
+  <ListHead label="01 / Work" title="Work">
+    Newest first. My work at TWINT is under NDA, so it has no case study here. I write
+    about how I work in <a class="link" href="/notes/">Notes</a>.
+  </ListHead>
 
-  <section class="band on-snow tight">
-    <article class="entry">
-      <div class="entry-head">
-        <h2>TWINT</h2>
-        <span class="tag-nda">Under NDA</span>
-      </div>
-      <dl class="specbar">
-        <div><dt>Role</dt><dd>UX Designer, senior level</dd></div>
-        <div><dt>Period</dt><dd>Since 2025</dd></div>
-        <div><dt>Domain</dt><dd>Swiss payments</dd></div>
-        <div><dt>Surfaces</dt><dd class="is-withheld">Withheld</dd></div>
-        <div><dt>Outcome</dt><dd class="is-withheld">Withheld</dd></div>
-      </dl>
-      <p class="entry-note">
-        I can't show the work itself. In <a class="link" href="/notes/">Notes</a> I write
-        about how I work, using my own projects as examples.
-      </p>
-    </article>
-  </section>
-
-  <section class="band on-snow tight">
-    <ol class="rows" role="list">
-      {projects.map((p, i) => (
-        <li><LogRow
-          n={String(i + 1).padStart(3, '0')}
-          title={p.data.title}
-          meta={`${p.data.company} · ${p.data.role} · ${monthYear(p.data.date)}`}
-          href={`/work/${p.id}/`}
-          figure={p.data.figure ?? 'Case study'}
-          image={previewImage(p)}
-          stagger={i}
-          reveal
-        /></li>
-      ))}
-    </ol>
+  <!-- The same tiles as the homepage, two to a row. -->
+  <section class="worklist on-snow">
+    <div class="worklist__grid">
+      <TwintTile class="worklist__tile" />
+      {projects.map((p) => <CaseTile entry={p} class="worklist__tile" />)}
+    </div>
   </section>
 
 <style>
-  .band { padding: var(--s24) var(--s6); }
-  .band > * { max-width: 68rem; margin-inline: auto; }
-  /* `margin-inline: auto` above centres block children in the 68rem column but
-     does nothing for inline boxes, which stay at the band's padding edge and
-     read as labels floating off to the left. Put them on the same edge. */
-  .band > .back,
-  .band > .backlink,
-  .band > .registry,
-  .band > .rows-note,
-  .band > .origin,
-  .band > .related { margin-inline-start: max(0px, calc((100% - 68rem) / 2)); margin-inline-end: 0; }
-  .band.tight { padding-block: var(--s8); }
-  .head { padding-bottom: var(--s8); }
-  @media (max-width: 640px) { .band { padding: var(--s16) var(--s4); } }
-
-  .head .registry { display: block; margin-bottom: var(--s4); color: var(--fg-dim); }
-  .head h1 { font-size: var(--t-h1); letter-spacing: var(--tr-h1); margin-bottom: var(--s6); }
-  .lede { font-size: var(--t-lead); line-height: 1.5; color: var(--fg-dim); }
-
-  .rows { border-bottom: 1px solid var(--rule); }
-
-  /* The withheld entry keeps its spec-sheet structure but not its weight.
-     Filled and bordered, it outranked the three case studies below it, so the
-     work that cannot be shown drew the eye before the work that can. It now
-     sits on the same hairlines as every other row. */
-  .entry { border-block: 1px solid var(--rule); padding-block: var(--s8); }
-  .entry-head { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s6); flex-wrap: wrap; }
-  .entry-head h2 { font-size: var(--t-h3); letter-spacing: -0.015em; }
-  .entry-note { font-size: var(--t-14); color: var(--fg-dim); margin-top: var(--s6); }
+  .worklist { padding: var(--s12) var(--s6) var(--s24); }
+  .worklist__grid {
+    max-width: 68rem; margin-inline: auto;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4);
+  }
+  .worklist__grid :global(.worklist__tile) { min-height: 28rem; }
+  @media (max-width: 760px) {
+    .worklist { padding: var(--s8) var(--s3) var(--s16); }
+    .worklist__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .worklist__grid :global(.worklist__tile) { min-height: 24rem; }
+    .worklist__grid :global(.twint.worklist__tile) { min-height: 12rem; }
+  }
 </style>
 </RaceLayout>

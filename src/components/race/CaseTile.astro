@@ -1,0 +1,28 @@
+---
+/** A case study as a tile. Styles live in src/styles/tiles.css. */
+import type { CollectionEntry } from 'astro:content';
+import Flow from './Flow.astro';
+import { caseLook, helpTileFlow } from '../../lib/cases';
+
+interface Props { entry: CollectionEntry<'projects'>; style?: string; class?: string; eager?: boolean }
+const { entry, style, class: extra, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+const look = caseLook[entry.id];
+const d = entry.data;
+---
+{look && (
+  <a class:list={['tile', 'case', look.tone, `case--${look.kind}`, extra]} style={style} href={`/work/${entry.id}/`}>
+    <span class="case__media">
+      {look.kind === 'flow'
+        ? <span aria-hidden="true" style="display:contents"><Flow steps={helpTileFlow} dir="down" compact label="How a help centre question gets answered" /></span>
+        : look.kind === 'screen'
+          ? <span class="phone"><span class="phone__island" aria-hidden="true"></span><img src={look.img} alt={look.alt} loading={loading} decoding="async" /></span>
+          : <img src={look.img} alt={look.alt} loading={loading} decoding="async" />}
+    </span>
+    <span class="case__text">
+      <span class="case__meta">{d.company} · {d.date.getFullYear()}</span>
+      <span class="case__title">{look.short ?? d.title}</span>
+      <span class="case__fig">{d.figure}</span>
+    </span>
+  </a>
+)}
