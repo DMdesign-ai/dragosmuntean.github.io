@@ -32,11 +32,13 @@ const headline = d.figure;
     <h1 class="casetitle words"><Words text={d.title} /></h1>
     <p class="casedesc">{d.description}</p>
     <dl class="specbar specbar--wide">
-      <div><dt>Company</dt><dd>{d.company}</dd></div>
-      <div><dt>Role</dt><dd>{d.role}</dd></div>
-      <div><dt>Year</dt><dd>{year}</dd></div>
-      <div><dt>Practice</dt><dd>{d.tags.join(', ')}</dd></div>
       {headline && <div><dt>Headline</dt><dd class="is-now"><Figure value={headline} /></dd></div>}
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
+      <div><dt>Company</dt><dd>{d.company}</dd></div>
+      <div><dt>Year</dt><dd>{year}</dd></div>
+      {d.team && <div><dt>Team</dt><dd>{d.team}</dd></div>}
+      {d.duration && <div><dt>Duration</dt><dd>{d.duration}</dd></div>}
+      <div><dt>Practice</dt><dd>{d.tags.join(', ')}</dd></div>
     </dl>
   </section>
 

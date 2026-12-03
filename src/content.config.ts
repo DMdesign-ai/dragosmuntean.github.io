@@ -17,6 +17,8 @@ const projects = defineCollection({
     figure: z.string().optional(),
     role: z.string().optional(),
     duration: z.string().optional(),
+    /** Who did the work with you, e.g. "Me, one researcher". */
+    team: z.string().optional(),
     impact: z.array(z.string()).default([]),
     testimonials: z
       .array(
