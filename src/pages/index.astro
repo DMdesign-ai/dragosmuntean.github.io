@@ -247,7 +247,9 @@ const area: Record<string, string> = {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: none;
       grid-auto-rows: minmax(15rem, auto);
-      grid-template-areas: 'n n' 'n n' 'w t' 'w p' 'h x' 'l o';
+      /* Stacked, the tiles read in order: who, where now, the work, the
+         side projects, the writing. */
+      grid-template-areas: 'n n' 'n n' 't p' 'w h' 'x l' 'o o';
     }
   }
   @media (max-width: 640px) {
@@ -255,7 +257,7 @@ const area: Record<string, string> = {
       padding: var(--s3); --gap: var(--s3);
       grid-template-columns: minmax(0, 1fr);
       grid-auto-rows: auto;
-      grid-template-areas: 'n' 'w' 't' 'h' 'x' 'p' 'l' 'o';
+      grid-template-areas: 'n' 't' 'w' 'h' 'x' 'l' 'o' 'p';
     }
   }
 
