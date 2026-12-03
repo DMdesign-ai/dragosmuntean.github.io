@@ -293,6 +293,33 @@ ol.rows { list-style: none; margin-block: 0; padding-inline-start: 0; }
   transition: background var(--dur-fast) var(--ease);
 }
 .logrow:hover { background: var(--raise); }
+
+/* --- Row beam: the one hover signal for "this opens".
+       A short light runs once along the row's rule, on hover or keyboard
+       focus. Only rows with somewhere to go get it; static rows (the
+       withheld TWINT entry) never do. Accent on night, ink on snow, via
+       --accent-text, so it reads on either ground. Reduced motion: the
+       global switch above cuts it to nothing. --- */
+.logrow { position: relative; }
+a.logrow::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-text), transparent) no-repeat;
+  background-size: 30% 100%;
+  background-position: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  a.logrow:hover::after { animation: rowBeam var(--dur) var(--ease); }
+}
+a.logrow:focus-visible::after { animation: rowBeam var(--dur) var(--ease); }
+@keyframes rowBeam {
+  from { opacity: 1; background-position: -50% 0; }
+  to   { opacity: 1; background-position: 150% 0; }
+}
 /* Phones: a figure like "43 commits, 4 rewrites" would squeeze the title
    column to ~110px and wrap the meta line six times. Drop it under the meta. */
 @media (max-width: 40rem) {
@@ -508,10 +535,10 @@ html.js [data-reveal] {
   transform: translateY(14px);
   filter: blur(4px);
   transition:
-    opacity   var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    filter    var(--dur) var(--ease);
-  transition-delay: calc(var(--stagger, 0) * 80ms);
+    opacity    var(--dur) var(--ease) calc(var(--stagger, 0) * 80ms),
+    transform  var(--dur) var(--ease) calc(var(--stagger, 0) * 80ms),
+    filter     var(--dur) var(--ease) calc(var(--stagger, 0) * 80ms),
+    background var(--dur-fast) var(--ease);   /* a revealed row keeps the hover fade */
   /* No will-change: this is a one-off opacity/transform transition on a
      handful of elements. Pinning compositing layers here would cost more
      than it saves, and releasing them reliably needs transitionend, which
@@ -555,6 +582,59 @@ html.js [data-reveal].is-in {
       to { transform: translateY(-12%); }
     }
   }
+}
+
+/* ============================================================
+   MOTION GRAMMAR
+   One behaviour per component type, nowhere else:
+     list rows      fade in on enter (data-reveal), beam on hover   (above)
+     section heads  fade in on enter (data-reveal)                  (above)
+     page titles    words fade in on load, 80 ms apart              (.words)
+     head figure    a leading number counts up once on load        (.count)
+     arrow links    the arrow moves 2 px toward where it goes       (.arrow)
+   Same curve, same two durations, same 80 ms stagger as the reveal.
+   ============================================================ */
+
+/* Page titles: the reveal's own move (rise 14 px, unblur), per word. */
+.words .w {
+  display: inline-block;
+  animation: wordIn var(--dur) var(--ease) both;
+  animation-delay: calc(var(--w, 0) * 80ms);
+}
+@keyframes wordIn {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+}
+
+/* Headline figure: a registered integer runs 0 -> --to and is printed
+   through counters. "2.3" is counted as 23 and split back into 2 and 3.
+   --count defaults to the final value, so a browser without @property
+   shows the real figure. */
+@property --count   { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --count-w { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --count-f { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.count__n {
+  --count: var(--to);
+  --count-w: var(--count);
+  counter-reset: cw var(--count-w);
+  animation: countUp var(--dur) var(--ease) both;
+  font-variant-numeric: tabular-nums;
+}
+.count__n::before { content: counter(cw); }
+.count__n--dec {
+  --count-w: round(down, var(--count) / 10, 1);
+  --count-f: calc(var(--count) - var(--count-w) * 10);
+  counter-reset: cw var(--count-w) cf var(--count-f);
+}
+.count__n--dec::before { content: counter(cw) "." counter(cf); }
+@keyframes countUp { from { --count: 0; } }
+
+/* Arrow links: the arrow leans toward where the link goes. */
+.arrow { display: inline-block; transition: translate var(--dur-fast) var(--ease); }
+a:hover .arrow--back, a:focus-visible .arrow--back { translate: -2px 0; }
+a:hover .arrow--fwd,  a:focus-visible .arrow--fwd  { translate: 2px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .words .w, .count__n { animation: none; }
 }
 
 /* ============================================================

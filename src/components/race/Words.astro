@@ -1,0 +1,10 @@
+---
+/**
+ * Splits a title into words so they can fade in one after another on load.
+ * Use inside a page's <h1 class="... words">. The text stays whole for
+ * screen readers: spans carry no roles and the spaces stay real spaces.
+ */
+interface Props { text: string }
+const words = Astro.props.text.split(/\s+/).filter(Boolean);
+---
+{words.map((w, i) => <><span class="w" style={`--w:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}

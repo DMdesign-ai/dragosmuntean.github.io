@@ -1,0 +1,19 @@
+---
+/**
+ * A headline figure. If it starts with a number ("2.3× faster", "40% fewer"),
+ * the number counts up once on load, in CSS. Anything else renders as text.
+ * Screen readers get the real string; the counting copy is hidden from them.
+ */
+interface Props { value: string }
+const { value } = Astro.props;
+const m = value.match(/^(\d{1,4})(?:\.(\d))?(.*)$/s);
+const digits = m ? Number(`${m[1]}${m[2] ?? ''}`) : null;
+---
+{m ? (
+  <>
+    <span class="count" aria-hidden="true">
+      <span class={m[2] ? 'count__n count__n--dec' : 'count__n'} style={`--to:${digits}`}></span>{m[3]}
+    </span>
+    <span class="sr-only">{value}</span>
+  </>
+) : value}
