@@ -4,11 +4,9 @@ interface Props { style?: string; class?: string }
 const { style, class: extra } = Astro.props;
 ---
 <section class:list={['tile', 't-lime', 'twint', extra]} style={style} aria-label="Currently at TWINT">
-  <span class="twint__top">
-    <span class="twint__now">Currently at</span>
-    <span class="pill">Under NDA</span>
-  </span>
+  <span class="pill">Under NDA</span>
   <span class="twint__body">
+    <span class="twint__now">Currently at</span>
     <span class="twint__name">TWINT</span>
     <span class="twint__role">UX Designer, senior level · Since 2025</span>
   </span>

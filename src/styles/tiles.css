@@ -80,24 +80,30 @@
   .case__fig { font-size: var(--t-body); font-weight: 600; line-height: 1.3; color: var(--fig); font-variant-numeric: tabular-nums; margin-top: var(--s1); }
 
   /* ---------- TWINT ---------- */
-  .twint { padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6); }
+  .twint {
+    padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s6);
+    container-type: inline-size;
+  }
   .pill {
     align-self: flex-start; font-family: var(--f-mono); font-size: var(--t-12);
     letter-spacing: var(--tr-mono-t); text-transform: uppercase;
     border: 1px solid currentColor; border-radius: 999px; padding: 0.3em 0.8em;
+    white-space: nowrap;
   }
   .twint__body { display: flex; flex-direction: column; gap: var(--s1); }
-.twint { container-type: inline-size; }
-.twint__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-.twint__now { font-size: var(--t-body); font-weight: 500; white-space: nowrap; }
-.twint .pill { white-space: nowrap; }
-/* Narrow tile (small laptops): one step down on every line so it fits. */
-@container (max-width: 16rem) {
-  .twint__now { font-size: var(--t-14); }
-  .twint .pill { font-size: var(--t-10); }
-  .twint__name { font-size: var(--t-h3); }
-  .twint__role { font-size: var(--t-14); }
-}
-.twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
+  /* "Currently at" sits on the line above the name, so it reads as one phrase. */
+  .twint__now { font-size: var(--t-body); font-weight: 500; }
+  .twint__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1; }
   .twint__role { font-size: var(--t-body); color: var(--fg-dim); }
-
+  /* Narrow tile, or a short laptop window where the grid rows get low: one
+     step down on every line so the tile never clips. */
+  @container (max-width: 16rem) {
+    .twint__now, .twint__role { font-size: var(--t-14); }
+    .twint .pill { font-size: var(--t-10); }
+    .twint__name { font-size: var(--t-h3); }
+  }
+  @media (min-width: 1024px) and (max-height: 820px) {
+    .bento .twint { gap: var(--s3); }
+    .bento .twint__now, .bento .twint__role { font-size: var(--t-14); }
+    .bento .twint__name { font-size: var(--t-h3); }
+  }
