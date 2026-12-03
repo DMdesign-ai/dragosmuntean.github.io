@@ -28,8 +28,6 @@ Our biggest contribution was realising that customer service was the key stakeho
 
 They also showed us the limits. We worked with external partners, and their portals set technical limits on what our side of the flow could do. The design had to work within them.
 
-{/* GAP: one concrete limitation and what you did about it. That's the trade-off a senior reader looks for. */}
-
 ## Where the time went
 
 I mapped the journey end to end, looking for where claims stalled and where customers gave up.
@@ -43,6 +41,10 @@ I moved the checking into the form. The flow validates claim data as it's entere
 That removes work on both sides: fewer messages for support to send, fewer for customers to answer.
 
 I built several prototypes to make sense of what we'd learned and tested them with real users. The flow changed several times based on what people did with it. The final version was built on On's design system. The flow had needs the existing components didn't cover, so I worked on evolving some of them.
+
+## The trade-off: stopping fraud without stopping customers
+
+Not every claim was genuine. Some people bought from third-party sites, often without a real receipt, and tried to return fake products to get money from On. The flow had to protect On from that without putting up walls for the real customers trying to reach us.
 
 <figure>
   <img src="/images/projects/warranty-claims-mobile.webp" alt="The full mobile warranty claim flow: eleven screens connected by arrows, running from the product page through sign-in and account creation, into the claim steps, including the error state shown when a purchase cannot be matched to an On order." />
@@ -63,6 +65,10 @@ I built several prototypes to make sense of what we'd learned and tested them wi
 ## Results
 
 Claims were processed 2.3× faster, under half the previous time. The case-to-order ratio fell by 4.4×. Retention went up too, because a claim resolved quickly keeps the customer.
+
+## What I'd do differently
+
+At the time, On was working on putting an RFID chip in its shoes. Every pair would be unique, so one scan could confirm that a shoe is genuine and which model it is. I'm still not sure we chose right. Waiting for the chip and then redesigning the whole claims flow around it might have been the better call.
 
 ## What I took from it
 
