@@ -111,3 +111,6 @@ export function initials(org: string): string {
 
 /** Earliest role now listed: Sibiu100%, Mar 2008. */
 export const DESIGN_SINCE = 2008;
+/** First digital product role: KeepCalling, Feb 2009. The homepage says
+    "Designing digital products since 2009", so About uses the same year. */
+export const PRODUCT_SINCE = 2009;
