@@ -10,7 +10,8 @@
  * with a tag such as "Removed"), result (the headline figure).
  *
  * Connectors: every box in one step connects to every non-removed box in
- * the next. A removed box gets one dashed connector, from the first box.
+ * the next, except when both steps have the same number of boxes: then
+ * they pair one to one. A removed box gets one dashed connector, from the first box.
  * The script measures the boxes, so the layout can wrap freely.
  */
 export interface FlowNode {
@@ -68,9 +69,11 @@ const shown = steps
         const removed = t.dataset.kind === 'removed';
         // A removed box takes one dashed connector, from the nearest box.
         const cx = (e: HTMLElement) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
+        const live = to.filter((e) => e.dataset.kind !== 'removed');
+        const paired = !removed && from.length > 1 && from.length === live.length;
         const sources = removed
           ? [...from].sort((p, q) => Math.abs(cx(p) - cx(t)) - Math.abs(cx(q) - cx(t))).slice(0, 1)
-          : from;
+          : paired ? [from[live.indexOf(t)]] : from;
         for (const f of sources) {
           const a = f.getBoundingClientRect(), b = t.getBoundingClientRect();
           const ax = a.left - box.left, ay = a.top - box.top, bx = b.left - box.left, by = b.top - box.top;

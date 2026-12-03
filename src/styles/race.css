@@ -712,3 +712,6 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 /* --- Graphics in case studies: one panel, same for every kind. --- */
 .gfx { margin: var(--s12) 0; padding: var(--s8) var(--s6); border-radius: var(--r-lg); background: var(--raise); }
 @media (max-width: 480px) { .gfx { padding: var(--s6) var(--s4); } }
+
+/* A graphic that should be as wide as its content, centred. */
+.gfx--narrow > * { max-width: 30rem; margin-inline: auto; }

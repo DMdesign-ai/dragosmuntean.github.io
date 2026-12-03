@@ -29,9 +29,19 @@ flow:
   - - { label: "Answers without waiting", kind: result }
 ---
 
+import Queue from '../../components/race/graphics/Queue.astro';
+
+
 ## The problem
 
 In On's stores, a sales associate can help one customer at a time, and at busy hours everyone else waits. Many of those customers didn't want help anyway. Someone buying their first running shoe, a fashion buyer, someone just looking around. They often avoided the staff and left without really knowing how one shoe was different from another.
+
+<Queue
+  label="At busy hours one sales associate helps one customer while everyone else waits."
+  helper="One sales associate"
+  serving="One customer at a time"
+  waiting="Everyone else waits"
+/>
 
 ## My role
 

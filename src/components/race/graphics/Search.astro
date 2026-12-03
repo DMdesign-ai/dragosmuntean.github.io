@@ -1,0 +1,78 @@
+---
+/**
+ * A help-centre search: the query types itself, suggested searches appear,
+ * the first one is picked and the answer comes up. Plays once on first
+ * sight; drawn finished under reduced motion. Recreated for the
+ * illustration; the wording comes from the real help centre's screens.
+ */
+interface Props { query: string; suggestions: string[]; answer: string; label: string }
+const { query, suggestions, answer, label } = Astro.props;
+---
+<div class="gfx sr" role="img" aria-label={label} style={`--n:${query.length}`}>
+  <div class="sr__card">
+    <span class="sr__box">
+      <span class="sr__icon" aria-hidden="true">⌕</span>
+      <span class="sr__q">{query}</span><span class="sr__caret" aria-hidden="true"></span>
+    </span>
+    <span class="sr__chips">
+      {suggestions.map((s, i) => <span class:list={['sr__chip', { 'sr__chip--pick': i === 0 }]} style={`--i:${i}`}>{s}</span>)}
+    </span>
+    <span class="sr__answer"><span class="sr__tick" aria-hidden="true">✓</span>{answer}</span>
+  </div>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.sr', 0.4);
+</script>
+
+<style>
+  .sr { display: flex; justify-content: center; }
+  .sr__card {
+    width: min(100%, 26rem); padding: var(--s6); box-sizing: border-box;
+    display: grid; gap: var(--s4); justify-items: start;
+    background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r-md);
+  }
+  .sr__box {
+    display: flex; align-items: center; gap: var(--s2); width: 100%; box-sizing: border-box;
+    height: 2.75rem; padding-inline: var(--s4); border-radius: 999px;
+    background: var(--raise); font-size: var(--t-body);
+  }
+  .sr__icon { color: var(--fg-dim); font-size: 1.1rem; }
+  .sr__q { display: inline-block; overflow: hidden; white-space: nowrap; }
+  .sr__caret { width: 1.5px; height: 1.1em; background: var(--fg); }
+  .sr__chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .sr__chip { padding: var(--s1) var(--s3); border-radius: 999px; border: 1px solid var(--rule); font-size: var(--t-14); }
+  .sr__chip--pick { background: linear-gradient(90deg, #E4F2C8, #A8E24C); border-color: transparent; }
+  .sr__answer { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 600; font-size: var(--t-14); }
+  .sr__tick { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--fg); color: var(--ground); font-size: 0.7rem; font-weight: 700; }
+
+  /* Sequence: type the query, show suggestions, pick the first, answer. */
+  :global(html.js) .sr .sr__q { max-width: 0; }
+  :global(html.js) .sr .sr__chip { opacity: 0; transform: translateY(4px); }
+  :global(html.js) .sr .sr__chip--pick { background: transparent; border-color: var(--rule); }
+  :global(html.js) .sr .sr__answer { opacity: 0; transform: translateY(4px); }
+  :global(html.js) .sr.is-in .sr__q { max-width: 100%; transition: max-width calc(var(--n) * 70ms) steps(var(--n)) 300ms; }
+  :global(html.js) .sr.is-in .sr__caret { animation: srBlink 1s steps(1) infinite; }
+  :global(html.js) .sr.is-in .sr__chip {
+    opacity: 1; transform: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    transition-delay: calc(300ms + var(--n) * 70ms + 200ms + var(--i) * 120ms);
+  }
+  :global(html.js) .sr.is-in .sr__chip--pick {
+    background: linear-gradient(90deg, #E4F2C8, #A8E24C); border-color: transparent;
+    transition-delay: calc(300ms + var(--n) * 70ms + 200ms), calc(300ms + var(--n) * 70ms + 200ms), calc(300ms + var(--n) * 70ms + 1200ms), calc(300ms + var(--n) * 70ms + 1200ms);
+  }
+  :global(html.js) .sr.is-in .sr__answer {
+    opacity: 1; transform: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition-delay: calc(300ms + var(--n) * 70ms + 1600ms);
+  }
+  @keyframes srBlink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .sr .sr__q { max-width: 100%; transition: none; }
+    :global(html.js) .sr .sr__chip, :global(html.js) .sr .sr__answer { opacity: 1; transform: none; transition: none; }
+    :global(html.js) .sr .sr__chip--pick { background: linear-gradient(90deg, #E4F2C8, #A8E24C); border-color: transparent; }
+    :global(html.js) .sr .sr__caret { animation: none; }
+  }
+</style>

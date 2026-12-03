@@ -1,0 +1,62 @@
+---
+/**
+ * One person helping one customer while a line waits. The line keeps
+ * shuffling forward, slowly, while it is on screen; still under reduced
+ * motion. For a problem that is about capacity.
+ */
+interface Props { helper: string; serving: string; waiting: string; label: string }
+const { helper, serving, waiting, label } = Astro.props;
+---
+<div class="gfx qu" role="img" aria-label={label}>
+  <div class="qu__card">
+    <div class="qu__desk">
+      <span class="qu__who qu__who--helper" aria-hidden="true"></span>
+      <span class="qu__who qu__who--served" aria-hidden="true"></span>
+    </div>
+    <div class="qu__line" aria-hidden="true">
+      <span class="qu__track">
+        {Array.from({ length: 9 }).map(() => <span class="qu__who"></span>)}
+      </span>
+    </div>
+    <span class="qu__k qu__k--helper">{helper}</span>
+    <span class="qu__k qu__k--served">{serving}</span>
+    <span class="qu__k qu__k--line">{waiting}</span>
+  </div>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.qu', 0.4);
+</script>
+
+<style>
+  .qu { display: flex; justify-content: center; }
+  .qu__card {
+    width: min(100%, 32rem); box-sizing: border-box; padding: var(--s6);
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'desk line' 'k1 k3' 'k2 k3';
+    gap: var(--s2) var(--s6); align-items: center;
+    background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r-md);
+  }
+  .qu__desk { grid-area: desk; display: flex; gap: var(--s2); }
+  .qu__line { grid-area: line; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+  .qu__track { display: flex; gap: var(--s2); }
+  .qu__who { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+  .qu__who--helper { background: var(--fg); }
+  .qu__who--served { background: linear-gradient(135deg, #E4F2C8, #A8E24C); }
+  .qu__k { font-size: var(--t-14); font-weight: 600; }
+  .qu__k--helper { grid-area: k1; }
+  .qu__k--served { grid-area: k2; color: var(--fg-dim); font-weight: 500; }
+  .qu__k--line { grid-area: k3; align-self: start; color: var(--fg-dim); font-weight: 500; }
+  @media (max-width: 480px) {
+    .qu__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'desk' 'k1' 'k2' 'line' 'k3'; }
+  }
+
+  /* The line inches forward one place every few seconds, then resets
+     while the served customer is "swapped". Runs only while on screen. */
+  .qu.is-in .qu__track { animation: quStep 3.2s var(--ease) infinite; animation-play-state: paused; }
+  .qu.is-in .qu__who--served { animation: quServe 3.2s var(--ease) infinite; animation-play-state: paused; }
+  .qu.is-live .qu__track, .qu.is-live .qu__who--served { animation-play-state: running; }
+  @keyframes quStep { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(calc(-2.25rem - var(--s2))); } }
+  @keyframes quServe { 0%, 60% { opacity: 1; transform: none; } 75% { opacity: 0; transform: translateX(-8px); } 85% { opacity: 0; transform: translateX(8px); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .qu .qu__track, .qu .qu__who--served { animation: none !important; } }
+</style>
