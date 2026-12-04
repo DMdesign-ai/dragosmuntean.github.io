@@ -51,10 +51,9 @@ const area: Record<string, string> = {
     <TwintTile style="grid-area:t" />
 
     <div class="pair" style="grid-area:p">
-      <div class="tile t-mist photo">
-        <img src="/images/home/me-desk.webp" width="320" height="320"
-             alt="Dragos Muntean at his desk, writing in a notebook next to his laptop" />
-      </div>
+      <a class="tile t-mist photo" href="/about/" aria-label="About Dragos Muntean">
+        <img src="/images/home/me-desk.webp" width="320" height="320" alt="" />
+      </a>
       <a class="tile t-snow linkedin" href="https://www.linkedin.com/in/dragos-muntean/">
         <span class="linkedin__name">LinkedIn</span>
         <span class="linkedin__arrow" aria-hidden="true">↗</span>
@@ -328,7 +327,8 @@ const area: Record<string, string> = {
   /* ---------- photo + LinkedIn ---------- */
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); min-height: 0; }
   .photo { display: grid; place-items: center; }
-  .photo img { width: min(78%, 9.5rem); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; display: block; }
+  .photo img { width: min(78%, 9.5rem); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; display: block; transition: transform var(--dur) var(--ease); }
+  .photo:hover img { transform: scale(1.04); }
   .linkedin { padding: var(--s6); display: flex; flex-direction: column; justify-content: space-between; }
   .linkedin__name { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3); }
   .linkedin__arrow { font-size: 2rem; line-height: 1; align-self: flex-end; transition: transform var(--dur-fast) var(--ease); }
