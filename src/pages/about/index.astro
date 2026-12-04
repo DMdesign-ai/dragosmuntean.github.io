@@ -8,15 +8,12 @@ const projects = (await getCollection('projects')).filter((p) => !p.data.draft);
 const labs = (await getCollection('labs')).filter((l) => !l.data.draft);
 const notes = (await getCollection('blog')).filter((n) => !n.data.draft);
 
-const years = new Date().getFullYear() - PRODUCT_SINCE;
 
 const facts = [
-  { k: 'Based',  v: 'Zurich, CH' },
-  { k: 'Now',    v: 'TWINT' },
-  { k: 'Since',  v: String(PRODUCT_SINCE) },
-  { k: 'Years',  v: String(years) },
-  { k: 'Roles',  v: String(roles.length) },
-  { k: 'Status', v: 'Employed', now: true },
+  { k: 'Based in',        v: 'Zurich, CH' },
+  { k: 'Now at',          v: 'TWINT' },
+  { k: 'Designing since', v: String(PRODUCT_SINCE) },
+  { k: 'Status',          v: 'Employed', now: true },
 ];
 
 const practice = [
