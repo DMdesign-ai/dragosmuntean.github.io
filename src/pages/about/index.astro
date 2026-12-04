@@ -1,6 +1,9 @@
 ---
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
+import Zurich from '../../components/race/scenes/Zurich.astro';
+import Pay from '../../components/race/scenes/Pay.astro';
+import Desktop from '../../components/race/scenes/Desktop.astro';
 import { getCollection } from 'astro:content';
 import { roles, initials, PRODUCT_SINCE } from '../../lib/experience';
 
@@ -9,10 +12,12 @@ const labs = (await getCollection('labs')).filter((l) => !l.data.draft);
 const notes = (await getCollection('blog')).filter((n) => !n.data.draft);
 
 
+/* Each fact has a wireframe scene behind the header. The scenes cycle
+   every 6 s; hovering or tapping a fact shows its scene. */
 const facts = [
-  { k: 'Based in',        v: 'Zurich, CH' },
-  { k: 'Now at',          v: 'TWINT' },
-  { k: 'Designing since', v: String(PRODUCT_SINCE) },
+  { k: 'Based in',        v: 'Zurich, CH',          scene: 'zurich', label: 'a wireframe of Zurich' },
+  { k: 'Now at',          v: 'TWINT',               scene: 'pay',    label: 'a wireframe of a phone paying at a terminal' },
+  { k: 'Designing since', v: String(PRODUCT_SINCE), scene: 'mac',    label: 'a wireframe of a 2009 desktop computer' },
 ];
 
 const practice = [
@@ -35,17 +40,29 @@ const elsewhere = [
 >
 
   <!-- ── profile header ─────────────────────────────────── -->
-  <section class="band on-night head">
+  <section class="band on-night head" data-scenes>
+    <div class="scenes" aria-hidden="true">
+      {facts.map((f, i) => (
+        <div class:list={['scene', `scene--${f.scene}`, { 'is-on': i === 0 }]} data-i={i}>
+          {f.scene === 'zurich' ? <Zurich /> : f.scene === 'pay' ? <Pay /> : <Desktop />}
+        </div>
+      ))}
+      <div class="scenes__scrim"></div>
+    </div>
     <span class="registry">04 / About</span>
     <h1 class="name words"><Words text="Dragos Muntean" /></h1>
     <p class="headline">
       Senior Product Designer. Designing digital products since 2009, and prototyping them in code, with AI, these days.
     </p>
-    <dl class="specbar specbar--wide">
-      {facts.map((f) => (
-        <div><dt>{f.k}</dt><dd class={f.now ? 'is-now' : undefined}>{f.v}</dd></div>
+    <dl class="specbar facts">
+      {facts.map((f, i) => (
+        <div class="fact" data-i={i}>
+          <dt>{f.k}</dt>
+          <dd><button type="button" class:list={['fact__btn', { 'is-now': i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${f.k} ${f.v}: show ${f.label}`}>{f.v}</button></dd>
+        </div>
       ))}
     </dl>
+    <button class="scenes__pause" type="button" hidden>Pause</button>
   </section>
 
   <!-- ── about ──────────────────────────────────────────── -->
@@ -154,6 +171,45 @@ const elsewhere = [
     </div>
   </section>
 
+<script>
+  /* Scene carousel for the header. Every 6 s the next fact lights up and its
+     scene fades in. Hover, focus or tap picks a fact and holds it; leaving
+     resumes the cycle. Pause stops the cycle and the drawings' drift. Under
+     reduced motion nothing cycles or drifts; picking still works. */
+  const head = document.querySelector<HTMLElement>('[data-scenes]');
+  if (head) {
+    const scenes = [...head.querySelectorAll<HTMLElement>('.scene')];
+    const facts = [...head.querySelectorAll<HTMLElement>('.fact')];
+    const btns = facts.map((f) => f.querySelector<HTMLButtonElement>('.fact__btn')!);
+    const pause = head.querySelector<HTMLButtonElement>('.scenes__pause')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let at = 0, held = false, paused = reduce, timer = 0;
+
+    const show = (i: number) => {
+      at = i;
+      scenes.forEach((s, j) => s.classList.toggle('is-on', j === i));
+      btns.forEach((b, j) => { b.classList.toggle('is-now', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    };
+    const tick = () => { if (!held && !paused) show((at + 1) % scenes.length); };
+    const start = () => { clearInterval(timer); timer = window.setInterval(tick, 6000); };
+
+    facts.forEach((f, i) => {
+      f.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; show(i); } });
+      f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { held = false; start(); } });
+      btns[i].addEventListener('click', () => { show(i); start(); });
+      btns[i].addEventListener('focus', () => { held = true; show(i); });
+      btns[i].addEventListener('blur', () => { held = false; start(); });
+    });
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      pause.textContent = paused ? 'Play' : 'Pause';
+      head.classList.toggle('is-paused', paused);
+    });
+
+    if (!reduce) { pause.hidden = false; start(); }
+  }
+</script>
+
 <style>
   .band { padding: var(--s24) var(--s6); }
   .band > * { max-width: 68rem; margin-inline: auto; }
@@ -169,7 +225,55 @@ const elsewhere = [
   .band.tight { padding-block: var(--s12); }
   @media (max-width: 640px) { .band { padding: var(--s16) var(--s4); } }
 
-  .head { padding-top: var(--s16); }
+  .head { padding-top: var(--s16); position: relative; isolation: isolate; overflow: hidden; }
+  .head > :not(.scenes):not(.scenes__pause) { position: relative; }
+  /* --- scenes behind the header --- */
+  .scenes { position: absolute; inset: 0; z-index: -1; max-width: none !important; margin: 0 !important; }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--ease); }
+  .scene.is-on { opacity: 1; }
+  /* The drawing sits on the right, faint, so the words on the left stay
+     the thing you read. */
+  .scene { color: var(--mist); }
+  .scene :global(.wf) { position: absolute; right: 0; top: 8%; height: 84%; width: min(62%, 52rem); opacity: 0.5; overflow: visible; }
+  .scene :global(.wf__line) { fill: none; stroke: currentColor; stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .scene :global(.wf__far) { fill: none; stroke: currentColor; stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .scene :global(.wf__far *) { fill: none; stroke: currentColor; }
+  .scene :global(.wf__accent) { fill: none; stroke: var(--hivis); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  /* Slow back-and-forth, one gentle move per scene. */
+  .scene :global(.wf__drift) { animation: wfDrift 10s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+  .scene :global(.wf__phone) { animation: wfPhone 4s ease-in-out infinite alternate; }
+  .scene :global(.wf__waves) { animation: wfWaves 4s ease-in-out infinite alternate; }
+  .scene :global(.wf__bob) { animation: wfBob 6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .head.is-paused .scene :global(*) { animation-play-state: paused !important; }
+  @keyframes wfDrift { from { transform: translateX(-14px) scale(1); } to { transform: translateX(14px) scale(1.04); } }
+  @keyframes wfPhone { from { transform: translateX(0); } to { transform: translateX(46px); } }
+  @keyframes wfWaves { from { opacity: 0.2; } to { opacity: 1; } }
+  @keyframes wfBob { from { transform: translateY(0) rotate(-0.6deg); } to { transform: translateY(-6px) rotate(0.6deg); } }
+  @media (prefers-reduced-motion: reduce) { .scene :global(*) { animation: none !important; } }
+  @media (max-width: 760px) {
+    .scene :global(.wf) { width: 100%; top: auto; bottom: 0; height: 60%; opacity: 0.32; }
+  }
+  .scenes__scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(14,16,15,0.92) 0%, rgba(14,16,15,0.7) 45%, rgba(14,16,15,0.25) 100%),
+                linear-gradient(to top, rgba(14,16,15,0.85) 0%, rgba(14,16,15,0) 35%);
+  }
+  /* --- facts as switches, side by side with a fixed gap --- */
+  .facts { grid-template-columns: repeat(3, max-content); gap: var(--s4) var(--s12); }
+  @media (max-width: 560px) { .facts { grid-template-columns: repeat(2, max-content); gap: var(--s4) var(--s8); } }
+  .fact__btn {
+    all: unset; cursor: pointer; display: inline-block;
+    font: inherit; color: inherit; border-radius: var(--r-sm);
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .fact__btn.is-now { background: var(--now-bg); color: var(--now-fg); padding: var(--now-pad); }
+  .fact__btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .scenes__pause {
+    position: absolute; right: var(--s6); bottom: var(--s6); margin: 0 !important;
+    background: rgba(14,16,15,0.6); color: var(--mist);
+    border: 1px solid rgba(233,237,230,0.22); border-radius: 999px;
+    padding: var(--s2) var(--s4); min-height: 2.75rem; font: inherit; font-size: var(--t-14); cursor: pointer;
+  }
   .head .registry { display: block; margin-bottom: var(--s6); color: var(--fg-dim); }
   .name {
     font-size: clamp(2.5rem, 9vw, 6rem); letter-spacing: var(--tr-h1);

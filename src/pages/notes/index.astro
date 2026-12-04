@@ -25,12 +25,17 @@ const notes = (await getCollection('blog'))
   <!-- A list like Apple Notes: title, then date and the first line, with a
        small picture on the right when the note has one. -->
   <section class="notelist on-snow">
+    <div class="paper">
+    <!-- Pencil doodles: little outdoor things that cross the page now and
+         then, leaving a dotted trail. Decoration only. -->
+    <svg class="doodles" aria-hidden="true"></svg>
     <ol class="notelist__list" role="list">
       {notes.map((n) => {
         const img = previewImage(n);
         return (
           <li>
             <a class="noterow" href={`/notes/${n.id}/`}>
+              {img && <img class="noterow__thumb" src={img} alt="" loading="lazy" decoding="async" />}
               <span class="noterow__text">
                 <span class="noterow__title">{n.data.title}</span>
                 <span class="noterow__sub">
@@ -38,19 +43,122 @@ const notes = (await getCollection('blog'))
                   {n.data.description}
                 </span>
               </span>
-              {img && <img class="noterow__thumb" src={img} alt="" loading="lazy" decoding="async" />}
             </a>
           </li>
         );
       })}
     </ol>
+    </div>
   </section>
+
+<script>
+  /* Doodles. Every few seconds one of a handful of pencil drawings (a bird,
+     a butterfly, a runner, a bee) crosses the paper on a random curve and
+     leaves a dotted trail that fades. At most two at once; sometimes none.
+     Only while the paper is on screen; never under reduced motion. */
+  const NS = 'http://www.w3.org/2000/svg';
+  const paper = document.querySelector<HTMLElement>('.paper');
+  const svg = document.querySelector<SVGSVGElement>('.doodles');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Kind = { name: string; frames: string[]; size: number; speed: number; turns: boolean };
+  const KINDS: Kind[] = [
+    { name: 'bird', size: 26, speed: 0.11, turns: true,
+      frames: ['M-12 0 Q -6 -8 0 0 Q 6 -8 12 0', 'M-12 -2 Q -6 4 0 0 Q 6 4 12 -2'] },
+    { name: 'butterfly', size: 22, speed: 0.06, turns: false,
+      frames: ['M0 -6 L0 6 M0 -2 C -10 -14 -14 2 0 1 M0 -2 C 10 -14 14 2 0 1 M0 2 C -8 4 -8 12 0 5 M0 2 C 8 4 8 12 0 5',
+               'M0 -6 L0 6 M0 -2 C -5 -12 -7 2 0 1 M0 -2 C 5 -12 7 2 0 1 M0 2 C -4 4 -4 10 0 5 M0 2 C 4 4 4 10 0 5'] },
+    { name: 'runner', size: 28, speed: 0.07, turns: false,
+      frames: ['M0 -14 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M0 -11 L-1 0 M-1 0 L-6 8 M-1 0 L5 7 M0 -8 L-6 -3 M0 -8 L6 -5',
+               'M0 -14 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M0 -11 L-1 0 M-1 0 L2 9 M-1 0 L-3 9 M0 -8 L5 -2 M0 -8 L-4 -6'] },
+    { name: 'bee', size: 16, speed: 0.09, turns: true,
+      frames: ['M-5 0 a5 3.5 0 1 0 10 0 a5 3.5 0 1 0 -10 0 M-1 -3 L-1 3 M2 -3 L2 3 M-2 -3 C -6 -12 2 -12 0 -3 M2 -3 C 4 -11 9 -8 3 -3',
+               'M-5 0 a5 3.5 0 1 0 10 0 a5 3.5 0 1 0 -10 0 M-1 -3 L-1 3 M2 -3 L2 3 M-2 -3 C -8 -8 -2 -10 0 -3 M2 -3 C 6 -8 8 -4 3 -3'] },
+  ];
+
+  if (paper && svg && !reduce) {
+    let live = 0, visible = false, timer = 0;
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+    function launch() {
+      if (!visible || live >= 2) return;
+      const w = paper!.clientWidth, h = paper!.clientHeight;
+      svg!.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const k = KINDS[Math.floor(Math.random() * KINDS.length)];
+      const ltr = Math.random() < 0.5;
+      const y0 = rand(0.1, 0.9) * h, y1 = rand(0.1, 0.9) * h;
+      const x0 = ltr ? -30 : w + 30, x1 = ltr ? w + 30 : -30;
+      const d = `M${x0},${y0} C${rand(0.2, 0.45) * w},${rand(-0.1, 1.1) * h} ${rand(0.55, 0.8) * w},${rand(-0.1, 1.1) * h} ${x1},${y1}`;
+      const guide = document.createElementNS(NS, 'path');
+      guide.setAttribute('d', d);
+      const len = guide.getTotalLength();
+      const trail = document.createElementNS(NS, 'polyline');
+      trail.setAttribute('class', 'doodle__trail');
+      const body = document.createElementNS(NS, 'path');
+      body.setAttribute('class', 'doodle');
+      svg!.append(trail, body);
+      live++;
+      const pts: string[] = [];
+      const t0 = performance.now();
+      const dur = len / k.speed;
+      let frame = 0, lastFlip = t0;
+      const step = (now: number) => {
+        const u = Math.min(1, (now - t0) / dur);
+        const p = guide.getPointAtLength(u * len);
+        const q = guide.getPointAtLength(Math.min(len, u * len + 2));
+        if (pts.length === 0 || now - lastFlip > 40) pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+        trail.setAttribute('points', pts.join(' '));
+        if (now - lastFlip > 180) { frame = 1 - frame; lastFlip = now; body.setAttribute('d', k.frames[frame]); }
+        else if (!body.getAttribute('d')) body.setAttribute('d', k.frames[0]);
+        const ang = k.turns ? Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI : 0;
+        const flip = !k.turns && !ltr ? ' scale(-1 1)' : '';
+        body.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})${flip} scale(${(k.size / 24) * 1.7})`);
+        if (u < 1) requestAnimationFrame(step);
+        else {
+          body.remove(); live--;
+          trail.classList.add('is-fading');
+          setTimeout(() => trail.remove(), 1600);
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    // Next one in 1.5 to 7 s; now and then a longer empty spell.
+    const schedule = () => {
+      const wait = Math.random() < 0.25 ? rand(8000, 14000) : rand(1500, 7000);
+      timer = window.setTimeout(() => { launch(); schedule(); }, wait);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      clearTimeout(timer);
+      if (visible) { launch(); schedule(); }
+    }, { threshold: 0.2 }).observe(paper);
+  }
+</script>
 
 <style>
   .notelist { padding: var(--s12) var(--s6) var(--s24); }
+  /* The paper: same width as the AI Labs grid, so moving between the two
+     doesn't jump; punched holes down both edges, like a notebook page. */
+  .paper {
+    position: relative; overflow: hidden;
+    max-width: 68rem; margin: 0 auto; border-radius: var(--r-lg);
+    background-color: #F7F2E4;
+    background-image:
+      radial-gradient(circle, var(--ground) 0 0.45rem, rgba(0,0,0,0.08) 0.48rem, transparent 0.6rem),
+      radial-gradient(circle, var(--ground) 0 0.45rem, rgba(0,0,0,0.08) 0.48rem, transparent 0.6rem);
+    background-size: 1.5rem 2.25rem, 1.5rem 2.25rem;
+    background-repeat: repeat-y;
+    background-position: left 0.6rem top 0.75rem, right 0.6rem top 0.75rem;
+    padding-inline: var(--s12);
+  }
+  .doodles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .doodles :global(.doodle) { fill: none; stroke: #6B6656; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0.7; }
+  .doodles :global(.doodle__trail) { fill: none; stroke: #6B6656; stroke-width: 1; stroke-dasharray: 1 6; stroke-linecap: round; opacity: 0.45; transition: opacity 1.5s var(--ease); }
+  .doodles :global(.doodle__trail.is-fading) { opacity: 0; }
   .notelist__list {
-    max-width: 52rem; margin: 0 auto; padding: var(--s3); list-style: none;
-    background: #F7F2E4; border-radius: var(--r-lg);
+    position: relative;
+    margin: 0; padding: var(--s3) 0; list-style: none;
     --rule: #E4DCC6; --fg: var(--ink); --fg-dim: #4F5149;
     color: var(--fg);
   }
@@ -70,11 +178,15 @@ const notes = (await getCollection('blog'))
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .noterow__sub time { color: var(--fg); margin-inline-end: var(--s2); }
-  .noterow__thumb { flex: none; width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--r-md); }
+  .noterow__thumb { flex: none; width: 6rem; height: 4.5rem; object-fit: cover; border-radius: var(--r-md); }
+  /* Notes without a picture keep the text on the same left edge. */
+  .noterow:not(:has(.noterow__thumb)) .noterow__text { margin-inline-start: calc(6rem + var(--s6)); }
   @media (max-width: 600px) {
     .notelist { padding: var(--s8) var(--s3) var(--s16); }
+    .paper { padding-inline: var(--s8); background-size: 1rem 1.75rem, 1rem 1.75rem; background-position: left 0.4rem top 0.6rem, right 0.4rem top 0.6rem; }
     .noterow { gap: var(--s4); padding: var(--s3); }
-    .noterow__thumb { width: 3.5rem; height: 3.5rem; }
+    .noterow__thumb { width: 3rem; height: 2.5rem; }
+    .noterow:not(:has(.noterow__thumb)) .noterow__text { margin-inline-start: calc(3rem + var(--s4)); }
   }
 </style>
 </RaceLayout>
