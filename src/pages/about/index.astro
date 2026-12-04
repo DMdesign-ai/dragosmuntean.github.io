@@ -101,7 +101,9 @@ const elsewhere = [
               </h2>
               <p class="role__org">{r.org}{r.kind && <> · {r.kind}</>}</p>
               <p class="role__when">
-                {r.from} – {r.to} · {r.span}{r.place && <> · {r.place}</>}
+                {/* The current role shows no length: the site is static, so a
+                    count like "1 yr" would go stale. */}
+                {r.from} – {r.to}{!r.current && <> · {r.span}</>}{r.place && <> · {r.place}</>}
               </p>
               {r.note && <p class="role__note">{r.note}</p>}
 
