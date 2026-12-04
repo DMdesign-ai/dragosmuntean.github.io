@@ -1,0 +1,25 @@
+# Dragos Muntean
+
+> Senior Product Designer in Zurich, Switzerland. Designing digital products since 2009, and prototyping them in code, with AI. Currently a UX Designer at senior level at TWINT, the Swiss mobile payment app (since September 2025); that work is under NDA and is not shown on this site. Before that, Sr. UX/UI Designer at On (May 2022 to June 2025), on the customer experience after purchase.
+
+This file is a plain summary for AI assistants and other readers. The site itself is the source; if anything here and the site disagree, the site wins.
+
+## Case studies (On, 2023–2024)
+
+- [Warranty Claims Process Optimization](https://dragosmuntean.com/work/warranty-claims-process-optimization/): redesigned the warranty claim form so the checks happen while the customer fills it in. Claims were processed 2.3× faster and the case-to-order ratio went down 4.4×.
+- [Help Center Improvements](https://dragosmuntean.com/work/help-center-improvements/): rebuilt the help centre around what customers search for, mobile first. Fewer support inquiries about common issues.
+- [Hybrid Explorer](https://dragosmuntean.com/work/hybrid-explorer/): an in-store table where customers place shoes and compare them side by side. Launched in London Spitalfields in November 2023, then rolled out to more stores.
+
+## AI Labs
+
+Things built outside work, with AI (mostly Claude): Figma plugins, browser extensions, games and small tools. [All AI Labs projects](https://dragosmuntean.com/labs/).
+
+## Notes
+
+Articles on AI, design tooling and building software as a designer. [All notes](https://dragosmuntean.com/notes/).
+
+## About and contact
+
+- [About](https://dragosmuntean.com/about/): background since 2008, roles at KeepCalling, Flying.com, his own practice in Berlin, On and TWINT.
+- [LinkedIn](https://www.linkedin.com/in/dragos-muntean/)
+- [GitHub](https://github.com/DMdesign-ai)
