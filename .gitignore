@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Nano Banana 3 source renders (2K PNGs); the site uses the WebP copies
+assets-src/hybrid-explorer/*.png

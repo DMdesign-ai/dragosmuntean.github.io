@@ -1,0 +1,226 @@
+---
+/**
+ * Hybrid Explorer, played out by scrolling. Three shoes land on the table's
+ * scanner one at a time; the first turns see-through to show its RFID tag;
+ * the screen shows one shoe's details, then one card per shoe with the rows
+ * in the same order, and specs a shoe doesn't have left empty.
+ *
+ * Pure CSS: a view timeline on the tall section drives every step, so there
+ * is no script. Without scroll-driven animations, or with reduced motion,
+ * the section is one screen tall and shows the last step, still.
+ *
+ * The shoes, photo and specs are invented (shoes made with Nano Banana 3).
+ * The card layout follows the real screens in Dragos's Figma file.
+ */
+const img = '/images/projects/hybrid-explorer';
+const rows = ['Weight', 'Drop', 'Cushioning', 'Terrain', 'Waterproof', 'Court', 'Lacing', 'Price'];
+const shoes = [
+  { name: 'Trail shoe', src: 'trail', v: { Weight: '295 g', Drop: '6 mm', Cushioning: 'High', Terrain: 'Trail', Waterproof: 'Yes', Lacing: 'Speed laces', Price: '190 CHF' } },
+  { name: 'Tennis shoe', src: 'tennis', v: { Weight: '340 g', Drop: '9 mm', Cushioning: 'Medium', Court: 'All courts', Lacing: 'Standard', Price: '170 CHF' } },
+  { name: 'Lifestyle shoe', src: 'lifestyle', v: { Weight: '310 g', Drop: '10 mm', Cushioning: 'Soft', Lacing: 'Slip-on', Price: '150 CHF' } },
+] as const;
+const why = ['Deep lugs grip loose ground', 'Splash guard over the toe', 'Heel stays locked on descents'];
+/* Footprint centres on the 600 × 300 table. */
+const spots = [130, 300, 470];
+const foot = 'M30 4C44 4 54 16 54 34C54 52 46 62 44 76C42 92 46 104 44 116C42 126 36 128 30 128C22 128 16 124 16 114C16 100 20 88 18 74C16 58 8 50 8 34C8 16 16 4 30 4Z';
+const val = (s: (typeof shoes)[number], k: string) => (s.v as Record<string, string>)[k] ?? '';
+---
+<figure class="hx">
+  <div class="hx__scene">
+    <div class="hx__stick">
+      <div class="hx__stage on-night" aria-hidden="true">
+        <div class="hx__table">
+          <svg class="hx__svg" viewBox="0 0 600 300">
+            <defs>
+              <linearGradient id="hx-top" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#20251E" /><stop offset="1" stop-color="#131612" />
+              </linearGradient>
+            </defs>
+            <path class="hx__top" d="M78 52 Q82 40 96 40 H504 Q518 40 522 52 L592 262 Q596 280 578 280 H22 Q4 280 8 262 Z" />
+            {spots.map((x, i) => (
+              <g class={`hx__spot hx__spot--${i + 1}`}>
+                <ellipse class="hx__shadow" cx={x} cy="196" rx="92" ry="14" />
+                <g transform={`translate(${x} 168) scale(1.25 0.62) rotate(-70) translate(-30 -66)`}>
+                  <path class="hx__ring" d={foot} />
+                  <path class="hx__fill" d={foot} />
+                  <path class="hx__pulse" d={foot} />
+                </g>
+              </g>
+            ))}
+          </svg>
+          {shoes.map((s, i) => (
+            <div class={`hx__shoe hx__shoe--${i + 1}`} style={`--x:${spots[i] / 6}%`}>
+              <img class="hx__img" src={`${img}/${s.src}.webp`} alt="" width="1000" height="495" loading="lazy" decoding="async" />
+              {i === 0 && <img class="hx__rfid" src={`${img}/trail-rfid.webp`} alt="" width="1000" height="495" loading="lazy" decoding="async" />}
+            </div>
+          ))}
+        </div>
+
+        <div class="hx__screen">
+          <div class="hx__panel">
+            <div class="hx__one">
+              <div class="hx__card">
+                <p class="hx__name">{shoes[0].name}</p>
+                {rows.map((k) => <p class="hx__row"><span>{k}</span><b>{val(shoes[0], k)}</b></p>)}
+              </div>
+              <img class="hx__photo" src={`${img}/trail-styled.webp`} alt="" width="720" height="960" loading="lazy" decoding="async" />
+              <div class="hx__why">
+                <p class="hx__whyt">Why you’ll love it</p>
+                {why.map((w) => <p>{w}</p>)}
+              </div>
+              <p class="hx__add"><i>2</i>Add a second shoe to compare</p>
+            </div>
+            <div class="hx__all">
+              {shoes.map((s, i) => (
+                <div class={`hx__card hx__card--${i + 1}`}>
+                  <p class="hx__name">{s.name}</p>
+                  {rows.map((k) => <p class:list={['hx__row', { 'hx__row--empty': !val(s, k) }]}><span>{k}</span><b>{val(s, k)}</b></p>)}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- What the scene shows, for screen readers and as plain text. -->
+  <div class="sr-only">
+    <p>Illustration: three made-up shoes are placed on the table one at a time. The table reads the first shoe's chip and the screen shows its details, a styled photo and a prompt to add a second shoe. With three shoes, the screen shows one card per shoe:</p>
+    <table>
+      <thead><tr><th>Spec</th>{shoes.map((s) => <th>{s.name}</th>)}</tr></thead>
+      <tbody>{rows.map((k) => <tr><th>{k}</th>{shoes.map((s) => <td>{val(s, k) || 'none'}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  <figcaption>Illustration. The shoes and their specs are made up; the cards follow the real screen design.</figcaption>
+</figure>
+
+<style>
+  /* Breaks out of the reading measure to the page column. */
+  .hx { --w: min(calc(100vw - 2 * var(--s4)), 68rem); width: var(--w); max-width: none; margin: var(--s12) 0 var(--s12) calc((100% - var(--w)) / 2); }
+  .hx figcaption { margin-inline: auto; text-align: center; max-width: 58ch; }
+
+  .hx__stick { padding-block: var(--s4); }
+  .hx__stage {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(var(--s4), 3vw, var(--s12)); align-items: center;
+    padding: clamp(var(--s6), 3vw, var(--s12)); border-radius: var(--r-lg);
+    background: var(--ground); color: var(--fg); overflow: hidden;
+  }
+
+  /* ── table ── */
+  .hx__table { position: relative; aspect-ratio: 2 / 1; }
+  .hx__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hx__top { fill: url(#hx-top); stroke: var(--rule); stroke-width: 1.2; }
+  .hx__ring { fill: none; stroke: #4A5347; stroke-width: 1.4; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .hx__fill { fill: var(--hivis); opacity: 0.22; }
+  .hx__pulse { fill: none; stroke: var(--hivis); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; }
+  .hx__shadow { fill: #000; opacity: 0.55; filter: blur(6px); }
+  .hx__shoe { position: absolute; width: 36%; left: calc(var(--x) - 18%); bottom: 30%; }
+  .hx__shoe img { display: block; width: 100%; height: auto; margin: 0; outline: 0; }
+  .hx__rfid { position: absolute; inset: 0; opacity: 0; }
+  .hx__shoe--1 .hx__img, .hx__shoe--2 .hx__img, .hx__shoe--3 .hx__img { filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.45)); }
+
+  /* ── screen ── */
+  .hx__screen { perspective: 1200px; }
+  .hx__panel {
+    display: grid; padding: clamp(var(--s3), 1.6vw, var(--s4)); border-radius: var(--r-lg);
+    background: var(--raise); border: 1px solid var(--rule);
+    transform: rotateY(-14deg); transform-origin: 0 50%;
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.7);
+  }
+  .hx__one, .hx__all { grid-area: 1 / 1; }
+  .hx__one { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); align-content: center; opacity: 0; visibility: hidden; }
+  .hx__all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); align-self: center; }
+
+  .hx__card { background: var(--snow); color: var(--ink); border-radius: var(--r-md); padding: var(--s3) var(--s3) var(--s2); }
+  .hx__card--3 { background: #EDE9E2; }
+  .hx__name { font-family: var(--f-display); font-weight: 600; font-size: clamp(0.875rem, 1.3vw, 1.0625rem); line-height: 1.15; margin: 0 0 var(--s2); min-height: 2.3em; }
+  .hx__row {
+    position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2);
+    margin: 0; padding: var(--s1) 0; min-height: 1.9em; border-top: 1px solid var(--snow-rule);
+    font-size: clamp(0.6875rem, 1vw, 0.8125rem); line-height: 1.3;
+  }
+  .hx__row span { font-family: var(--f-mono); font-size: 0.85em; color: var(--ink-dim); }
+  .hx__row b { font-weight: 700; text-align: right; }
+  .hx__row--empty::after { content: ''; position: absolute; inset: 3px -2px; border-radius: var(--r-sm); border: 1.5px dashed #5E9A14; opacity: 0.5; }
+
+  .hx__photo { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: var(--r-md); margin: 0; outline: 0; }
+  .hx__why { padding: var(--s3); border-radius: var(--r-md); background: var(--ground); }
+  .hx__why p { margin: 0; padding: var(--s2) 0; font-size: clamp(0.6875rem, 1vw, 0.8125rem); line-height: 1.35; color: var(--fg-dim); border-top: 1px solid var(--rule); }
+  .hx__why .hx__whyt { font-family: var(--f-display); font-weight: 600; font-size: clamp(0.875rem, 1.3vw, 1.0625rem); line-height: 1.15; min-height: 2.3em; padding: 0; color: var(--fg); border: 0; padding-top: 0; }
+  .hx__add { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s3); margin: var(--s1) 0 0; font-size: var(--t-14); font-weight: 600; }
+  .hx__add i {
+    flex: none; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 50%;
+    border: 1.5px dashed var(--hivis); color: var(--hivis); font: 600 0.75rem var(--f-display); font-style: normal;
+  }
+
+  @media (max-width: 760px) {
+    .hx__stage { grid-template-columns: minmax(0, 1fr); padding: var(--s4); gap: var(--s2); }
+    .hx__panel { transform: none; }
+    .hx__one { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); }
+    .hx__why { display: none; }
+    .hx__card { padding: var(--s2) var(--s2) var(--s1); }
+    .hx__row { font-size: 0.625rem; }
+  }
+
+  /* ── scroll-driven: only where supported and motion is welcome ──
+     Everything above is the last step, still. Here each part gets the
+     earlier steps, keyed to how far the tall section has scrolled. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hx__scene { height: 480vh; view-timeline: --hx block; }
+      .hx__stick {
+        position: sticky; top: var(--header-h);
+        height: calc(100svh - var(--header-h)); display: grid; align-items: center;
+      }
+      .hx__scene * { animation-timeline: --hx; animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: linear; }
+
+      .hx__shoe, .hx__shadow, .hx__fill { animation-timing-function: var(--ease); }
+      .hx__shoe--1, .hx__spot--1 :is(.hx__shadow, .hx__fill) { animation-range: contain 10% contain 20%; }
+      .hx__shoe--2, .hx__spot--2 :is(.hx__shadow, .hx__fill) { animation-range: contain 50% contain 59%; }
+      .hx__shoe--3, .hx__spot--3 :is(.hx__shadow, .hx__fill) { animation-range: contain 66% contain 75%; }
+      .hx__shoe { animation-name: hx-drop; }
+      .hx__shadow { animation-name: hx-shadow; }
+      .hx__fill { animation-name: hx-fill; }
+      .hx__ring { animation: none; }
+
+      /* The first shoe turns see-through, then back. */
+      .hx__rfid { animation-name: hx-rfid; animation-range: contain 22% contain 38%; }
+      .hx__shoe--1 .hx__img { animation-name: hx-rfid-base; animation-range: contain 22% contain 38%; }
+
+      /* A pulse when the table reads a shoe, and one asking for the second. */
+      .hx__scene .hx__pulse { animation-fill-mode: none; animation-name: hx-pulse; }
+      .hx__scene .hx__spot--1 .hx__pulse { animation-range: contain 27% contain 36%; }
+      .hx__scene .hx__spot--2 .hx__pulse { animation-name: hx-pulse, hx-pulse; animation-range: contain 43% contain 50%, contain 58% contain 64%; }
+      .hx__scene .hx__spot--3 .hx__pulse { animation-range: contain 74% contain 80%; }
+
+      .hx__panel { animation-name: hx-panel; animation-range: contain 36% contain 46%; animation-timing-function: var(--ease); }
+      .hx__one { opacity: 1; visibility: visible; animation-name: hx-out; animation-range: contain 55% contain 58%; }
+      .hx__all { animation-name: hx-in; animation-range: contain 58% contain 62%; }
+      .hx__card--2 { animation-name: hx-settle; animation-range: contain 72% contain 76%; }
+      .hx__card--3 { animation-name: hx-in; animation-range: contain 72% contain 79%; }
+      .hx__row--empty::after { animation-name: hx-mark; animation-range: contain 78% contain 100%; }
+    }
+  }
+
+  @keyframes hx-drop { from { opacity: 0; translate: 0 -70%; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; } }
+  @keyframes hx-shadow { from { opacity: 0; } to { opacity: 0.55; } }
+  @keyframes hx-fill { from { opacity: 0; } to { opacity: 0.22; } }
+  @keyframes hx-rfid { 0%, 6% { opacity: 0; } 44%, 69% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes hx-rfid-base { 0%, 6% { opacity: 1; } 44%, 69% { opacity: 0; } 94%, 100% { opacity: 1; } }
+  @keyframes hx-pulse { from { opacity: 0.9; stroke-width: 2; } to { opacity: 0; stroke-width: 9; } }
+  @keyframes hx-panel { from { opacity: 0; transform: translateX(3rem) rotateY(-34deg); } to { opacity: 1; transform: rotateY(-14deg); } }
+  @keyframes hx-out { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+  @keyframes hx-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes hx-settle { from { background: #EDE9E2; } to { background: var(--snow); } }
+  @keyframes hx-mark { 0% { opacity: 0; } 27% { opacity: 1; } 73% { opacity: 1; } 100% { opacity: 0.5; } }
+
+  @media (max-width: 760px) {
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes hx-panel { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+      }
+    }
+  }
+</style>
