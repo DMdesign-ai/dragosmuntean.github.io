@@ -98,7 +98,7 @@ const outcomes = d.impact.map((i) =>
   <!-- ── next: the other case studies ───────────────────── -->
   {others.length > 0 && (
     <section class="band on-snow next">
-      <span class="registry">Next</span>
+      <h2 class="next__title">More case studies</h2>
       <div class="next__grid">
         {others.map((p) => <CaseTile entry={p} class="next__tile" />)}
       </div>
@@ -106,9 +106,12 @@ const outcomes = d.impact.map((i) =>
   )}
 
 <style>
-  .next { padding-top: var(--s12); }
+  /* Its own band on the raised ground, so it reads as a way on to other
+     work and not as the last images of this case study. */
+  .next { background: var(--raise); border-top: 1px solid var(--rule); }
+  .next__title { font-size: var(--t-h2); letter-spacing: var(--tr-h2); line-height: 1.05; }
   .next__grid {
-    margin-top: var(--s4);
+    margin-top: var(--s8);
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4);
   }
   .next__grid :global(.next__tile) { min-height: 24rem; }

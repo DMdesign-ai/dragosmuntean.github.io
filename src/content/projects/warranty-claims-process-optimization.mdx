@@ -8,8 +8,6 @@ company: "On"
 figure: "2.3× faster"
 role: "Senior UX/UI Designer"
 team: "Post-purchase team: PM, developers, me"
-why: "The form checks each claim while the customer fills it in. They fix what's missing on the spot, and support gets claims it can process without writing back."
-gaveUp: "Waiting for a planned way to identify each shoe, which could have confirmed a pair without asking the customer anything. We shipped the form-based checks sooner instead."
 impact:
   - { text: "Claim processing 2.3× faster", icon: Timer }
   - { text: "Case-to-order ratio cut by 4.4×", icon: TrendingDown }
@@ -24,7 +22,6 @@ flow:
   - - { label: "Claim processed", kind: result }
 ---
 
-import Decision from '../../components/race/Decision.astro';
 import Loop from '../../components/race/graphics/Loop.astro';
 import FormChecks from '../../components/race/graphics/FormChecks.astro';
 import Bars from '../../components/race/graphics/Bars.astro';
@@ -103,12 +100,20 @@ Claims were processed 2.3× faster, in less than half the time they used to take
   ]}
 />
 
-<Decision why={frontmatter.why} gaveUp={frontmatter.gaveUp} />
+## Looking back
 
-## What I'd do differently
-
-At the time, a more reliable way to identify each pair was being explored, one that could confirm a shoe is genuine and which model it is without asking the customer for anything. I'm still not sure we chose right. Waiting for it and then redesigning the whole claims flow around it might have been the better call.
-
-## What I took from it
+### What I took from it
 
 Most of the improvement came from removing steps. Each check we built into the form meant one less email between support and a customer later.
+
+### Why this design
+
+The form checks each claim while the customer fills it in. They fix what's missing on the spot, and support gets claims it can process without writing back.
+
+### What I gave up
+
+Waiting for a planned way to identify each shoe, which could have confirmed a pair without asking the customer anything. We shipped the form-based checks sooner instead.
+
+### What I'd do differently
+
+I'm still not sure we chose right. Waiting for that way to identify each shoe, and then redesigning the whole claims flow around it, might have been the better call.

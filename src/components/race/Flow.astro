@@ -105,7 +105,15 @@ const shown = steps
             m.setAttribute('keyTimes', '0;1');
             m.setAttribute('calcMode', 'spline');
             m.setAttribute('keySplines', '0.16 1 0.3 1');
-            dot.append(m);
+            /* Hidden until its motion begins; before that it would sit at
+               the drawing's top-left corner as a stray dot. */
+            const begin = m.getAttribute('begin')!;
+            dot.setAttribute('visibility', 'hidden');
+            const show = document.createElementNS(NS, 'set');
+            show.setAttribute('attributeName', 'visibility');
+            show.setAttribute('to', 'visible');
+            show.setAttribute('begin', begin);
+            dot.append(m, show);
             svg.append(dot);
           }
           n++;

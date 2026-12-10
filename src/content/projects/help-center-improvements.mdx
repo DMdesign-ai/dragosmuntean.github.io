@@ -8,8 +8,6 @@ company: "On"
 figure: "Fewer support inquiries"
 role: "Senior UX/UI Designer"
 team: "Two designers, PM, developers"
-why: "We built the structure around the words customers search for and the top reasons they contact support, starting with mobile, where most visitors were."
-gaveUp: "A new visual look. We put the time into the structure and kept the pages close to On's existing design."
 impact:
   - { text: "Fewer support inquiries about common issues", icon: MessageCircleOff }
   - { text: "More customers solved problems without contacting support", icon: SearchCheck }
@@ -24,7 +22,6 @@ flow:
   - - { label: "Solved on their own", kind: result }
 ---
 
-import Decision from '../../components/race/Decision.astro';
 import Flow from '../../components/race/Flow.astro';
 import Search from '../../components/race/graphics/Search.astro';
 
@@ -85,8 +82,16 @@ Fewer customers contacted support about common issues, because they found the an
   answer="Where can I track the status of my order?"
 />
 
-<Decision why={frontmatter.why} gaveUp={frontmatter.gaveUp} />
+## Looking back
 
-## What I took from it
+### What I took from it
 
 Most of the problem was the structure. Reorganising the help centre around how customers search made a bigger difference than any visual change.
+
+### Why this design
+
+We built the structure around the words customers search for and the top reasons they contact support, starting with mobile, where most visitors were.
+
+### What I gave up
+
+A new visual look. We put the time into the structure and kept the pages close to On's existing design.
