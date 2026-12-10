@@ -42,10 +42,14 @@ const outcomes = d.impact.map((i) =>
   doc={`DOC RD-01 / ${d.company?.toUpperCase() ?? 'WORK'}`}
 >
 
+  {/* A full-height mood scene, when the case has one, opens the page and
+      carries the back link, title and description itself. */}
+  {d.hero === 'shoes' && <HeroShoes title={d.title} description={d.description} />}
+
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
-  <section class="band casehero on-night">
-    <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
-    <div class:list={['casetop', { 'casetop--flow': showFlow }]}>
+  <section class:list={['band casehero on-night', { 'casehero--after': d.hero }]}>
+    {!d.hero && <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>}
+    {!d.hero && <div class:list={['casetop', { 'casetop--flow': showFlow }]}>
       <div>
         <h1 class="casetitle words"><Words text={d.title} /></h1>
         <p class="casedesc">{d.description}</p>
@@ -55,8 +59,7 @@ const outcomes = d.impact.map((i) =>
           <Flow steps={d.flow} dir="down" label={`How ${d.title} works, step by step`} />
         </div>
       )}
-    </div>
-    {d.hero === 'shoes' && <HeroShoes />}
+    </div>}
     <dl class="specbar specbar--wide">
       <div><dt>Role</dt><dd>{d.role}</dd></div>
       <div><dt>Company</dt><dd>{d.company}</dd></div>
@@ -139,6 +142,7 @@ const outcomes = d.impact.map((i) =>
   @media (max-width: 640px) { .band { padding: var(--s16) var(--s4); } }
 
   .casehero { padding-top: var(--s12); }
+  .casehero--after { padding-block: var(--s12); }
   .back { display: inline-block; margin-bottom: var(--s12); color: var(--fg-dim); text-decoration: none; }
   .back:hover { color: var(--fg); }
   .casetitle {
