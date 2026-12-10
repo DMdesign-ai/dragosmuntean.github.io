@@ -24,6 +24,7 @@ flow:
   - - { label: "Claim processed", kind: result }
 ---
 
+import Decision from '../../components/race/Decision.astro';
 import Loop from '../../components/race/graphics/Loop.astro';
 import FormChecks from '../../components/race/graphics/FormChecks.astro';
 import Bars from '../../components/race/graphics/Bars.astro';
@@ -101,6 +102,8 @@ Claims were processed 2.3× faster, in less than half the time they used to take
     { label: "Case-to-order ratio", ratio: 4.4, result: "4.4× lower" },
   ]}
 />
+
+<Decision why={frontmatter.why} gaveUp={frontmatter.gaveUp} />
 
 ## What I'd do differently
 

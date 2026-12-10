@@ -24,6 +24,7 @@ flow:
   - - { label: "Solved on their own", kind: result }
 ---
 
+import Decision from '../../components/race/Decision.astro';
 import Flow from '../../components/race/Flow.astro';
 import Search from '../../components/race/graphics/Search.astro';
 
@@ -83,6 +84,8 @@ Fewer customers contacted support about common issues, because they found the an
   suggestions={["track my order", "returns", "return policy"]}
   answer="Where can I track the status of my order?"
 />
+
+<Decision why={frontmatter.why} gaveUp={frontmatter.gaveUp} />
 
 ## What I took from it
 

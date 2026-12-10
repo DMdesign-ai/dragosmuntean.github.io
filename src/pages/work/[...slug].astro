@@ -4,16 +4,23 @@ import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
 import Quotes from '../../components/race/Quotes.astro';
 import Flow from '../../components/race/Flow.astro';
+import CaseTile from '../../components/race/CaseTile.astro';
 import * as lucide from 'lucide-static';
+import '../../styles/tiles.css';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects
+  const projects = (await getCollection('projects'))
     .filter((p) => !p.data.draft)
-    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  /* The other case studies, starting with the one after this in the Work
+     order and wrapping round, so every page leads to all the others. */
+  return projects.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, others: [...projects.slice(i + 1), ...projects.slice(0, i)] },
+  }));
 }
 
-const { entry } = Astro.props;
+const { entry, others } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const quotesInBody = entry.body?.includes('<Quotes') ?? false;
@@ -71,16 +78,6 @@ const outcomes = d.impact.map((i) =>
     </section>
   )}
 
-  <!-- ── decision: why this design, what it cost ───────── -->
-  {(d.why || d.gaveUp) && (
-    <section class="band on-snow tight">
-      <dl class="decision">
-        {d.why && <div><dt class="registry">Why this design</dt><dd>{d.why}</dd></div>}
-        {d.gaveUp && <div><dt class="registry">What I gave up</dt><dd>{d.gaveUp}</dd></div>}
-      </dl>
-    </section>
-  )}
-
   <!-- ── body ───────────────────────────────────────────── -->
   <section class="band on-snow tight">
     <article class="prose">
@@ -98,7 +95,28 @@ const outcomes = d.impact.map((i) =>
     </section>
   )}
 
+  <!-- ── next: the other case studies ───────────────────── -->
+  {others.length > 0 && (
+    <section class="band on-snow next">
+      <span class="registry">Next</span>
+      <div class="next__grid">
+        {others.map((p) => <CaseTile entry={p} class="next__tile" />)}
+      </div>
+    </section>
+  )}
+
 <style>
+  .next { padding-top: var(--s12); }
+  .next__grid {
+    margin-top: var(--s4);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4);
+  }
+  .next__grid :global(.next__tile) { min-height: 24rem; }
+  @media (max-width: 760px) {
+    .next__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .next__grid :global(.next__tile) { min-height: 20rem; }
+  }
+
   .band { padding: var(--s24) var(--s6); }
   .band > * { max-width: 68rem; margin-inline: auto; }
   /* `margin-inline: auto` above centres block children in the 68rem column but
@@ -149,15 +167,6 @@ const outcomes = d.impact.map((i) =>
   .impact__icon :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
   .impact__text { padding-top: 0.55rem; font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
   @media (max-width: 760px) { .impact { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
-
-  /* Decision: two sentences side by side, stacked on a phone. */
-  .decision {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s12);
-    margin: 0;
-  }
-  .decision dt { display: block; margin-bottom: var(--s3); }
-  .decision dd { margin: 0; font-size: var(--t-body); line-height: 1.55; max-width: 52ch; }
-  @media (max-width: 760px) { .decision { grid-template-columns: minmax(0, 1fr); gap: var(--s8); } }
 
 </style>
 </RaceLayout>

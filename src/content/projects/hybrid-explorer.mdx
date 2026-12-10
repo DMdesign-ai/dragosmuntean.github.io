@@ -31,6 +31,7 @@ flow:
   - - { label: "Answers without waiting", kind: result }
 ---
 
+import Decision from '../../components/race/Decision.astro';
 import Queue from '../../components/race/graphics/Queue.astro';
 
 
@@ -84,6 +85,8 @@ Two people at On about the table:
 <Quotes items={frontmatter.testimonials} />
 
 {/* GAP: any number at all (store count, sessions per day, staff feedback). Ask: how many stores have it now? */}
+
+<Decision why={frontmatter.why} gaveUp={frontmatter.gaveUp} />
 
 ## What I'd do differently
 
