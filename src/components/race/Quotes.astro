@@ -3,15 +3,15 @@
  *  <Quotes items={frontmatter.testimonials} />, so the quotes sit next to the
  *  sentence that introduces them.
  *
- *  The site's one quote style: night cards that break out of the reading
- *  column, a large lime quote mark, the words in the display face. Plain
+ *  The site's one quote style: cards on the page's own ground with a thin
+ *  ink border, wider than the reading column, the words in the display face. Plain
  *  Markdown quotes (.prose blockquote in race.css) follow the same rules. */
 interface Props { items: { quote: string; author: string; role: string }[] }
 const { items = [] } = Astro.props;
 ---
 <div class:list={['quotes', { 'quotes--one': items.length === 1 }]}>
   {items.map((t) => (
-    <figure class="quote on-night">
+    <figure class="quote">
       <span class="quote__mark" aria-hidden="true">“</span>
       <blockquote>{t.quote}</blockquote>
       <figcaption>
@@ -32,15 +32,16 @@ const { items = [] } = Astro.props;
   .quote {
     margin: 0; display: flex; flex-direction: column;
     padding: var(--s8); border-radius: var(--r-lg);
+    border: 1px solid var(--fg); background: transparent;
   }
   .quote__mark {
-    font-family: var(--f-display); font-weight: 700; font-size: 5rem;
-    line-height: 0.7; height: 2.25rem; color: var(--hivis);
+    font-family: var(--f-display); font-weight: 700; font-size: 3.5rem;
+    line-height: 0.7; height: 1.6rem; color: var(--fg);
   }
   .quote blockquote {
     margin: var(--s4) 0 0; padding: 0; border: 0; flex: 1;
     font-family: var(--f-display); font-weight: 500; font-style: normal;
-    font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.35; letter-spacing: -0.01em;
+    font-size: 1.25rem; line-height: 1.4; letter-spacing: -0.01em;
     color: var(--fg); text-wrap: pretty;
   }
   .quote figcaption {
@@ -49,11 +50,11 @@ const { items = [] } = Astro.props;
   }
   .quote figcaption b {
     font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono);
-    text-transform: uppercase; font-weight: 600; color: var(--hivis);
+    text-transform: uppercase; font-weight: 600; color: var(--fg);
   }
   .quote figcaption span {
     font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono);
-    text-transform: uppercase; color: var(--fg-dim);
+    text-transform: uppercase; color: var(--fg-faint);
   }
   @media (max-width: 760px) {
     .quotes { grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-block: var(--s8); }
