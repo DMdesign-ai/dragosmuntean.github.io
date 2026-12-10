@@ -19,6 +19,10 @@ const projects = defineCollection({
     duration: z.string().optional(),
     /** Who did the work with you, e.g. "Me, one researcher". */
     team: z.string().optional(),
+    /** One sentence: why this design. Shown under Outcome with `gaveUp`. */
+    why: z.string().optional(),
+    /** One sentence: the trade-off accepted at the time (hindsight goes in the body). */
+    gaveUp: z.string().optional(),
     /** Outcome lines. Each may name a Lucide icon (its export name,
         e.g. "Timer"); the case page shows them in a row of three. */
     impact: z

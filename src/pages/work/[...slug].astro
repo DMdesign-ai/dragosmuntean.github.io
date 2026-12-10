@@ -71,6 +71,16 @@ const outcomes = d.impact.map((i) =>
     </section>
   )}
 
+  <!-- ── decision: why this design, what it cost ───────── -->
+  {(d.why || d.gaveUp) && (
+    <section class="band on-snow tight">
+      <dl class="decision">
+        {d.why && <div><dt class="registry">Why this design</dt><dd>{d.why}</dd></div>}
+        {d.gaveUp && <div><dt class="registry">What I gave up</dt><dd>{d.gaveUp}</dd></div>}
+      </dl>
+    </section>
+  )}
+
   <!-- ── body ───────────────────────────────────────────── -->
   <section class="band on-snow tight">
     <article class="prose">
@@ -139,6 +149,15 @@ const outcomes = d.impact.map((i) =>
   .impact__icon :global(svg) { width: 1.375rem; height: 1.375rem; stroke-width: 1.75; }
   .impact__text { padding-top: 0.55rem; font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
   @media (max-width: 760px) { .impact { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
+
+  /* Decision: two sentences side by side, stacked on a phone. */
+  .decision {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s12);
+    margin: 0;
+  }
+  .decision dt { display: block; margin-bottom: var(--s3); }
+  .decision dd { margin: 0; font-size: var(--t-body); line-height: 1.55; max-width: 52ch; }
+  @media (max-width: 760px) { .decision { grid-template-columns: minmax(0, 1fr); gap: var(--s8); } }
 
 </style>
 </RaceLayout>
