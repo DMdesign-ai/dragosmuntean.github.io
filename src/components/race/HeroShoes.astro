@@ -1,0 +1,190 @@
+---
+/**
+ * Hybrid Explorer hero: a mood scene, not the shipped design. A trail shoe
+ * floats over a sunny alpine meadow, comes apart into upper, midsole and
+ * outsole, shows the RFID tag glowing in the midsole, and snaps back. Two
+ * more shoes join and loose cards compare them, leaving gaps where a shoe
+ * has no such spec.
+ *
+ * Plays once on load (about nine seconds), then rests on the comparison.
+ * Reduced motion shows that last frame, still. All images were made with
+ * Nano Banana 3 and the shoes are invented (sources: assets-src/hybrid-explorer).
+ */
+const img = '/images/projects/hybrid-explorer';
+const rows = ['Cushioning', 'Terrain', 'Court'] as const;
+const shoes = [
+  { name: 'Trail', v: { Cushioning: 'High', Terrain: 'Trail' } },
+  { name: 'Tennis', v: { Cushioning: 'Medium', Court: 'All courts' } },
+  { name: 'Lifestyle', v: { Cushioning: 'Soft' } },
+];
+const val = (i: number, k: string) => (shoes[i].v as Record<string, string>)[k];
+const parts = ['outsole', 'midsole', 'upper'];
+---
+<figure class="hs">
+  <div class="hs__scene is-on" role="img" aria-label="Illustration: a trail shoe floats over an alpine meadow, comes apart to show the RFID tag in its midsole, and snaps back together. A tennis shoe and a lifestyle shoe join it, and three cards compare them, with gaps where a shoe has no such spec.">
+    <img class="hs__bg" src={`${img}/alps.webp`} alt="" width="2400" height="1029" fetchpriority="high" />
+
+    {shoes.map((s, i) => (
+      <div class={`hs__card hs__card--${i + 1}`} style={`--x:${[22, 50, 78][i]}`} aria-hidden="true">
+        <p class="hs__name">{s.name}</p>
+        {rows.map((k) => (
+          <p class="hs__row"><span>{k}</span>{val(i, k) ? <b>{val(i, k)}</b> : <i class="hs__gap"></i>}</p>
+        ))}
+      </div>
+    ))}
+
+    {[0, 1, 2].map((i) => <span class={`hs__shadow hs__shadow--${i + 1}`} style={`--x:${[22, 50, 78][i]}`} aria-hidden="true"></span>)}
+
+    <div class="hs__shoe hs__shoe--1" style="--x:22" aria-hidden="true">
+      <div class="hs__bob">
+        <div class="hs__in">
+          {parts.map((p) => <img class={`hs__part hs__part--${p}`} src={`${img}/trail-${p}.webp`} alt="" width="1000" height="495" />)}
+          <img class="hs__part hs__part--rfid" src={`${img}/trail-midsole-rfid.webp`} alt="" width="1000" height="495" />
+        </div>
+      </div>
+    </div>
+    <div class="hs__shoe hs__shoe--2" style="--x:50" aria-hidden="true">
+      <div class="hs__bob"><img class="hs__part" src={`${img}/tennis.webp`} alt="" width="1000" height="495" /></div>
+    </div>
+    <div class="hs__shoe hs__shoe--3" style="--x:78" aria-hidden="true">
+      <div class="hs__bob"><img class="hs__part" src={`${img}/lifestyle.webp`} alt="" width="1000" height="495" /></div>
+    </div>
+
+    <img class="hs__grass" src={`${img}/alps-grass.webp`} alt="" width="2400" height="480" />
+
+    <button class="hs__again" type="button" aria-label="Play again" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+    </button>
+  </div>
+  <figcaption>Illustration made with Nano Banana 3. The shoes are invented.</figcaption>
+</figure>
+
+<script>
+  /* Replay: restart every animation in the scene by toggling its class. */
+  document.querySelectorAll<HTMLElement>('.hs__scene').forEach((scene) => {
+    const btn = scene.querySelector<HTMLButtonElement>('.hs__again');
+    if (!btn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      scene.classList.remove('is-on');
+      void scene.offsetWidth;
+      scene.classList.add('is-on');
+    });
+  });
+</script>
+
+<style>
+  /* Same column as the rest of the hero band. */
+  .hs { max-width: var(--col); margin: 0 auto var(--s12); }
+  .hs figcaption { margin-top: var(--s3); font: 400 var(--t-11)/1.6 var(--f-mono); color: var(--fg-faint, var(--fg-dim)); }
+
+  .hs__scene {
+    --w: 24;            /* shoe width, % of the scene */
+    --top: 35%;         /* where the shoes float */
+    position: relative; aspect-ratio: 21 / 9; overflow: hidden; isolation: isolate;
+    border-radius: var(--r-lg); container-type: inline-size;
+    background: #9DC3E6;
+  }
+  .hs__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.04; }
+  .hs__grass { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; object-fit: cover; object-position: top; z-index: 3; pointer-events: none; }
+
+  /* ── shoes ── */
+  .hs__shoe { position: absolute; top: var(--top); left: calc((var(--x) - var(--w) / 2) * 1%); width: calc(var(--w) * 1%); z-index: 2; }
+  .hs__bob, .hs__in { position: relative; aspect-ratio: 1000 / 495; }
+  .hs__part { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1.2cqi 1.2cqi rgb(30 45 20 / 0.28)); }
+  .hs__part--rfid { opacity: 0; }
+  .hs__shadow {
+    position: absolute; z-index: 1; top: calc(var(--top) + var(--w) * 0.44cqi); left: calc((var(--x) - var(--w) * 0.42) * 1%);
+    width: calc(var(--w) * 0.84%); height: 3.5cqi; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(25 45 15 / 0.42), transparent);
+  }
+
+  /* ── cards: glass over the sky ── */
+  .hs__card {
+    position: absolute; z-index: 4; top: 6%; left: calc((var(--x) - 9) * 1%); width: 18%;
+    padding: 1cqi 1.2cqi 0.6cqi; border-radius: var(--r-md);
+    background: rgb(255 255 255 / 0.72); border: 1px solid rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    color: var(--ink); box-shadow: 0 1.2cqi 3cqi -1cqi rgb(30 60 90 / 0.25);
+  }
+  .hs__name { margin: 0 0 0.5cqi; font: 600 clamp(0.75rem, 1.5cqi, 1.0625rem)/1.1 var(--f-display); }
+  .hs__row {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.6cqi; margin: 0;
+    padding: 0.45cqi 0; border-top: 1px solid rgb(18 21 15 / 0.1);
+    font-size: clamp(0.625rem, 1.15cqi, 0.8125rem); line-height: 1.25;
+  }
+  .hs__row span { font-family: var(--f-mono); font-size: 0.88em; color: var(--ink-dim); }
+  .hs__row b { font-weight: 700; }
+  .hs__gap { display: block; width: 3.2cqi; height: 1.1em; border-radius: var(--r-sm); border: 1.5px dashed rgb(18 21 15 / 0.35); }
+
+  .hs__again {
+    position: absolute; z-index: 5; right: 1.4cqi; bottom: 1.4cqi; width: 2.75rem; height: 2.75rem;
+    display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.7);
+    background: rgb(255 255 255 / 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: var(--ink); cursor: pointer;
+  }
+  .hs__again[hidden] { display: none; }
+  .hs__again svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hs__again:focus-visible { outline: 2px solid var(--hivis); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .hs__scene { aspect-ratio: 4 / 5; --w: 31; --top: 50%; }
+    .hs__shoe--1 { --x: 18 !important; } .hs__shoe--3 { --x: 82 !important; }
+    .hs__shadow--1, .hs__card--1 { --x: 18 !important; } .hs__shadow--3, .hs__card--3 { --x: 82 !important; }
+    .hs__card { top: 7%; width: 30.5%; left: calc((var(--x) - 15.25) * 1%); padding: 2cqi 2cqi 1cqi; }
+    .hs__name { font-size: 3.6cqi; }
+    .hs__row { font-size: 2.9cqi; padding: 1cqi 0; flex-direction: column; align-items: flex-start; gap: 0.5cqi; }
+    .hs__gap { width: 7cqi; }
+    .hs__grass { height: 24%; }
+  }
+
+  /* ── the film: plays once, ends on the resting layout above ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .hs__scene.is-on * { animation-fill-mode: both; }
+    .hs__scene.is-on .hs__bg { animation: hs-drift 14s linear both; }
+
+    /* Shoe 1 starts alone, big and centred, then steps aside. */
+    .hs__scene.is-on .hs__shoe--1 { --sx: calc((50 - var(--x)) * 1cqi); animation: hs-aside 1.3s var(--ease) 5.3s both; }
+    .hs__scene.is-on .hs__shoe--1 .hs__in { animation: hs-arrive 1.2s var(--ease) 0.3s both; }
+    .hs__scene.is-on .hs__part--upper { animation: hs-up 3.4s cubic-bezier(0.45, 0, 0.2, 1) 1.6s both; }
+    .hs__scene.is-on .hs__part--outsole { animation: hs-down 3.4s cubic-bezier(0.45, 0, 0.2, 1) 1.6s both; }
+    .hs__scene.is-on .hs__part--rfid { animation: hs-glow 3.4s linear 1.6s both; }
+    .hs__scene.is-on .hs__part--midsole { animation: hs-glow-base 3.4s linear 1.6s both; }
+    .hs__scene.is-on .hs__shadow--1 { --sx: calc((50 - var(--x)) * 1cqi); animation: hs-shadow-aside 1.3s var(--ease) 5.3s both; }
+
+    /* Then the other two join, and the cards come in. */
+    .hs__scene.is-on .hs__shoe--2 { animation: hs-join 1.2s var(--ease) 5.9s both; }
+    .hs__scene.is-on .hs__shoe--3 { animation: hs-join 1.2s var(--ease) 6.2s both; }
+    .hs__scene.is-on .hs__shadow--2 { animation: hs-fade 1.2s var(--ease) 5.9s both; }
+    .hs__scene.is-on .hs__shadow--3 { animation: hs-fade 1.2s var(--ease) 6.2s both; }
+    .hs__scene.is-on .hs__card--1 { animation: hs-card 0.8s var(--ease) 7s both; }
+    .hs__scene.is-on .hs__card--2 { animation: hs-card 0.8s var(--ease) 7.2s both; }
+    .hs__scene.is-on .hs__card--3 { animation: hs-card 0.8s var(--ease) 7.4s both; }
+    .hs__scene.is-on .hs__gap { animation: hs-gap 1.6s ease-out 8s both; }
+
+    /* At rest, the shoes hover. */
+    .hs__scene.is-on .hs__bob { animation: hs-bob 4.5s ease-in-out 8.4s infinite alternate both; }
+    .hs__scene.is-on .hs__shoe--2 .hs__bob { animation-delay: 8.9s; }
+    .hs__scene.is-on .hs__shoe--3 .hs__bob { animation-delay: 9.4s; }
+  }
+
+  @keyframes hs-drift { from { scale: 1.12; translate: 1.5% 0; } to { scale: 1.04; translate: 0 0; } }
+  @keyframes hs-aside { from { transform: translate(var(--sx), -4%) scale(1.7); } to { transform: none; } }
+  @keyframes hs-shadow-aside { from { transform: translate(var(--sx), 6cqi) scale(1.7); opacity: 0.8; } to { transform: none; opacity: 1; } }
+  @keyframes hs-arrive { from { opacity: 0; transform: translateY(18%); } to { opacity: 1; transform: none; } }
+  @keyframes hs-up {
+    0% { transform: none; } 28%, 72% { transform: translateY(-34%) rotate(-2.5deg); }
+    90% { transform: translateY(2%); } 100% { transform: none; }
+  }
+  @keyframes hs-down {
+    0% { transform: none; } 28%, 72% { transform: translateY(30%) rotate(1.5deg); }
+    90% { transform: translateY(-1.5%); } 100% { transform: none; }
+  }
+  @keyframes hs-glow { 0%, 26% { opacity: 0; } 40%, 70% { opacity: 1; } 86%, 100% { opacity: 0; } }
+  @keyframes hs-glow-base { 0%, 26% { opacity: 1; } 40%, 70% { opacity: 0; } 86%, 100% { opacity: 1; } }
+  @keyframes hs-join { from { opacity: 0; transform: translate(12%, 14%) scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes hs-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes hs-card { from { opacity: 0; transform: translateY(1.5cqi) scale(0.96); } to { opacity: 1; transform: none; } }
+  @keyframes hs-gap { 0% { border-color: rgb(18 21 15 / 0.35); } 30% { border-color: #5E9A14; background: rgb(168 226 76 / 0.25); } 100% { border-color: rgb(18 21 15 / 0.35); background: transparent; } }
+  @keyframes hs-bob { from { transform: translateY(0); } to { transform: translateY(-4%); } }
+</style>

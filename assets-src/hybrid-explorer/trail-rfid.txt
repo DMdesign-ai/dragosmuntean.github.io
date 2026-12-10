@@ -1,4 +1,0 @@
-Edit the reference image. Keep the same shoe, the same camera angle, scale, framing and lighting.
-Make the whole shoe look like a translucent ghost render: the upper and midsole become see-through frosted glass in the same olive and grey tones, with their outlines still clearly visible, so the inside of the sole can be seen.
-Inside the midsole under the arch, show one small flat rectangular RFID tag (a thin card with a fine coiled antenna) glowing hi-vis lime green, hex A8E24C, with a soft lime glow around it. It is the only bright element.
-No logos, no text, no lettering. No floor, no ground shadow. Transparent background.

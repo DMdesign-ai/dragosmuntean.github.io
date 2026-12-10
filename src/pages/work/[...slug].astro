@@ -5,6 +5,7 @@ import Words from '../../components/race/Words.astro';
 import Quotes from '../../components/race/Quotes.astro';
 import Flow from '../../components/race/Flow.astro';
 import CaseTile from '../../components/race/CaseTile.astro';
+import HeroShoes from '../../components/race/HeroShoes.astro';
 import * as lucide from 'lucide-static';
 import '../../styles/tiles.css';
 
@@ -26,6 +27,8 @@ const d = entry.data;
 const quotesInBody = entry.body?.includes('<Quotes') ?? false;
 
 const year = d.date.getFullYear();
+/* A mood scene, when there is one, takes the flow's place at the top. */
+const showFlow = d.flow.length > 0 && !d.hero;
 /* Outcome lines with their Lucide icons (used as published, inlined at build). */
 const outcomes = d.impact.map((i) =>
   typeof i === 'string' ? { text: i, svg: null } : { text: i.text, svg: (lucide as Record<string, string>)[i.icon] ?? null },
@@ -42,17 +45,18 @@ const outcomes = d.impact.map((i) =>
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class="band casehero on-night">
     <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
-    <div class:list={['casetop', { 'casetop--flow': d.flow.length > 0 }]}>
+    <div class:list={['casetop', { 'casetop--flow': showFlow }]}>
       <div>
         <h1 class="casetitle words"><Words text={d.title} /></h1>
         <p class="casedesc">{d.description}</p>
       </div>
-      {d.flow.length > 0 && (
+      {showFlow && (
         <div class="caseflow">
           <Flow steps={d.flow} dir="down" label={`How ${d.title} works, step by step`} />
         </div>
       )}
     </div>
+    {d.hero === 'shoes' && <HeroShoes />}
     <dl class="specbar specbar--wide">
       <div><dt>Role</dt><dd>{d.role}</dd></div>
       <div><dt>Company</dt><dd>{d.company}</dd></div>

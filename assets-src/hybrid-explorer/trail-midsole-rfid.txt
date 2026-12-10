@@ -1,0 +1,2 @@
+Edit the reference image. Keep only the foam midsole of the shoe (the light grey foam band between the upper and the outsole) and remove the upper and the outsole completely. Make the midsole translucent like frosted glass, and inside it, under the arch, show one small flat rectangular RFID tag (a thin card with a fine coiled antenna) glowing hi-vis lime green, hex A8E24C, with a soft lime glow.
+Keep exactly the same position, scale, camera angle and lighting as the reference. Transparent background, nothing else in the image. No logos, no text.

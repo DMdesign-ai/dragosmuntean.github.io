@@ -1,0 +1,2 @@
+Edit the reference image. Keep only the upper of the shoe: the olive mesh and overlays, laces, pull cord, heel tab and toe bumper. Remove the foam midsole and the rubber outsole completely, and close the bottom of the upper with a clean, slightly curved edge where the midsole used to be.
+Keep exactly the same position, scale, camera angle and lighting as the reference, so the part lines up with the original shoe. Transparent background, nothing else in the image. No logos, no text.
