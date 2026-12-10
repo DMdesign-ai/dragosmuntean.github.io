@@ -524,10 +524,20 @@ a.hit { display: inline-block; }
   letter-spacing: 0.01em;
   color: var(--fg-faint);
 }
-.prose blockquote {
-  margin: var(--s8) 0; padding-left: var(--s6);
-  border-left: 2px solid var(--rule); color: var(--fg-dim);
+/* Same rules as the Quotes component: a night card, a lime mark, the
+   display face. Night values set here, since Markdown can't add a class. */
+.prose > blockquote {
+  margin: var(--s12) 0; padding: var(--s8); border-radius: var(--r-lg);
+  max-width: 46rem; background: var(--night); color: var(--mist);
+  font-family: var(--f-display); font-weight: 500;
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem); line-height: 1.35; letter-spacing: -0.01em;
 }
+.prose > blockquote::before {
+  content: '“'; display: block; height: 2.25rem; margin-bottom: var(--s4);
+  font-weight: 700; font-size: 5rem; line-height: 0.7; color: var(--hivis);
+}
+.prose > blockquote p { max-width: none; line-height: inherit; }
+.prose > blockquote a { color: var(--hivis); }
 .prose code {
   font-family: var(--f-mono); font-size: 0.86em;
   background: var(--raise); padding: 0.1em 0.35em;
