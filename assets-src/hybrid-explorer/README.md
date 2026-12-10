@@ -17,7 +17,7 @@ Run from the repo root, e.g.
 `python3 assets-src/hybrid-explorer/gen.py trail-upper assets-src/hybrid-explorer/trail-upper.txt --ref assets-src/hybrid-explorer/trail.png`
 
 Shoe images are cropped to one shared box (so the parts stack back into the
-whole shoe exactly), scaled to 1000 px wide and saved as WebP in
+whole shoe exactly), cropped to one box (x 181 to 2540, y 222 to 1310 of the 2720 × 1530 renders), scaled to 1000 px wide and saved as WebP in
 `public/images/projects/hybrid-explorer/`. The granite backgrounds get a depth blur before export: everything above the
 slab is blurred (width / 240), fading to sharp over 6% of the height at the
 slab edge (69% down on the wide one, 70% on the tall one). The 2K PNGs are not committed.

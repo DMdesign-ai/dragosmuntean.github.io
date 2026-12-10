@@ -39,15 +39,15 @@ const shoes = [
       {[0, 1, 2].map((i) => <span class="hh__shadow" data-i={i}></span>)}
       <div class="hh__shoe" data-i="0">
         <div class="hh__rig">
-          <img class="hh__part hh__part--outsole" src={`${img}/trail-outsole.webp`} alt="" width="1000" height="495" />
-          <img class="hh__part hh__part--midsole" src={`${img}/trail-midsole.webp`} alt="" width="1000" height="495" />
-          <img class="hh__part hh__part--rfid" src={`${img}/trail-midsole-rfid.webp`} alt="" width="1000" height="495" />
-          <img class="hh__part hh__part--upper" src={`${img}/trail-upper.webp`} alt="" width="1000" height="495" />
+          <img class="hh__part hh__part--outsole" src={`${img}/trail-outsole.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--midsole" src={`${img}/trail-midsole.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--rfid" src={`${img}/trail-midsole-rfid.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--upper" src={`${img}/trail-upper.webp`} alt="" width="1000" height="461" />
           <span class="hh__sweep"></span>
         </div>
       </div>
-      <div class="hh__shoe" data-i="1"><img class="hh__part" src={`${img}/tennis.webp`} alt="" width="1000" height="495" /></div>
-      <div class="hh__shoe" data-i="2"><img class="hh__part" src={`${img}/lifestyle.webp`} alt="" width="1000" height="495" /></div>
+      <div class="hh__shoe" data-i="1"><img class="hh__part" src={`${img}/tennis.webp`} alt="" width="1000" height="461" /></div>
+      <div class="hh__shoe" data-i="2"><img class="hh__part" src={`${img}/lifestyle.webp`} alt="" width="1000" height="461" /></div>
 
       {shoes.map((s, i) => (
         <div class="hh__card" data-i={i}>
@@ -86,7 +86,7 @@ const shoes = [
     const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
     const back = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // lands with a little overshoot
 
-    const ASPECT = 495 / 1000;
+    const ASPECT = 461 / 1000;
     let W = 0, H = 0, narrow = false, rowW = 0;
     // Where shoes sit: centre x and sole y as fractions of the stage.
     // rest: on the granite under the title; solo: lifted, centred, big.
@@ -119,6 +119,7 @@ const shoes = [
       const t = seg(p, 0.02, 0.14);
       copy.style.opacity = String(1 - t);
       copy.style.transform = `translateY(${-t * 40}px)`;
+      pin.style.setProperty('--shade', String(1 - t * 0.8)); // the shade only serves the title
 
       // Shoe 1: lifts off, comes apart, glows, closes, then lands in the row.
       const lift = inOut(seg(p, 0.03, 0.15));
@@ -154,7 +155,7 @@ const shoes = [
         const x = i === 0 ? s0x : row[i].x * W;
         const y = i === 0 ? mix(rest.y * H, row[0].y * H, move) : row[i].y * H;
         const w = (i === 0 ? s0k : 1) * rowW * 0.82;
-        sh.style.transform = `translate3d(${x - w / 2}px, ${y - w * 0.05}px, 0)`;
+        sh.style.transform = `translate3d(${x - w / 2 + w * 0.06}px, ${y - w * 0.05}px, 0)`;
         sh.style.width = `${w}px`;
         sh.style.opacity = String(i === 0 ? clamp(1 - lift * 0.75 + move * 0.75) : down[i]);
       });
@@ -169,7 +170,7 @@ const shoes = [
       gaps.forEach((el) => el.style.setProperty('--g', String(Math.sin(g * Math.PI))));
     }
 
-    const showStill = () => { measure(); render(1); copy.style.opacity = '1'; copy.style.transform = 'none'; };
+    const showStill = () => { measure(); render(1); copy.style.opacity = '1'; copy.style.transform = 'none'; pin.style.setProperty('--shade', '1'); };
     if (still.matches) {
       root.classList.add('is-still');
       showStill();
@@ -203,25 +204,33 @@ const shoes = [
   @media (max-aspect-ratio: 4/5) { .hh.is-live { height: 300vh; } }
 
   .hh__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
-  /* A soft lift at the top so the title reads on the pale sky. */
+  /* Light type on the photo, over a shade that darkens the top left, the
+     way On sets text on its photos. Measured: every part of the copy
+     clears 4.5:1 against the pixels behind it. */
   .hh__pin::before {
-    content: ''; position: absolute; inset: 0 0 auto; height: 45%; z-index: 1;
-    background: linear-gradient(rgb(244 245 241 / 0.55), rgb(244 245 241 / 0));
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--shade, 1);
+    background:
+      radial-gradient(140% 110% at 0% 0%, rgb(14 16 15 / 0.7), rgb(14 16 15 / 0.5) 45%, rgb(14 16 15 / 0) 80%),
+      linear-gradient(rgb(14 16 15 / 0.35), rgb(14 16 15 / 0.2) 40%, rgb(14 16 15 / 0) 62%);
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .hh__pin::before { background: linear-gradient(rgb(14 16 15 / 0.82), rgb(14 16 15 / 0.7) 30%, rgb(14 16 15 / 0) 55%); }
   }
 
   .hh__copy { position: relative; z-index: 3; max-width: var(--col); margin-inline: auto; padding: var(--s12) var(--s6) 0; }
-  .hh__copy .back { display: inline-block; margin-bottom: var(--s8); color: var(--ink-dim); text-decoration: none; }
-  .hh__copy .back:hover { color: var(--ink); }
-  .hh__title { font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98; margin: 0 0 var(--s4); max-width: 18ch; }
-  .hh__desc { font-size: var(--t-lead); line-height: 1.5; color: var(--ink-dim); max-width: 46ch; margin: 0; }
+  .hh__copy { color: var(--mist); }
+  .hh__copy .back { display: inline-block; margin-bottom: var(--s8); color: var(--mist); text-decoration: none; }
+  .hh__copy .back:hover { color: #fff; }
+  .hh__title { color: #fff; text-shadow: 0 1px 16px rgb(14 16 15 / 0.35); font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98; margin: 0 0 var(--s4); max-width: 18ch; }
+  .hh__desc { font-size: var(--t-lead); line-height: 1.5; color: var(--mist); max-width: 46ch; margin: 0; text-shadow: 0 1px 12px rgb(14 16 15 / 0.45); }
   @media (max-width: 640px) { .hh__copy { padding: var(--s8) var(--s4) 0; } }
 
   .hh__stage { position: absolute; inset: 0; z-index: 2; transform-style: preserve-3d; pointer-events: none; }
   .hh__shoe { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; will-change: transform; }
-  .hh__shoe > .hh__part, .hh__rig { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 495; }
+  .hh__shoe > .hh__part, .hh__rig { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 461; }
   .hh__rig { position: relative; transform-style: preserve-3d; }
   .hh__rig .hh__part { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hh__part { filter: drop-shadow(0 6px 8px rgb(40 40 35 / 0.25)) contrast(1.04) saturate(0.92); }
+  .hh__part { filter: drop-shadow(6px 8px 6px rgb(40 40 35 / 0.28)); }  /* sun from the upper left */
   .hh__part--rfid { opacity: 0; }
   /* A band of light across the upper as the shoe closes. */
   .hh__sweep {
@@ -258,7 +267,8 @@ const shoes = [
 
   .hh__note {
     position: absolute; z-index: 3; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0;
-    font: 400 var(--t-11)/1.4 var(--f-mono); color: rgb(18 21 15 / 0.6);
+    padding: 0.2rem 0.5rem; border-radius: var(--r-sm); background: rgb(244 245 241 / 0.94);
+    font: 400 var(--t-11)/1.4 var(--f-mono); color: var(--ink-dim);
   }
 
   /* No script: the photo and the title only. */

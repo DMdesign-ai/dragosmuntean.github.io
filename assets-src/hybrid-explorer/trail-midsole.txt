@@ -1,2 +1,2 @@
-Edit the reference image. Keep only the foam midsole of the shoe: the light grey foam band between the upper and the rubber outsole. Remove the upper and the outsole completely, and show the top of the midsole as a clean foam surface where the upper used to sit.
+Edit the reference image. Keep only the foam midsole of the shoe: the pale stone grey foam midsole between the upper and the rubber outsole. Remove the upper and the outsole completely, and show the top of the midsole as a clean foam surface where the upper used to sit.
 Keep exactly the same position, scale, camera angle and lighting as the reference, so the part lines up with the original shoe. Transparent background, nothing else in the image. No logos, no text.
