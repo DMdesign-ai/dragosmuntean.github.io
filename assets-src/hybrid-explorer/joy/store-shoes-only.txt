@@ -1,0 +1,1 @@
+Keep only the three shoes from this photo, on a fully transparent background. Every shoe stays exactly where it is in the frame, at exactly the same size, angle and look, pixel for pixel, with its full outline including the white soles. Remove everything else: the room, the table, the glowing footprints, the screen, all shadows. Same framing as the input. No text, no logos.

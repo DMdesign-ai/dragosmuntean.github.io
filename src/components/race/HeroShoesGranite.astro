@@ -1,0 +1,282 @@
+---
+/**
+ * Hybrid Explorer hero, version 1 (granite, muted). Kept selectable with
+ * `hero: shoes-granite`. Version 2 is HeroShoes.astro.
+ *
+ * Hybrid Explorer hero: a full-height mood scene, not the shipped design.
+ * Scrolling plays it: the title clears, a trail shoe comes apart in depth
+ * (upper, midsole, outsole), its RFID tag glows, it snaps back, lands on
+ * the granite, two more shoes land beside it and cards compare them, with
+ * gaps where a shoe has no such spec. Then the page scrolls on.
+ *
+ * Progressive: without the script it is one screen showing the title and
+ * the shoe. With reduced motion it is one screen with the three shoes.
+ * Images: Nano Banana 3, shoes invented (assets-src/hybrid-explorer).
+ */
+import Words from './Words.astro';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+
+const img = '/images/projects/hybrid-explorer';
+const rows = ['Cushioning', 'Terrain', 'Court'] as const;
+const shoes = [
+  { name: 'Trail', v: { Cushioning: 'High', Terrain: 'Trail' } as Record<string, string> },
+  { name: 'Tennis', v: { Cushioning: 'Medium', Court: 'All courts' } as Record<string, string> },
+  { name: 'Lifestyle', v: { Cushioning: 'Soft' } as Record<string, string> },
+];
+---
+<section class="hh" aria-label={title}>
+  <div class="hh__pin">
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/granite-tall.webp`} width="1080" height="1920" />
+      <img class="hh__bg" src={`${img}/granite.webp`} alt="" width="2400" height="1350" fetchpriority="high" />
+    </picture>
+
+    <div class="hh__copy">
+      <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
+      <h1 class="hh__title words"><Words text={title} /></h1>
+      <p class="hh__desc">{description}</p>
+    </div>
+
+    <div class="hh__stage" aria-hidden="true">
+      {[0, 1, 2].map((i) => <span class="hh__shadow" data-i={i}></span>)}
+      <div class="hh__shoe" data-i="0">
+        <div class="hh__rig">
+          <img class="hh__part hh__part--outsole" src={`${img}/trail-outsole.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--midsole" src={`${img}/trail-midsole.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--rfid" src={`${img}/trail-midsole-rfid.webp`} alt="" width="1000" height="461" />
+          <img class="hh__part hh__part--upper" src={`${img}/trail-upper.webp`} alt="" width="1000" height="461" />
+          <span class="hh__sweep"></span>
+        </div>
+      </div>
+      <div class="hh__shoe" data-i="1"><img class="hh__part" src={`${img}/tennis.webp`} alt="" width="1000" height="461" /></div>
+      <div class="hh__shoe" data-i="2"><img class="hh__part" src={`${img}/lifestyle.webp`} alt="" width="1000" height="461" /></div>
+
+      {shoes.map((s, i) => (
+        <div class="hh__card" data-i={i}>
+          <p class="hh__name">{s.name}</p>
+          {rows.map((k) => <p class="hh__row"><span>{k}</span>{s.v[k] ? <b>{s.v[k]}</b> : <i class="hh__gap"></i>}</p>)}
+        </div>
+      ))}
+    </div>
+
+    <p class="hh__note">Illustration made with Nano Banana 3. The shoes are invented.</p>
+  </div>
+</section>
+
+<script>
+  /* One number drives the scene: how far the visitor has scrolled through
+     the hero (0 to 1), eased toward the real scroll so motion stays smooth.
+     Everything else is a pure function of that number. */
+  const root = document.querySelector<HTMLElement>('.hh');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (root) {
+    const pin = root.querySelector<HTMLElement>('.hh__pin')!;
+    const copy = root.querySelector<HTMLElement>('.hh__copy')!;
+    const shoes = [...root.querySelectorAll<HTMLElement>('.hh__shoe')];
+    const shadows = [...root.querySelectorAll<HTMLElement>('.hh__shadow')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.hh__card')];
+    const gaps = [...root.querySelectorAll<HTMLElement>('.hh__gap')];
+    const rig = root.querySelector<HTMLElement>('.hh__rig')!;
+    const part = (n: string) => root.querySelector<HTMLElement>(`.hh__part--${n}`)!;
+    const [upper, mid, rfid, out] = ['upper', 'midsole', 'rfid', 'outsole'].map(part);
+    const sweep = root.querySelector<HTMLElement>('.hh__sweep')!;
+
+    const clamp = (x: number) => Math.min(1, Math.max(0, x));
+    const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const out3 = (t: number) => 1 - (1 - t) ** 3;
+    const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const back = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // lands with a little overshoot
+
+    const ASPECT = 461 / 1000;
+    let W = 0, H = 0, narrow = false, rowW = 0;
+    // Where shoes sit: centre x and sole y as fractions of the stage.
+    // rest: on the granite under the title; solo: lifted, centred, big.
+    let rest = { x: 0.5, y: 0.86, w: 0 };
+    let solo = { x: 0.5, y: 0.66, w: 0 };
+    let row: { x: number; y: number }[] = [];
+
+    function measure() {
+      W = pin.clientWidth; H = pin.clientHeight; narrow = W / H < 0.8;
+      rowW = narrow ? W * 0.3 : Math.min(W * 0.25, H * 0.44);
+      rest = { x: 0.5, y: narrow ? 0.84 : 0.88, w: narrow ? W * 0.72 : Math.min(W * 0.4, H * 0.78) };
+      solo = { x: 0.5, y: narrow ? 0.6 : 0.66, w: narrow ? W * 0.82 : Math.min(W * 0.5, H * 0.95) };
+      const xs = narrow ? [0.18, 0.5, 0.82] : [0.25, 0.5, 0.75];
+      row = xs.map((x) => ({ x, y: narrow ? 0.86 : 0.84 }));
+      shoes.forEach((s) => (s.style.width = `${rowW}px`));
+      cards.forEach((c, i) => {
+        c.style.width = `${narrow ? W * 0.3 : Math.min(rowW * 0.86, 260)}px`;
+        c.style.left = `${row[i].x * W}px`;
+        c.style.bottom = `${H - row[i].y * H + rowW * ASPECT + H * 0.03}px`;
+      });
+    }
+
+    function place(el: HTMLElement, x: number, y: number, scale: number) {
+      // x: centre, y: sole, in px; the element is rowW wide at scale 1.
+      el.style.transform = `translate3d(${x - rowW / 2}px, ${y - rowW * ASPECT}px, 0) scale(${scale})`;
+    }
+
+    function render(p: number) {
+      // Title clears first.
+      const t = seg(p, 0.02, 0.14);
+      copy.style.opacity = String(1 - t);
+      copy.style.transform = `translateY(${-t * 40}px)`;
+      pin.style.setProperty('--shade', String(1 - t * 0.8)); // the shade only serves the title
+
+      // Shoe 1: lifts off, comes apart, glows, closes, then lands in the row.
+      const lift = inOut(seg(p, 0.03, 0.15));
+      const apart = inOut(seg(p, 0.1, 0.3)) * (1 - back(seg(p, 0.5, 0.62)));
+      const glow = seg(p, 0.28, 0.36) * (1 - seg(p, 0.46, 0.54));
+      const move = inOut(seg(p, 0.6, 0.76));
+      upper.style.transform = `translate3d(0, ${-38 * apart}%, ${90 * apart}px) rotateX(${-10 * apart}deg) rotateZ(${-3 * apart}deg)`;
+      out.style.transform = `translate3d(0, ${34 * apart}%, ${-90 * apart}px) rotateX(${12 * apart}deg) rotateZ(${2 * apart}deg)`;
+      mid.style.opacity = String(1 - glow);
+      rfid.style.opacity = String(glow);
+      rig.style.transform = `rotateY(${-22 * apart}deg) rotateX(${8 * apart}deg)`;
+      sweep.style.setProperty('--s', String(seg(p, 0.56, 0.68)));
+
+      const sy = mix(rest.y, solo.y, lift), sw = mix(rest.w, solo.w, lift);
+      const s0x = mix(solo.x * W, row[0].x * W, move);
+      const s0y = mix(sy * H, row[0].y * H, move);
+      const s0k = mix(sw / rowW, 1, move);
+      place(shoes[0], s0x, s0y, s0k);
+
+      // Shoes 2 and 3 arrive from the right and from above, then land.
+      [1, 2].forEach((i) => {
+        const j = seg(p, 0.62 + i * 0.04, 0.76 + i * 0.04);
+        const x = mix(row[i].x * W + W * 0.25, row[i].x * W, out3(j));
+        const y = mix(row[i].y * H - H * 0.22, row[i].y * H, back(j));
+        place(shoes[i], x, y, mix(0.7, 1, out3(j)));
+        shoes[i].style.opacity = String(clamp(j * 3));
+      });
+
+      // Contact shadows: there when a shoe is down on the slab.
+      const down = [move, seg(p, 0.74, 0.8), seg(p, 0.78, 0.84)];
+      shadows.forEach((sh, i) => {
+        // Shoe 1's shadow stays on the ground while it floats.
+        const x = i === 0 ? s0x : row[i].x * W;
+        const y = i === 0 ? mix(rest.y * H, row[0].y * H, move) : row[i].y * H;
+        const w = (i === 0 ? s0k : 1) * rowW * 0.82;
+        sh.style.transform = `translate3d(${x - w / 2 + w * 0.06}px, ${y - w * 0.05}px, 0)`;
+        sh.style.width = `${w}px`;
+        sh.style.opacity = String(i === 0 ? clamp(1 - lift * 0.75 + move * 0.75) : down[i]);
+      });
+
+      // Cards, one after another, then the empty specs light up once.
+      cards.forEach((c, i) => {
+        const k = out3(seg(p, 0.8 + i * 0.025, 0.88 + i * 0.025));
+        c.style.opacity = String(k);
+        c.style.transform = `translate(-50%, ${(1 - k) * 16}px)`;
+      });
+      const g = seg(p, 0.9, 0.97);
+      gaps.forEach((el) => el.style.setProperty('--g', String(Math.sin(g * Math.PI))));
+    }
+
+    const showStill = () => { measure(); render(1); copy.style.opacity = '1'; copy.style.transform = 'none'; pin.style.setProperty('--shade', '1'); };
+    if (still.matches) {
+      root.classList.add('is-still');
+      showStill();
+      addEventListener('resize', showStill);
+    } else {
+      root.classList.add('is-live');
+      let target = 0, now = 0, raf = 0;
+      const read = () => {
+        const r = root.getBoundingClientRect();
+        target = clamp(-r.top / (root.offsetHeight - pin.offsetHeight));
+      };
+      const tick = () => {
+        now += (target - now) * 0.12;
+        if (Math.abs(target - now) < 0.0004) now = target;
+        render(now);
+        raf = now === target ? 0 : requestAnimationFrame(tick);
+      };
+      const go = () => { read(); if (!raf) raf = requestAnimationFrame(tick); };
+      measure(); read(); now = target; render(now);
+      addEventListener('scroll', go, { passive: true });
+      addEventListener('resize', () => { measure(); go(); render(now); });
+    }
+  }
+</script>
+
+<style>
+  .hh { position: relative; background: #C9CDC9; color: var(--ink); }
+  .hh__pin { position: relative; height: calc(100svh - var(--header-h)); min-height: 30rem; overflow: hidden; perspective: 1400px; }
+  .hh.is-live { height: 340vh; }
+  .hh.is-live .hh__pin { position: sticky; top: var(--header-h); }
+  @media (max-aspect-ratio: 4/5) { .hh.is-live { height: 300vh; } }
+
+  .hh__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+  /* Light type on the photo, over a shade that darkens the top left, the
+     way On sets text on its photos. Measured: every part of the copy
+     clears 4.5:1 against the pixels behind it. */
+  .hh__pin::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--shade, 1);
+    background:
+      radial-gradient(140% 110% at 0% 0%, rgb(14 16 15 / 0.7), rgb(14 16 15 / 0.5) 45%, rgb(14 16 15 / 0) 80%),
+      linear-gradient(rgb(14 16 15 / 0.35), rgb(14 16 15 / 0.2) 40%, rgb(14 16 15 / 0) 62%);
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .hh__pin::before { background: linear-gradient(rgb(14 16 15 / 0.82), rgb(14 16 15 / 0.7) 30%, rgb(14 16 15 / 0) 55%); }
+  }
+
+  .hh__copy { position: relative; z-index: 3; max-width: var(--col); margin-inline: auto; padding: var(--s12) var(--s6) 0; }
+  .hh__copy { color: var(--mist); }
+  .hh__copy .back { display: inline-block; margin-bottom: var(--s8); color: var(--mist); text-decoration: none; }
+  .hh__copy .back:hover { color: #fff; }
+  .hh__title { color: #fff; text-shadow: 0 1px 16px rgb(14 16 15 / 0.35); font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98; margin: 0 0 var(--s4); max-width: 18ch; }
+  .hh__desc { font-size: var(--t-lead); line-height: 1.5; color: var(--mist); max-width: 46ch; margin: 0; text-shadow: 0 1px 12px rgb(14 16 15 / 0.45); }
+  @media (max-width: 640px) { .hh__copy { padding: var(--s8) var(--s4) 0; } }
+
+  .hh__stage { position: absolute; inset: 0; z-index: 2; transform-style: preserve-3d; pointer-events: none; }
+  .hh__shoe { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; will-change: transform; }
+  .hh__shoe > .hh__part, .hh__rig { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 461; }
+  .hh__rig { position: relative; transform-style: preserve-3d; }
+  .hh__rig .hh__part { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hh__part { filter: drop-shadow(6px 8px 6px rgb(40 40 35 / 0.28)); }  /* sun from the upper left */
+  .hh__part--rfid { opacity: 0; }
+  /* A band of light across the upper as the shoe closes. */
+  .hh__sweep {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+    background: linear-gradient(105deg, transparent calc(var(--s, 0) * 140% - 40%), rgb(255 255 255 / 0.9) calc(var(--s, 0) * 140% - 25%), transparent calc(var(--s, 0) * 140% - 10%));
+    -webkit-mask: url('/images/projects/hybrid-explorer/trail-upper.webp') center / 100% 100% no-repeat;
+    mask: url('/images/projects/hybrid-explorer/trail-upper.webp') center / 100% 100% no-repeat;
+  }
+  .hh__shadow {
+    position: absolute; left: 0; top: 0; height: 2.2vmin; border-radius: 50%; opacity: 0;
+    background: radial-gradient(closest-side, rgb(30 30 25 / 0.55), transparent);
+  }
+
+  .hh__card {
+    position: absolute; z-index: 1; opacity: 0; transform: translate(-50%, 16px);
+    padding: var(--s3) var(--s4) var(--s2); border-radius: var(--r-md);
+    background: #fff; color: var(--ink); box-shadow: 0 12px 30px -12px rgb(20 25 20 / 0.35);
+  }
+  .hh__name { margin: 0 0 var(--s2); font: 600 1.0625rem/1.1 var(--f-display); }
+  .hh__row { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin: 0; padding: 0.35rem 0; border-top: 1px solid var(--snow-rule); font-size: var(--t-14); line-height: 1.25; }
+  .hh__row span { font-family: var(--f-mono); font-size: 0.8em; color: var(--ink-dim); }
+  .hh__row b { font-weight: 700; }
+  .hh__gap {
+    display: block; width: 2.6rem; height: 1.05em; border-radius: var(--r-sm); border: 1.5px dashed rgb(18 21 15 / 0.32);
+    background: rgb(168 226 76 / calc(var(--g, 0) * 0.45));
+    border-color: color-mix(in srgb, #5E9A14 calc(var(--g, 0) * 100%), rgb(18 21 15 / 0.32));
+  }
+  @media (max-width: 640px) {
+    .hh__card { padding: var(--s2) var(--s2) var(--s1); }
+    .hh__name { font-size: 0.875rem; }
+    .hh__row { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.6875rem; }
+    .hh__gap { width: 2rem; }
+  }
+
+  .hh__note {
+    position: absolute; z-index: 3; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0;
+    padding: 0.2rem 0.5rem; border-radius: var(--r-sm); background: rgb(244 245 241 / 0.94);
+    font: 400 var(--t-11)/1.4 var(--f-mono); color: var(--ink-dim);
+  }
+
+  /* No script: the photo and the title only. */
+  .hh:not(.is-live, .is-still) :is(.hh__shoe, .hh__shadow, .hh__card) { display: none; }
+
+  /* Reduced motion: the three shoes on the slab, title kept, no cards over it. */
+  .hh.is-still .hh__card { display: none; }
+</style>

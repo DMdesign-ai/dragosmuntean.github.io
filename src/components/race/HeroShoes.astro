@@ -1,279 +1,428 @@
 ---
 /**
- * Hybrid Explorer hero: a full-height mood scene, not the shipped design.
- * Scrolling plays it: the title clears, a trail shoe comes apart in depth
- * (upper, midsole, outsole), its RFID tag glows, it snaps back, lands on
- * the granite, two more shoes land beside it and cards compare them, with
- * gaps where a shoe has no such spec. Then the page scrolls on.
+ * Hybrid Explorer hero, version 2 ("joy"). A mood scene, not the shipped
+ * design. You scroll into a sunny alpine valley built from depth layers:
+ * the camera moves in, the meadow slides past, the title stays behind in
+ * the hills. The trail shoe comes apart into six parts with labels, the
+ * camera dives into its RFID tag, lime fills the screen, and you come out
+ * to three shoes compared on cards, gaps where a shoe has no such spec.
  *
- * Progressive: without the script it is one screen showing the title and
- * the shoe. With reduced motion it is one screen with the three shoes.
- * Images: Nano Banana 3, shoes invented (assets-src/hybrid-explorer).
+ * Choreography: the shoe leads every beat. Parts open as a wave with
+ * shrinking gaps (outer parts first, the tag last), labels only fade, the
+ * flood starts while the zoom is still moving.
+ *
+ * Progressive: no script shows the scene and title; reduced motion shows the
+ * opening frame, still, with no pinning. Images: Nano Banana 3, shoes
+ * invented (assets-src/hybrid-explorer). Version 1: HeroShoesGranite.astro.
  */
-import Words from './Words.astro';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 
-const img = '/images/projects/hybrid-explorer';
+const img = '/images/projects/hybrid-explorer/joy';
+/* Parts of the trail shoe, back to front in paint order. y: where the part's
+   centre sits in the image (0 to 1); right: its right edge (0 to 1). */
+const parts = [
+  { id: 'outsole', label: 'Outsole', y: 0.656, right: 0.974 },
+  { id: 'midsole', label: 'Midsole', y: 0.63, right: 0.973 },
+  { id: 'rfid', label: 'RFID tag', y: 0.67, right: 0.565 },
+  { id: 'insole', label: 'Insole', y: 0.5, right: 0.973 },
+  { id: 'upper', label: 'Upper', y: 0.43, right: 0.964 },
+  { id: 'laces', label: 'Laces', y: 0.347, right: 0.73 },
+];
 const rows = ['Cushioning', 'Terrain', 'Court'] as const;
 const shoes = [
-  { name: 'Trail', v: { Cushioning: 'High', Terrain: 'Trail' } as Record<string, string> },
-  { name: 'Tennis', v: { Cushioning: 'Medium', Court: 'All courts' } as Record<string, string> },
-  { name: 'Lifestyle', v: { Cushioning: 'Soft' } as Record<string, string> },
+  { name: 'Trail', tint: '#4FA8E0', v: { Cushioning: 'High', Terrain: 'Trail' } as Record<string, string> },
+  { name: 'Tennis', tint: '#F2654F', v: { Cushioning: 'Medium', Court: 'All courts' } as Record<string, string> },
+  { name: 'Lifestyle', tint: '#E9B923', v: { Cushioning: 'Soft' } as Record<string, string> },
 ];
 ---
-<section class="hh" aria-label={title}>
-  <div class="hh__pin">
+<section class="hj" aria-label={title}>
+  <div class="hj__pin">
+    <img class="hj__layer hj__far" src={`${img}/far.webp`} alt="" width="2400" height="1350" fetchpriority="high" />
     <picture>
-      <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/granite-tall.webp`} width="1080" height="1920" />
-      <img class="hh__bg" src={`${img}/granite.webp`} alt="" width="2400" height="1350" fetchpriority="high" />
+      <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/store-tall.webp`} width="1080" height="1920" />
+      <img class="hj__store" src={`${img}/store-wide.webp`} alt="" width="2400" height="1350" loading="lazy" />
     </picture>
+    <!-- The same photo with the footprints lit, cut to one footprint each. -->
+    {[0, 1, 2].map((i) => (
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/store-tall-lit.webp`} width="1080" height="1920" />
+        <img class="hj__store hj__lit" data-i={i} src={`${img}/store-wide-lit.webp`} alt="" width="2400" height="1350" loading="lazy" />
+      </picture>
+    ))}
+    <!-- The three shoes as they stand on the table, cut from the same photo, so
+         each sits on its own footprint. -->
+    {[0, 1, 2].map((i) => (
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/store-shoe-${i}-tall.webp`} />
+        <img class="hj__sshoe" src={`${img}/store-shoe-${i}-wide.webp`} alt="" loading="lazy" />
+      </picture>
+    ))}
+    <h1 class="hj__title">{title.split(' ').map((w) => <span>{w}</span>)}</h1>
+    <!-- The other two shoes, out of focus in the distance: a hint that there are three. -->
+    <img class="hj__far-shoe" data-i="1" src={`${img}/tennis.webp`} alt="" width="1200" height="748" />
+    <img class="hj__far-shoe" data-i="2" src={`${img}/lifestyle.webp`} alt="" width="1200" height="748" />
+    <img class="hj__layer hj__mid" src={`${img}/mid.webp`} alt="" width="2400" height="1350" />
+    <img class="hj__layer hj__near" src={`${img}/near.webp`} alt="" width="2400" height="1350" />
 
-    <div class="hh__copy">
-      <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
-      <h1 class="hh__title words"><Words text={title} /></h1>
-      <p class="hh__desc">{description}</p>
+    <div class="hj__stage" aria-hidden="true">
+      <div class="hj__shoe" data-i="0">
+        <div class="hj__bob"><div class="hj__rig">
+          {parts.map((p) => <img class={`hj__part hj__part--${p.id}`} src={`${img}/trail-${p.id}.webp`} alt="" width="1200" height="748" />)}
+        </div></div>
+      </div>
+      <div class="hj__shoe" data-i="1"><div class="hj__bob"><img class="hj__whole" src={`${img}/tennis.webp`} alt="" width="1200" height="748" /></div></div>
+      <div class="hj__shoe" data-i="2"><div class="hj__bob"><img class="hj__whole" src={`${img}/lifestyle.webp`} alt="" width="1200" height="748" /></div></div>
     </div>
 
-    <div class="hh__stage" aria-hidden="true">
-      {[0, 1, 2].map((i) => <span class="hh__shadow" data-i={i}></span>)}
-      <div class="hh__shoe" data-i="0">
-        <div class="hh__rig">
-          <img class="hh__part hh__part--outsole" src={`${img}/trail-outsole.webp`} alt="" width="1000" height="461" />
-          <img class="hh__part hh__part--midsole" src={`${img}/trail-midsole.webp`} alt="" width="1000" height="461" />
-          <img class="hh__part hh__part--rfid" src={`${img}/trail-midsole-rfid.webp`} alt="" width="1000" height="461" />
-          <img class="hh__part hh__part--upper" src={`${img}/trail-upper.webp`} alt="" width="1000" height="461" />
-          <span class="hh__sweep"></span>
-        </div>
-      </div>
-      <div class="hh__shoe" data-i="1"><img class="hh__part" src={`${img}/tennis.webp`} alt="" width="1000" height="461" /></div>
-      <div class="hh__shoe" data-i="2"><img class="hh__part" src={`${img}/lifestyle.webp`} alt="" width="1000" height="461" /></div>
-
+    <div class="hj__over" aria-hidden="true">
+      {parts.map((p) => <span class="hj__label" data-id={p.id}><i></i>{p.label}</span>)}
       {shoes.map((s, i) => (
-        <div class="hh__card" data-i={i}>
-          <p class="hh__name">{s.name}</p>
-          {rows.map((k) => <p class="hh__row"><span>{k}</span>{s.v[k] ? <b>{s.v[k]}</b> : <i class="hh__gap"></i>}</p>)}
+        <div class="hj__card" data-i={i} style={`--tint:${s.tint}`}>
+          <p class="hj__name">{s.name}</p>
+          {rows.map((k) => <p class="hj__row"><span>{k}</span>{s.v[k] ? <b>{s.v[k]}</b> : <i class="hj__gap"></i>}</p>)}
         </div>
       ))}
     </div>
 
-    <p class="hh__note">Illustration made with Nano Banana 3. The shoes are invented.</p>
+    <div class="hj__flood" aria-hidden="true"></div>
+
+    <div class="hj__copy">
+      <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
+      <p class="hj__desc">{description}</p>
+    </div>
+    <p class="hj__note">Illustration made with Nano Banana 3. The shoes are invented.</p>
   </div>
 </section>
 
 <script>
-  /* One number drives the scene: how far the visitor has scrolled through
-     the hero (0 to 1), eased toward the real scroll so motion stays smooth.
-     Everything else is a pure function of that number. */
-  const root = document.querySelector<HTMLElement>('.hh');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.querySelector<HTMLElement>('.hj');
   if (root) {
-    const pin = root.querySelector<HTMLElement>('.hh__pin')!;
-    const copy = root.querySelector<HTMLElement>('.hh__copy')!;
-    const shoes = [...root.querySelectorAll<HTMLElement>('.hh__shoe')];
-    const shadows = [...root.querySelectorAll<HTMLElement>('.hh__shadow')];
-    const cards = [...root.querySelectorAll<HTMLElement>('.hh__card')];
-    const gaps = [...root.querySelectorAll<HTMLElement>('.hh__gap')];
-    const rig = root.querySelector<HTMLElement>('.hh__rig')!;
-    const part = (n: string) => root.querySelector<HTMLElement>(`.hh__part--${n}`)!;
-    const [upper, mid, rfid, out] = ['upper', 'midsole', 'rfid', 'outsole'].map(part);
-    const sweep = root.querySelector<HTMLElement>('.hh__sweep')!;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const pin = $('.hj__pin'), far = $('.hj__far'), mid = $('.hj__mid'), near = $('.hj__near');
+    const title = $('.hj__title'), copy = $('.hj__copy'), flood = $('.hj__flood');
+    const store = $('.hj__store:not(.hj__lit)'), lits = $$('.hj__lit'), sshoes = $$('.hj__sshoe'), farShoes = $$('.hj__far-shoe');
+    const shoes = $$('.hj__shoe'), bobs = $$('.hj__bob'), rig = $('.hj__rig');
+    const cards = $$('.hj__card'), gaps = $$('.hj__gap');
+    const labels = new Map($$('.hj__label').map((l) => [l.dataset.id!, l]));
 
     const clamp = (x: number) => Math.min(1, Math.max(0, x));
     const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     const out3 = (t: number) => 1 - (1 - t) ** 3;
     const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-    const back = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // lands with a little overshoot
+    const back = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; // settles with a little overshoot
 
-    const ASPECT = 461 / 1000;
-    let W = 0, H = 0, narrow = false, rowW = 0;
-    // Where shoes sit: centre x and sole y as fractions of the stage.
-    // rest: on the granite under the title; solo: lifted, centred, big.
-    let rest = { x: 0.5, y: 0.86, w: 0 };
-    let solo = { x: 0.5, y: 0.66, w: 0 };
-    let row: { x: number; y: number }[] = [];
+    const R = 748 / 1200;   // shoe image height / width
+    const TAG = { x: 0.42, y: 0.67 };
+    /* How far each part travels when the shoe opens: y and x as a share of the
+       shoe's height and width, z in px. delay: where in the opening it starts,
+       a wave with shrinking gaps, the tag last. */
+    const SPREAD: Record<string, { y: number; x: number; z: number; delay: number; cy: number; right: number }> = {
+      laces: { y: -0.95, x: 0.03, z: 120, delay: 0, cy: 0.347, right: 0.73 },
+      outsole: { y: 0.68, x: -0.02, z: -100, delay: 0.06, cy: 0.656, right: 0.974 },
+      upper: { y: -0.55, x: 0.015, z: 80, delay: 0.16, cy: 0.43, right: 0.964 },
+      midsole: { y: 0.32, x: -0.01, z: -50, delay: 0.24, cy: 0.63, right: 0.973 },
+      insole: { y: -0.2, x: 0, z: 40, delay: 0.3, cy: 0.5, right: 0.973 },
+      rfid: { y: 0.02, x: 0, z: 0, delay: 0.35, cy: 0.67, right: 0.565 },
+    };
+    const partEl = Object.fromEntries(Object.keys(SPREAD).map((k) => [k, $(`.hj__part--${k}`)]));
 
-    function measure() {
-      W = pin.clientWidth; H = pin.clientHeight; narrow = W / H < 0.8;
-      rowW = narrow ? W * 0.3 : Math.min(W * 0.25, H * 0.44);
-      rest = { x: 0.5, y: narrow ? 0.84 : 0.88, w: narrow ? W * 0.72 : Math.min(W * 0.4, H * 0.78) };
-      solo = { x: 0.5, y: narrow ? 0.6 : 0.66, w: narrow ? W * 0.82 : Math.min(W * 0.5, H * 0.95) };
-      const xs = narrow ? [0.18, 0.5, 0.82] : [0.25, 0.5, 0.75];
-      row = xs.map((x) => ({ x, y: narrow ? 0.86 : 0.84 }));
-      shoes.forEach((s) => (s.style.width = `${rowW}px`));
-      cards.forEach((c, i) => {
-        c.style.width = `${narrow ? W * 0.3 : Math.min(rowW * 0.86, 260)}px`;
-        c.style.left = `${row[i].x * W}px`;
-        c.style.bottom = `${H - row[i].y * H + rowW * ASPECT + H * 0.03}px`;
-      });
+    /* The store photos, as fractions of the image. Footprints: centre x, y,
+       width, height. Shoes: box left, top, width, height. Measured from the
+       generated images (assets-src/hybrid-explorer/joy/README.md). */
+    const PADS = {
+      wide: { iw: 2400, ih: 1350,
+        fp: [[0.3276, 0.5569, 0.1625, 0.1111], [0.5009, 0.5569, 0.1474, 0.1111], [0.6746, 0.5588, 0.1382, 0.1072]],
+        shoe: [[0.2423, 0.4, 0.1647, 0.1974], [0.4239, 0.3987, 0.15, 0.198], [0.604, 0.4, 0.139, 0.2]] },
+      tall: { iw: 1080, ih: 1920,
+        fp: [[0.2359, 0.4974, 0.2954, 0.0647], [0.4908, 0.5415, 0.2954, 0.0824], [0.8124, 0.5987, 0.2837, 0.1033]],
+        shoe: [[0.0712, 0.4066, 0.3105, 0.114], [0.3281, 0.4379, 0.3065, 0.1335], [0.6673, 0.4809, 0.281, 0.1551]] },
+    };
+    let W = 0, H = 0, narrow = false;
+    let mx = 0, my = 0, tx = 0, ty = 0;   // pointer, eased and target, -1 to 1
+
+    const measure = () => { W = pin.clientWidth; H = pin.clientHeight; narrow = W / H < 0.8; };
+
+    function layer(el: HTMLElement, scale: number, y: number, depth: number) {
+      el.style.transform = `translate3d(${-mx * depth}px, calc(${y}% + ${-my * depth * 0.6}px), 0) scale(${scale})`;
     }
-
-    function place(el: HTMLElement, x: number, y: number, scale: number) {
-      // x: centre, y: sole, in px; the element is rowW wide at scale 1.
-      el.style.transform = `translate3d(${x - rowW / 2}px, ${y - rowW * ASPECT}px, 0) scale(${scale})`;
+    function put(el: HTMLElement, cx: number, cy: number, w: number, depth = 0, extra = '') {
+      el.style.width = `${w}px`;
+      el.style.transform = `translate3d(${cx - w / 2 - mx * depth}px, ${cy - (w * R) / 2 - my * depth * 0.6}px, 0) ${extra}`;
     }
 
     function render(p: number) {
-      // Title clears first.
-      const t = seg(p, 0.02, 0.14);
-      copy.style.opacity = String(1 - t);
-      copy.style.transform = `translateY(${-t * 40}px)`;
-      pin.style.setProperty('--shade', String(1 - t * 0.8)); // the shade only serves the title
+      const d = inOut(seg(p, 0, 0.3));                  // the camera moves in
+      const gone = seg(p, 0.04, 0.16);                   // the description card leaves
+      const open = seg(p, 0.3, 0.52);                    // the shoe comes apart
+      const lab = seg(p, 0.44, 0.5) * (1 - seg(p, 0.56, 0.6));
+      const dive = inOut(seg(p, 0.58, 0.7));             // into the tag
+      const fl = seg(p, 0.63, 0.69) * (1 - seg(p, 0.71, 0.77));
+      const cmp = p >= 0.705;                            // swapped while lime covers the screen
+      const land = seg(p, 0.71, 0.86);
 
-      // Shoe 1: lifts off, comes apart, glows, closes, then lands in the row.
-      const lift = inOut(seg(p, 0.03, 0.15));
-      const apart = inOut(seg(p, 0.1, 0.3)) * (1 - back(seg(p, 0.5, 0.62)));
-      const glow = seg(p, 0.28, 0.36) * (1 - seg(p, 0.46, 0.54));
-      const move = inOut(seg(p, 0.6, 0.76));
-      upper.style.transform = `translate3d(0, ${-38 * apart}%, ${90 * apart}px) rotateX(${-10 * apart}deg) rotateZ(${-3 * apart}deg)`;
-      out.style.transform = `translate3d(0, ${34 * apart}%, ${-90 * apart}px) rotateX(${12 * apart}deg) rotateZ(${2 * apart}deg)`;
-      mid.style.opacity = String(1 - glow);
-      rfid.style.opacity = String(glow);
-      rig.style.transform = `rotateY(${-22 * apart}deg) rotateX(${8 * apart}deg)`;
-      sweep.style.setProperty('--s', String(seg(p, 0.56, 0.68)));
-
-      const sy = mix(rest.y, solo.y, lift), sw = mix(rest.w, solo.w, lift);
-      const s0x = mix(solo.x * W, row[0].x * W, move);
-      const s0y = mix(sy * H, row[0].y * H, move);
-      const s0k = mix(sw / rowW, 1, move);
-      place(shoes[0], s0x, s0y, s0k);
-
-      // Shoes 2 and 3 arrive from the right and from above, then land.
-      [1, 2].forEach((i) => {
-        const j = seg(p, 0.62 + i * 0.04, 0.76 + i * 0.04);
-        const x = mix(row[i].x * W + W * 0.25, row[i].x * W, out3(j));
-        const y = mix(row[i].y * H - H * 0.22, row[i].y * H, back(j));
-        place(shoes[i], x, y, mix(0.7, 1, out3(j)));
-        shoes[i].style.opacity = String(clamp(j * 3));
+      // World: far barely moves, the meadow slides out of frame.
+      // Outside: the valley. Inside (after the lime): the store.
+      for (const el of [far, mid, near, title, ...farShoes]) el.style.visibility = cmp ? 'hidden' : 'visible';
+      for (const el of [store, ...lits, ...sshoes]) el.style.visibility = cmp ? 'visible' : 'hidden';
+      shoes.forEach((el) => (el.style.visibility = cmp ? 'hidden' : 'visible'));
+      layer(far, mix(1.06, 1.14, d), mix(0, -2, d), 8);
+      layer(mid, mix(1.08, 1.3, d), mix(0, 7, d), 20);
+      layer(near, mix(1.12, 1.9, d), mix(0, 32, d), 44);
+      far.style.filter = `blur(${dive * 6}px)`;
+      mid.style.filter = `blur(${dive * 8}px)`;
+      // The other two shoes hang far off in the valley, soft, then fade as you dive.
+      farShoes.forEach((el, i) => {
+        const fw = (narrow ? 0.34 : 0.17) * W;
+        const fx = (narrow ? [0.2, 0.8] : [0.14, 0.86])[i] * W;
+        const fy = (narrow ? 0.42 : 0.46) * H - d * H * 0.08;
+        el.style.width = `${fw}px`;
+        el.style.transform = `translate3d(${fx - fw / 2 - mx * 16}px, ${fy - fw * R / 2 - my * 10}px, 0) scale(${1 + d * 0.15})`;
+        el.style.opacity = String(1 - seg(p, 0.5, 0.6));
       });
 
-      // Contact shadows: there when a shoe is down on the slab.
-      const down = [move, seg(p, 0.74, 0.8), seg(p, 0.78, 0.84)];
-      shadows.forEach((sh, i) => {
-        // Shoe 1's shadow stays on the ground while it floats.
-        const x = i === 0 ? s0x : row[i].x * W;
-        const y = i === 0 ? mix(rest.y * H, row[0].y * H, move) : row[i].y * H;
-        const w = (i === 0 ? s0k : 1) * rowW * 0.82;
-        sh.style.transform = `translate3d(${x - w / 2 + w * 0.06}px, ${y - w * 0.05}px, 0)`;
-        sh.style.width = `${w}px`;
-        sh.style.opacity = String(i === 0 ? clamp(1 - lift * 0.75 + move * 0.75) : down[i]);
-      });
+      const tFade = seg(p, 0.12, 0.26);
+      title.style.opacity = String(cmp ? 0 : 1 - tFade);
+      title.style.transform = `translate3d(${-mx * 14}px, calc(${-tFade * 16}% + ${-my * 8}px), 0) scale(${1 + d * 0.08})`;
+      copy.style.opacity = String(1 - gone);
+      copy.style.transform = `translateY(${-gone * 24}px)`;
+      flood.style.opacity = String(fl);
 
-      // Cards, one after another, then the empty specs light up once.
-      cards.forEach((c, i) => {
-        const k = out3(seg(p, 0.8 + i * 0.025, 0.88 + i * 0.025));
-        c.style.opacity = String(k);
-        c.style.transform = `translate(-50%, ${(1 - k) * 16}px)`;
-      });
-      const g = seg(p, 0.9, 0.97);
-      gaps.forEach((el) => el.style.setProperty('--g', String(Math.sin(g * Math.PI))));
+      // Trail shoe.
+      const w0 = narrow ? W * 0.84 : Math.min(W * 0.44, (H * 0.62) / R);
+      const w1 = w0 * 1.15;
+      let ex = 0;
+      if (!cmp) {
+        // Each part's own progress, offset by its delay, settling with overshoot.
+        const local = (k: string) => back(clamp((open - SPREAD[k].delay) / 0.55));
+        ex = open > 0 ? out3(open) : 0;
+        const fitW = Math.min(w1, (H * (narrow ? 0.62 : 0.86)) / (2.63 * R));
+        const w = mix(mix(w0, w1, d), fitW, ex);
+        const h = w * R;
+        const cx = W / 2;
+        const cy = mix(mix(narrow ? 0.56 : 0.55, 0.47, d) * H, H * 0.5 + 0.135 * h, ex);
+        put(shoes[0], cx, cy, w, 28, `scale(${1 + dive * dive * 13})`);
+        shoes[0].style.transformOrigin = `${TAG.x * 100}% ${TAG.y * 100}%`;
+        shoes[0].style.opacity = '1';
+        shoes[0].style.filter = `blur(${dive * 3}px)`;
+        rig.style.transform = `rotateX(${10 * ex}deg) rotateY(${-12 * ex}deg)`;
+        for (const [k, s] of Object.entries(SPREAD)) {
+          const t = local(k);
+          const fly = 1 + dive * 1.4;
+          const el = partEl[k];
+          el.style.transform = `translate3d(${s.x * 100 * t * fly}%, ${s.y * 100 * t * fly}%, ${s.z * t}px)`;
+          const show = k === 'insole' ? clamp(t * 4) : 1;            // only visible while apart
+          el.style.opacity = String(k === 'rfid' ? clamp(t * 3) : show * (1 - clamp(dive * 2)));
+          // Labels: fade in place beside their part.
+          const lb = labels.get(k)!;
+          const partY = cy - h / 2 + h * (s.cy + s.y * t);
+          const edge = cx - w / 2 + w * (s.right + s.x * t);
+          if (narrow) {
+            lb.style.transform = `translate3d(${cx - w * 0.46}px, ${partY}px, 0) translateY(-50%)`;
+            lb.style.setProperty('--line', '0px');
+          } else {
+            const lx = cx + w / 2 + 28;
+            lb.style.transform = `translate3d(${lx}px, ${partY}px, 0) translateY(-50%)`;
+            lb.style.setProperty('--line', `${Math.max(0, lx - edge - 8)}px`);
+          }
+          lb.style.opacity = String(lab);
+        }
+        shoes.slice(1).forEach((s) => (s.style.opacity = '0'));
+        lits.forEach((g) => (g.style.opacity = '0'));
+        cards.forEach((c) => (c.style.opacity = '0'));
+      } else {
+        // Inside the store: the camera settles, each shoe drops onto its pad,
+        // the pad lights as the shoe lands, the card floats in above it.
+        $$('.hj__label').forEach((l) => (l.style.opacity = '0'));
+        rig.style.transform = 'none';
+        for (const [k, el] of Object.entries(partEl)) {
+          el.style.transform = 'none';
+          el.style.opacity = k === 'insole' || k === 'rfid' ? '0' : '1';
+        }
+        const P = narrow ? PADS.tall : PADS.wide;
+        const sc = Math.max(W / P.iw, H / P.ih), dw = P.iw * sc, dh = P.ih * sc;
+        const ox = (W - dw) / 2, oy = (H - dh) / 2;              // the photo's corner, before the camera
+        const raw = (i: number) => ({ x: ox + P.fp[i][0] * dw, y: oy + P.fp[i][1] * dh });
+        // Camera: centre on the footprints; on phones move in until the row fills the width.
+        const c0 = raw(0), c2 = raw(2);
+        const sL = ox + P.shoe[0][0] * dw, sR = ox + (P.shoe[2][0] + P.shoe[2][2]) * dw;
+        const padC = { x: (sL + sR) / 2, y: (raw(0).y + raw(1).y + raw(2).y) / 3 };
+        const gap0 = Math.min(raw(1).x - c0.x, c2.x - raw(1).x);
+        const fit = narrow ? Math.max(1, (W * 0.94) / (sR - sL)) : 1;
+        const zoom = fit * mix(1.14, 1, out3(seg(p, 0.7, 0.84)));     // the camera settles
+        // Aim the row at the middle (phones) and keep the photo covering the frame.
+        const C = narrow ? { x: W / 2, y: H * 0.6 } : padC;
+        const lim = (v: number, o: number, size: number) =>
+          Math.min(o * zoom - o, Math.max(size - o - (size - o) * zoom, v));
+        const camX = lim(C.x - padC.x - mx * 10, padC.x, W);
+        const camY = lim(C.y - padC.y - my * 6, padC.y, H);
+        const cam = `translate3d(${camX}px, ${camY}px, 0) scale(${zoom})`;
+        for (const el of [store, ...lits]) { el.style.transformOrigin = `${padC.x}px ${padC.y}px`; el.style.transform = cam; }
+        const view = (x: number, y: number) => ({ x: padC.x + (x - padC.x) * zoom + camX, y: padC.y + (y - padC.y) * zoom + camY });
+        const gapPx = gap0 * zoom;
+        sshoes.forEach((s, i) => {
+          const t = clamp((land - i * 0.16) / 0.55);
+          // Placed where the photo had it, so it lands on its own footprint.
+          const [bx, by, bw, bh] = P.shoe[i];
+          const left = ox + bx * dw, top = oy + by * dh;
+          const drop = (1 - back(t)) * H * 0.4;
+          s.style.width = `${bw * dw}px`;
+          s.style.transformOrigin = `${padC.x - left}px ${padC.y - top}px`;
+          s.style.transform = `translate3d(${left + camX}px, ${top + camY - drop}px, 0) scale(${zoom})`;
+          s.style.opacity = String(clamp(t * 3));
+          // Its footprint lights as it lands: the lit photo, cut to this footprint.
+          const [fx, fy, fw, fh] = P.fp[i];
+          lits[i].style.clipPath = `ellipse(${(fw * dw) / 2 + 14}px ${(fh * dh) / 2 + 14}px at ${ox + fx * dw}px ${oy + fy * dh}px)`;
+          lits[i].style.opacity = String(clamp((t - 0.6) / 0.25));
+          // The card floats above the shoe.
+          const head = view(left + (bw * dw) / 2, top + bh * dh * 0.08);
+          const c = cards[i];
+          const k = out3(seg(p, [0.84, 0.865, 0.885][i], [0.92, 0.945, 0.965][i]));
+          c.style.opacity = String(k);
+          c.style.width = `${Math.min(gapPx * 0.92, 240)}px`;
+          c.style.transform = `translate3d(${head.x}px, ${head.y - 10 + (1 - k) * 14}px, 0) translate(-50%, -100%)`;
+        });
+        const g = seg(p, 0.92, 0.99);
+        gaps.forEach((el) => el.style.setProperty('--g', String(Math.sin(g * Math.PI))));
+      }
     }
 
-    const showStill = () => { measure(); render(1); copy.style.opacity = '1'; copy.style.transform = 'none'; pin.style.setProperty('--shade', '1'); };
-    if (still.matches) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) {
       root.classList.add('is-still');
-      showStill();
-      addEventListener('resize', showStill);
+      measure(); render(0);
+      addEventListener('resize', () => { measure(); render(0); });
     } else {
       root.classList.add('is-live');
-      let target = 0, now = 0, raf = 0;
+      let target = 0, now = 0, raf = 0, last = 0;
       const read = () => {
         const r = root.getBoundingClientRect();
         target = clamp(-r.top / (root.offsetHeight - pin.offsetHeight));
       };
-      const tick = () => {
-        now += (target - now) * 0.12;
-        if (Math.abs(target - now) < 0.0004) now = target;
+      // Eases toward the scroll by time, so it feels the same at any frame rate.
+      const tick = (t: number) => {
+        const dt = last ? Math.min(64, t - last) : 16; last = t;
+        const k = 1 - Math.exp(-dt / 110), kp = 1 - Math.exp(-dt / 160);
+        now += (target - now) * k;
+        mx += (tx - mx) * kp; my += (ty - my) * kp;
+        const settled = Math.abs(target - now) < 0.0004 && Math.abs(tx - mx) < 0.002 && Math.abs(ty - my) < 0.002;
+        if (settled) { now = target; mx = tx; my = ty; }
         render(now);
-        raf = now === target ? 0 : requestAnimationFrame(tick);
+        raf = settled ? 0 : requestAnimationFrame(tick);
+        if (settled) last = 0;
       };
-      const go = () => { read(); if (!raf) raf = requestAnimationFrame(tick); };
+      const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
       measure(); read(); now = target; render(now);
-      addEventListener('scroll', go, { passive: true });
-      addEventListener('resize', () => { measure(); go(); render(now); });
+      addEventListener('scroll', () => { read(); go(); }, { passive: true });
+      addEventListener('resize', () => { measure(); read(); render(now); });
+      // The scene leans a little toward the pointer (mouse only).
+      if (matchMedia('(pointer: fine)').matches) {
+        pin.addEventListener('pointermove', (e) => {
+          const r = pin.getBoundingClientRect();
+          tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+          go();
+        });
+        pin.addEventListener('pointerleave', () => { tx = 0; ty = 0; go(); });
+      }
     }
   }
 </script>
 
 <style>
-  .hh { position: relative; background: #C9CDC9; color: var(--ink); }
-  .hh__pin { position: relative; height: calc(100svh - var(--header-h)); min-height: 30rem; overflow: hidden; perspective: 1400px; }
-  .hh.is-live { height: 340vh; }
-  .hh.is-live .hh__pin { position: sticky; top: var(--header-h); }
-  @media (max-aspect-ratio: 4/5) { .hh.is-live { height: 300vh; } }
+  .hj { position: relative; background: #8EC5EE; color: var(--ink); }
+  .hj__pin { position: relative; height: calc(100svh - var(--header-h)); min-height: 32rem; overflow: hidden; perspective: 1400px; isolation: isolate; }
+  .hj.is-live { height: 420vh; }
+  .hj.is-live .hj__pin { position: sticky; top: var(--header-h); }
+  @media (max-aspect-ratio: 4/5) { .hj.is-live { height: 360vh; } }
 
-  .hh__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
-  /* Light type on the photo, over a shade that darkens the top left, the
-     way On sets text on its photos. Measured: every part of the copy
-     clears 4.5:1 against the pixels behind it. */
-  .hh__pin::before {
-    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--shade, 1);
-    background:
-      radial-gradient(140% 110% at 0% 0%, rgb(14 16 15 / 0.7), rgb(14 16 15 / 0.5) 45%, rgb(14 16 15 / 0) 80%),
-      linear-gradient(rgb(14 16 15 / 0.35), rgb(14 16 15 / 0.2) 40%, rgb(14 16 15 / 0) 62%);
-  }
-  @media (max-aspect-ratio: 4/5) {
-    .hh__pin::before { background: linear-gradient(rgb(14 16 15 / 0.82), rgb(14 16 15 / 0.7) 30%, rgb(14 16 15 / 0) 55%); }
-  }
+  .hj__layer { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; will-change: transform; }
+  .hj__far { z-index: 0; transform-origin: 50% 40%; }
+  .hj__mid { z-index: 2; transform-origin: 50% 70%; }
+  .hj__near { z-index: 3; transform-origin: 50% 100%; pointer-events: none; }
+  .hj__lit { opacity: 0; }
+  .hj__sshoe { position: absolute; left: 0; top: 0; z-index: 0; height: auto; max-width: none; visibility: hidden; filter: drop-shadow(0 4px 6px rgb(14 34 56 / 0.18)); will-change: transform; }
+  .hj__store { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; visibility: hidden; }
+  .hj__far-shoe { position: absolute; left: 0; top: 0; z-index: 3; max-width: none; height: auto; filter: blur(2.5px); opacity: 1; will-change: transform; }
 
-  .hh__copy { position: relative; z-index: 3; max-width: var(--col); margin-inline: auto; padding: var(--s12) var(--s6) 0; }
-  .hh__copy { color: var(--mist); }
-  .hh__copy .back { display: inline-block; margin-bottom: var(--s8); color: var(--mist); text-decoration: none; }
-  .hh__copy .back:hover { color: #fff; }
-  .hh__title { color: #fff; text-shadow: 0 1px 16px rgb(14 16 15 / 0.35); font-size: var(--t-h1); letter-spacing: var(--tr-h1); line-height: 0.98; margin: 0 0 var(--s4); max-width: 18ch; }
-  .hh__desc { font-size: var(--t-lead); line-height: 1.5; color: var(--mist); max-width: 46ch; margin: 0; text-shadow: 0 1px 12px rgb(14 16 15 / 0.45); }
-  @media (max-width: 640px) { .hh__copy { padding: var(--s8) var(--s4) 0; } }
+  /* The title stands in the landscape: behind the hills, in front of the sky. */
+  .hj__title {
+    position: absolute; z-index: 1; left: 0; right: 0; top: 13%; margin: 0;
+    display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.22em;
+    font: 700 clamp(3.5rem, 11vw, 12rem)/0.86 var(--f-display); letter-spacing: -0.045em;
+    color: #0E2238; text-align: center; will-change: transform, opacity;
+    text-shadow: 0 0 28px rgb(255 255 255 / 0.5);  /* lifts the letters off dark rock */
+  }
+  @media (max-aspect-ratio: 4/5) { .hj__title { top: 11%; font-size: 17vw; flex-direction: column; align-items: center; } }
 
-  .hh__stage { position: absolute; inset: 0; z-index: 2; transform-style: preserve-3d; pointer-events: none; }
-  .hh__shoe { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; will-change: transform; }
-  .hh__shoe > .hh__part, .hh__rig { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 461; }
-  .hh__rig { position: relative; transform-style: preserve-3d; }
-  .hh__rig .hh__part { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hh__part { filter: drop-shadow(6px 8px 6px rgb(40 40 35 / 0.28)); }  /* sun from the upper left */
-  .hh__part--rfid { opacity: 0; }
-  /* A band of light across the upper as the shoe closes. */
-  .hh__sweep {
-    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
-    background: linear-gradient(105deg, transparent calc(var(--s, 0) * 140% - 40%), rgb(255 255 255 / 0.9) calc(var(--s, 0) * 140% - 25%), transparent calc(var(--s, 0) * 140% - 10%));
-    -webkit-mask: url('/images/projects/hybrid-explorer/trail-upper.webp') center / 100% 100% no-repeat;
-    mask: url('/images/projects/hybrid-explorer/trail-upper.webp') center / 100% 100% no-repeat;
-  }
-  .hh__shadow {
-    position: absolute; left: 0; top: 0; height: 2.2vmin; border-radius: 50%; opacity: 0;
-    background: radial-gradient(closest-side, rgb(30 30 25 / 0.55), transparent);
-  }
+  .hj__stage { position: absolute; inset: 0; z-index: 4; transform-style: preserve-3d; pointer-events: none; }
+  .hj__shoe { position: absolute; left: 0; top: 0; will-change: transform; }
+  .hj__bob { position: relative; aspect-ratio: 1200 / 748; }
+  .hj__rig { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .hj__part, .hj__whole { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .hj__part, .hj__whole { filter: drop-shadow(0 14px 18px rgb(14 34 56 / 0.22)); }
+  .hj__part--insole { opacity: 0; }
+  .hj__part--rfid { filter: drop-shadow(0 0 18px rgb(168 226 76 / 0.9)); }
 
-  .hh__card {
-    position: absolute; z-index: 1; opacity: 0; transform: translate(-50%, 16px);
-    padding: var(--s3) var(--s4) var(--s2); border-radius: var(--r-md);
-    background: #fff; color: var(--ink); box-shadow: 0 12px 30px -12px rgb(20 25 20 / 0.35);
+  .hj__over { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .hj__label {
+    position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
+    padding: 0.3rem 0.6rem; border-radius: 999px; background: rgb(255 255 255 / 0.92);
+    font: 600 var(--t-14)/1.1 var(--f-display); color: #0E2238;
+    box-shadow: 0 6px 18px -8px rgb(14 34 56 / 0.4);
   }
-  .hh__name { margin: 0 0 var(--s2); font: 600 1.0625rem/1.1 var(--f-display); }
-  .hh__row { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin: 0; padding: 0.35rem 0; border-top: 1px solid var(--snow-rule); font-size: var(--t-14); line-height: 1.25; }
-  .hh__row span { font-family: var(--f-mono); font-size: 0.8em; color: var(--ink-dim); }
-  .hh__row b { font-weight: 700; }
-  .hh__gap {
-    display: block; width: 2.6rem; height: 1.05em; border-radius: var(--r-sm); border: 1.5px dashed rgb(18 21 15 / 0.32);
-    background: rgb(168 226 76 / calc(var(--g, 0) * 0.45));
-    border-color: color-mix(in srgb, #5E9A14 calc(var(--g, 0) * 100%), rgb(18 21 15 / 0.32));
+  .hj__label i {
+    position: absolute; right: 100%; top: 50%; width: var(--line, 0px); height: 1.5px; margin-right: 4px;
+    background: rgb(255 255 255 / 0.9); box-shadow: 0 0 6px rgb(14 34 56 / 0.25);
+  }
+  .hj__label i::before { content: ''; position: absolute; left: -3px; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
+  .hj__card {
+    position: absolute; left: 0; top: 0; opacity: 0;
+    padding: var(--s3) var(--s4) var(--s2); border-radius: var(--r-lg);
+    background: #fff; color: #0E2238; border-top: 4px solid var(--tint);
+    box-shadow: 0 18px 40px -16px rgb(14 34 56 / 0.45);
+  }
+  .hj__name { margin: 0 0 var(--s2); font: 700 1.125rem/1.1 var(--f-display); }
+  .hj__row { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin: 0; padding: 0.35rem 0; border-top: 1px solid rgb(14 34 56 / 0.1); font-size: var(--t-14); line-height: 1.25; }
+  .hj__row span { font-family: var(--f-mono); font-size: 0.8em; color: #4A5A6A; }
+  .hj__row b { font-weight: 700; }
+  .hj__gap {
+    display: block; width: 2.6rem; height: 1.05em; border-radius: var(--r-sm); border: 1.5px dashed rgb(14 34 56 / 0.3);
+    background: rgb(168 226 76 / calc(var(--g, 0) * 0.5));
+    border-color: color-mix(in srgb, #5E9A14 calc(var(--g, 0) * 100%), rgb(14 34 56 / 0.3));
   }
   @media (max-width: 640px) {
-    .hh__card { padding: var(--s2) var(--s2) var(--s1); }
-    .hh__name { font-size: 0.875rem; }
-    .hh__row { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.6875rem; }
-    .hh__gap { width: 2rem; }
+    .hj__card { padding: var(--s2) var(--s2) var(--s1); }
+    .hj__name { font-size: 0.875rem; }
+    .hj__row { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.6875rem; }
+    .hj__gap { width: 2rem; }
+    .hj__label { font-size: 0.75rem; }
   }
 
-  .hh__note {
-    position: absolute; z-index: 3; left: 50%; bottom: var(--s3); transform: translateX(-50%); width: max-content; max-width: 90%; margin: 0;
-    padding: 0.2rem 0.5rem; border-radius: var(--r-sm); background: rgb(244 245 241 / 0.94);
-    font: 400 var(--t-11)/1.4 var(--f-mono); color: var(--ink-dim);
+  .hj__flood { position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle at 50% 55%, #C6F06E, #A8E24C 60%); opacity: 0; pointer-events: none; }
+
+  .hj__copy {
+    position: absolute; z-index: 7; left: max(var(--s6), calc((100% - var(--col)) / 2)); bottom: var(--s8);
+    max-width: min(26rem, calc(100% - 2 * var(--s4)));
+    padding: var(--s4) var(--s5, 1.25rem); border-radius: var(--r-lg);
+    background: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px -14px rgb(14 34 56 / 0.4);
   }
+  .hj__copy .back { display: inline-block; margin-bottom: var(--s2); color: #4A5A6A; text-decoration: none; }
+  .hj__copy .back:hover { color: #0E2238; }
+  .hj__desc { margin: 0; font-size: var(--t-16, 1rem); line-height: 1.5; color: #0E2238; }
+  @media (max-width: 640px) { .hj__copy { left: var(--s4); bottom: var(--s6); } }
 
-  /* No script: the photo and the title only. */
-  .hh:not(.is-live, .is-still) :is(.hh__shoe, .hh__shadow, .hh__card) { display: none; }
+  .hj__note {
+    position: absolute; z-index: 7; right: var(--s4); bottom: var(--s3); margin: 0;
+    padding: 0.2rem 0.5rem; border-radius: var(--r-sm); background: rgb(255 255 255 / 0.92);
+    font: 400 var(--t-11)/1.4 var(--f-mono); color: #4A5A6A;
+  }
+  @media (max-width: 640px) { .hj__note { left: var(--s4); right: auto; bottom: auto; top: var(--s3); } }
 
-  /* Reduced motion: the three shoes on the slab, title kept, no cards over it. */
-  .hh.is-still .hh__card { display: none; }
+  /* No script: the scene and the title only. */
+  .hj:not(.is-live, .is-still) :is(.hj__stage, .hj__over) { display: none; }
 </style>
