@@ -1,0 +1,1 @@
+Edit the reference photo into its nearest depth layer. Keep only the wildflower meadow and tall grass in the near foreground along the bottom of the frame, exactly where they are. Everything else (sky, mountains, valley, lake, trees) becomes fully transparent. Same framing, same light. Transparent background. No text, no logos.

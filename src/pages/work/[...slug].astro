@@ -6,6 +6,7 @@ import Quotes from '../../components/race/Quotes.astro';
 import Flow from '../../components/race/Flow.astro';
 import CaseTile from '../../components/race/CaseTile.astro';
 import HeroShoes from '../../components/race/HeroShoes.astro';
+import HeroShoesGranite from '../../components/race/HeroShoesGranite.astro';
 import * as lucide from 'lucide-static';
 import '../../styles/tiles.css';
 
@@ -45,6 +46,7 @@ const outcomes = d.impact.map((i) =>
   {/* A full-height mood scene, when the case has one, opens the page and
       carries the back link, title and description itself. */}
   {d.hero === 'shoes' && <HeroShoes title={d.title} description={d.description} />}
+  {d.hero === 'shoes-granite' && <HeroShoesGranite title={d.title} description={d.description} />}
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
   <section class:list={['band casehero on-night', { 'casehero--after': d.hero }]}>
