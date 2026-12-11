@@ -353,7 +353,8 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
         run();
       };
 
-      const tick = (t: number) => {
+      const tick = () => {
+        const t = performance.now();   // same clock as the step's start
         const dt = last ? Math.min(64, t - last) : 16; last = t;
         if (anim) {
           const u = clamp((t - anim.t0) / anim.ms);
