@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
+import PrevNext from '../../components/race/PrevNext.astro';
 
 export async function getStaticPaths() {
   const notes = await getCollection('blog');
@@ -13,6 +14,13 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+
+/* Neighbours in the list page's order (newest first), wrapping at the ends. */
+const list = (await getCollection('blog'))
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const at = list.findIndex((e) => e.id === entry.id);
+const near = (k: number) => { const e = list[(at + k + list.length) % list.length]; return { href: `/notes/${e.id}/`, title: e.data.title }; };
 
 const fmtLong = (dt: Date) =>
   dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -62,7 +70,7 @@ const minutes = Math.max(1, Math.ceil(words / 230));
   )}
 
   <section class="band on-snow tight">
-    <a class="backlink link hit" href="/notes/"><span class="arrow arrow--back" aria-hidden="true">←</span> All notes</a>
+    <PrevNext prev={near(-1)} next={near(1)} label="More notes" />
   </section>
 
 <style>

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import RaceLayout from '../../layouts/RaceLayout.astro';
 import Words from '../../components/race/Words.astro';
+import PrevNext from '../../components/race/PrevNext.astro';
 import ResponsiveGameMount from '../../components/sections/ResponsiveGameMount.tsx';
 
 export async function getStaticPaths() {
@@ -14,6 +15,13 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+
+/* Neighbours in the list page's order (newest first), wrapping at the ends. */
+const list = (await getCollection('labs'))
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const at = list.findIndex((e) => e.id === entry.id);
+const near = (k: number) => { const e = list[(at + k + list.length) % list.length]; return { href: `/labs/${e.id}/`, title: e.data.title }; };
 
 const notes = await getCollection('blog');
 const related = d.note ? notes.find((n) => n.id === d.note) : undefined;
@@ -84,7 +92,7 @@ const playable = entry.id === 'runner';
         Written up in <a class="link" href={`/notes/${related.id}/`}>{related.data.title}</a>.
       </p>
     )}
-    <a class="backlink link hit" href="/labs/"><span class="arrow arrow--back" aria-hidden="true">←</span> All AI Labs</a>
+    <PrevNext prev={near(-1)} next={near(1)} label="More AI Labs projects" />
   </section>
 
 <style>
@@ -138,8 +146,7 @@ const playable = entry.id === 'runner';
   .exhibit__cta { margin-top: var(--s6); }
   .herocta { margin-top: var(--s8); }
 
-  .foot { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s8); align-items: baseline; }
-  .foot > * { max-width: none; }
+  .foot > .related { margin-bottom: var(--s6); }
   .related { font-size: var(--t-14); color: var(--fg-dim); }
   .backlink {
     font-family: var(--f-mono); font-size: var(--t-11);

@@ -1,0 +1,38 @@
+---
+/**
+ * Previous and next entry of the same kind, at the end of an article, so a
+ * reader can keep browsing. Order is the list page's (newest first); it wraps
+ * around, so there is always a way on.
+ */
+interface Link { href: string; title: string }
+interface Props { prev: Link; next: Link; label: string }
+const { prev, next, label } = Astro.props;
+---
+<nav class="pn" aria-label={label}>
+  <a class="pn__link hit" href={prev.href} rel="prev">
+    <span class="pn__dir registry"><span class="arrow arrow--back" aria-hidden="true">←</span> Previous</span>
+    <span class="pn__title">{prev.title}</span>
+  </a>
+  <a class="pn__link pn__link--next hit" href={next.href} rel="next">
+    <span class="pn__dir registry">Next <span class="arrow arrow--fwd" aria-hidden="true">→</span></span>
+    <span class="pn__title">{next.title}</span>
+  </a>
+</nav>
+
+<style>
+  .pn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); max-width: 68rem; margin-inline: auto; }
+  .pn__link {
+    display: flex; flex-direction: column; gap: var(--s2); padding: var(--s6);
+    border: 1px solid var(--rule); color: var(--fg); text-decoration: none;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+  .pn__link:hover { background: var(--raise); border-color: var(--fg-dim); }
+  .pn__link--next { text-align: right; align-items: flex-end; }
+  .pn__dir { color: var(--fg-dim); }
+  .pn__title { font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3, 1.375rem); line-height: 1.2; text-wrap: balance; }
+  @media (max-width: 640px) {
+    .pn { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .pn__link { padding: var(--s4); }
+    .pn__title { font-size: var(--t-18, 1.125rem); }
+  }
+</style>
