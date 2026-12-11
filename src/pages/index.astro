@@ -14,6 +14,11 @@ const projects = byDate(await getCollection('projects'));
 const labs = byDate(await getCollection('labs'));
 const notes = byDate(await getCollection('blog'));
 
+/* AI Labs projects with a recorded loop of the project in use. Only these
+   play in the Labs tile; the rest are on the AI Labs page. */
+const loops = ['rimward', 'turntable-trivia', 'runner'];
+const reel = labs.filter((l) => loops.includes(l.id));
+
 /* Where each case sits in the bento grid. */
 const area: Record<string, string> = {
   'warranty-claims-process-optimization': 'w',
@@ -46,7 +51,7 @@ const area: Record<string, string> = {
       </div>
     </section>
 
-    {projects.map((p) => area[p.id] && <CaseTile entry={p} style={`grid-area:${area[p.id]}`} eager />)}
+    {projects.map((p) => area[p.id] && <CaseTile entry={p} style={`grid-area:${area[p.id]}`} eager tagged />)}
 
     <TwintTile style="grid-area:t" />
 
@@ -60,31 +65,29 @@ const area: Record<string, string> = {
       </a>
     </div>
 
-    <!-- Labs: a deck of cards. Swipe or press the arrows and the top card
-         goes to the back. The tile title opens the full list. -->
+    <!-- Labs: recordings of the projects in use, one at a time, full bleed.
+         Each plays to its end, then the next one starts. Hover pauses it;
+         the arrows and a sideways swipe change it; the title opens the list. -->
     <section class="tile t-violet labs" style="grid-area:l" aria-labelledby="labs-h">
-      <div class="tile__head">
+      <ul class="reel" role="list">
+        {reel.map((l, i) => (
+          <li class="reel__item" data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
+            <a class="reel__link" href={`/labs/${l.id}/`} draggable="false" tabindex={i === 0 ? undefined : -1}>
+              <video class="reel__video" data-src={`/videos/labs/${l.id}.mp4`} poster={`/images/labs/${l.id}-loop.webp`}
+                muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+              <span class="reel__name">{l.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="tile__head labs__head">
         <a id="labs-h" class="tile__title" href="/labs/">AI Labs <span class="count">{labs.length}</span><span class="go" aria-hidden="true">→</span></a>
         <span class="labs__nav">
+          <button class="labs__btn labs__play" type="button" aria-label="Pause the AI Labs videos" aria-pressed="false"><span aria-hidden="true">❚❚</span></button>
           <button class="labs__btn" type="button" data-dir="-1" aria-label="Previous AI Labs project">‹</button>
           <button class="labs__btn" type="button" data-dir="1" aria-label="Next AI Labs project">›</button>
         </span>
       </div>
-      <ul class="deck" role="list">
-        {labs.map((l, i) => {
-          const img = previewImage(l);
-          return (
-            <li class="deck__item" data-pos={i}>
-              <a class="deck__card" href={`/labs/${l.id}/`} draggable="false">
-                {img
-                  ? <img src={img} alt="" loading="lazy" decoding="async" draggable="false" />
-                  : <span class="deck__blank" aria-hidden="true">{l.data.title}</span>}
-                <span class="deck__name">{l.data.title}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
     </section>
 
     <!-- Notes: a list like Apple Notes. On a laptop the tile has a fixed
@@ -109,58 +112,62 @@ const area: Record<string, string> = {
   </div>
 
 <script>
-  /* Labs deck. Each card has a position: 0 is on top, the last is at the
-     back. Next sends the top card to the back; Previous brings the back card
-     to the top. A horizontal drag on the top card does the same. Only the
-     top card can be focused or opened. */
-  const deck = document.querySelector<HTMLElement>('.deck');
-  if (deck) {
-    const items = [...deck.querySelectorAll<HTMLLIElement>('.deck__item')];
-    const n = items.length;
-    let order = items.map((_, i) => i);   // order[pos] = item index
-    const paint = () => {
-      order.forEach((idx, pos) => {
-        const el = items[idx];
-        el.dataset.pos = String(Math.min(pos, 3));
-        el.style.zIndex = String(n - pos);
-        const top = pos === 0;
-        el.inert = !top;
+  /* Labs reel. One recording at a time; when it ends the next starts. Only
+     the one on screen and the next one load. It plays only while the tile is
+     on screen, and not at all with reduced motion (the posters show). */
+  const reel = document.querySelector<HTMLElement>('.reel');
+  if (reel) {
+    const tile = reel.closest<HTMLElement>('.labs')!;
+    const items = [...reel.querySelectorAll<HTMLLIElement>('.reel__item')];
+    const vids = items.map((li) => li.querySelector<HTMLVideoElement>('video')!);
+    const playBtn = tile.querySelector<HTMLButtonElement>('.labs__play')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, seen = false, hover = false, stopped = still;
+    const load = (i: number) => { const v = vids[i]; if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
+    const sync = () => {
+      const v = vids[cur];
+      const go = seen && !hover && !stopped && document.visibilityState === 'visible';
+      vids.forEach((o, i) => { if (i !== cur && !o.paused) o.pause(); });
+      if (go) { load(cur); load((cur + 1) % vids.length); v.play().catch(() => {}); } else if (!v.paused) v.pause();
+      playBtn.setAttribute('aria-pressed', String(stopped));
+      playBtn.setAttribute('aria-label', stopped ? 'Play the AI Labs videos' : 'Pause the AI Labs videos');
+      playBtn.firstElementChild!.textContent = stopped ? '▶' : '❚❚';
+    };
+    const show = (i: number) => {
+      const n = items.length;
+      vids[cur].pause();
+      cur = ((i % n) + n) % n;
+      items.forEach((li, k) => {
+        const on = k === cur;
+        li.classList.toggle('is-on', on);
+        if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
+        li.querySelector('a')!.tabIndex = on ? 0 : -1;
       });
+      try { vids[cur].currentTime = 0; } catch {}
+      sync();
     };
-    const next = () => { order = [...order.slice(1), order[0]]; paint(); };
-    const prev = () => { order = [order[n - 1], ...order.slice(0, n - 1)]; paint(); };
-    document.querySelectorAll<HTMLButtonElement>('.labs__btn').forEach((b) =>
-      b.addEventListener('click', () => (b.dataset.dir === '1' ? next() : prev())));
+    vids.forEach((v, i) => v.addEventListener('ended', () => { if (i === cur) show(cur + 1); }));
+    tile.querySelectorAll<HTMLButtonElement>('.labs__btn[data-dir]').forEach((b) =>
+      b.addEventListener('click', () => show(cur + Number(b.dataset.dir))));
+    playBtn.addEventListener('click', () => { stopped = !stopped; sync(); });
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      reel.addEventListener('pointerenter', () => { hover = true; sync(); });
+      reel.addEventListener('pointerleave', () => { hover = false; sync(); });
+    }
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: 0.4 }).observe(tile);
+    document.addEventListener('visibilitychange', sync);
 
-    let startX = 0, dx = 0, dragging = false, moved = false, active: HTMLElement | null = null;
-    deck.addEventListener('pointerdown', (e) => {
-      const li = (e.target as HTMLElement).closest<HTMLElement>('.deck__item');
-      if (!li || li.dataset.pos !== '0') return;
-      active = li; startX = e.clientX; dx = 0; dragging = true; moved = false;
-      li.classList.add('is-drag');
+    // A sideways swipe or drag changes the project; it must not open it.
+    let x0 = 0, y0 = 0, down = false, moved = false;
+    reel.addEventListener('pointerdown', (e) => { down = true; moved = false; x0 = e.clientX; y0 = e.clientY; });
+    reel.addEventListener('pointerup', (e) => {
+      if (!down) return; down = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { moved = true; show(cur + (dx < 0 ? 1 : -1)); }
     });
-    addEventListener('pointermove', (e) => {
-      if (!dragging || !active) return;
-      dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) moved = true;
-      active.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
-    });
-    const release = () => {
-      if (!dragging || !active) return;
-      dragging = false;
-      const li = active; active = null;
-      li.classList.remove('is-drag');
-      li.style.transform = '';
-      if (Math.abs(dx) > 70) {
-        li.classList.add(dx > 0 ? 'is-out-r' : 'is-out-l');
-        setTimeout(() => { li.classList.remove('is-out-r', 'is-out-l'); next(); }, 260);
-      }
-    };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
-    // A drag must not open the card it started on.
-    deck.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
-    paint();
+    reel.addEventListener('pointercancel', () => { down = false; });
+    reel.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    show(0);
   }
 
   /* Notes scrollbar: size and place the drawn thumb from the list's scroll. */
@@ -355,50 +362,30 @@ const area: Record<string, string> = {
   .go { transition: transform var(--dur-fast) var(--ease); }
   .tile__title:hover .go { transform: translateX(3px); }
 
-  /* ---------- Labs deck ---------- */
+  /* ---------- Labs reel ---------- */
+  .labs { position: relative; overflow: hidden; padding: 0; }
+  .labs__head { position: relative; z-index: 2; padding: var(--s4) var(--s4) var(--s8);
+    background: linear-gradient(to bottom, rgb(20 14 40 / 0.9) 35%, rgb(20 14 40 / 0)); pointer-events: none; }
+  .labs__head > * { pointer-events: auto; }
   .labs__nav { display: flex; gap: var(--s1); }
   .labs__btn {
-    width: 2.75rem; height: 2.75rem; border-radius: 50%;
-    border: 0; background: rgba(233,237,230,0.1); color: inherit;
-    font-size: 1.375rem; line-height: 1; cursor: pointer;
+    width: 2rem; height: 2rem; border-radius: 50%; border: 0; display: grid; place-items: center;
+    background: rgba(233,237,230,0.14); color: inherit; font-size: 1.125rem; line-height: 1; cursor: pointer;
+    transition: background var(--dur-fast) var(--ease);
   }
-  .labs__btn:hover { background: rgba(233,237,230,0.2); }
-  .deck {
-    position: relative; flex: 1; min-height: 11rem; margin: 0; padding: 0; list-style: none;
-    touch-action: pan-y;
+  .labs__btn:hover { background: rgba(233,237,230,0.26); }
+  .labs__play { font-size: 0.625rem; letter-spacing: -0.1em; }
+  .reel { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; touch-action: pan-y; }
+  .reel__item { position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s var(--ease); }
+  .reel__item.is-on { opacity: 1; z-index: 1; }
+  .reel__link { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; -webkit-user-drag: none; }
+  .reel__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #140e28; }
+  .reel__name {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s8) var(--s4) var(--s4);
+    font-family: var(--f-display); font-weight: 600; font-size: var(--t-h3, 1.375rem); line-height: 1.15;
+    background: linear-gradient(to top, rgb(20 14 40 / 0.85), rgb(20 14 40 / 0));
   }
-  .deck__item {
-    position: absolute; left: 50%; top: 46%;
-    width: min(15rem, 64%);
-    translate: -50% -50%;
-    transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
-  }
-  /* Before the script runs, only the first card shows. */
-  .deck__item:not([data-pos="0"]) { opacity: 0; }
-  .deck__item[data-pos="0"] { transform: rotate(-2deg); opacity: 1; }
-  .deck__item[data-pos="1"] { transform: translate(10%, -6%) rotate(4deg) scale(0.95); opacity: 1; }
-  .deck__item[data-pos="2"] { transform: translate(18%, -11%) rotate(9deg) scale(0.9); opacity: 0.85; }
-  .deck__item[data-pos="3"] { transform: translate(18%, -11%) rotate(9deg) scale(0.9); opacity: 0; }
-  .deck__item.is-drag { transition: none; cursor: grabbing; }
-  .deck__item.is-out-r { transform: translateX(140%) rotate(18deg) !important; opacity: 0; }
-  .deck__item.is-out-l { transform: translateX(-140%) rotate(-18deg) !important; opacity: 0; }
-  .deck__card {
-    display: flex; flex-direction: column; gap: var(--s2);
-    padding: var(--s2) var(--s2) var(--s3);
-    border-radius: var(--r-md); background: #F4F5F1; color: var(--ink);
-    text-decoration: none; cursor: grab; user-select: none; -webkit-user-drag: none;
-    box-shadow: 0 14px 28px -12px rgba(0,0,0,0.6);
-  }
-  .deck__card img, .deck__blank {
-    width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
-    border-radius: calc(var(--r-md) - 4px); pointer-events: none;
-  }
-  .deck__blank {
-    display: grid; place-items: center; padding: var(--s2); box-sizing: border-box;
-    background: #E9E2CB; font-family: var(--f-display); font-weight: 600; text-align: center;
-  }
-  .deck__name { font-size: var(--t-14); font-weight: 600; line-height: 1.2; padding-inline: var(--s1);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reel__link:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
   /* ---------- Notes list ---------- */
   .notes__list {
@@ -451,7 +438,7 @@ const area: Record<string, string> = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(a.tile:hover), .deck__item { transition: none; }
+    :global(a.tile:hover), .reel__item { transition: none; }
   }
 </style>
 </RaceLayout>

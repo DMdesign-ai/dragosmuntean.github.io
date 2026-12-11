@@ -5,8 +5,9 @@ import Flow from './Flow.astro';
 import WarrantyPhone from './WarrantyPhone.astro';
 import { caseLook, helpTileFlow } from '../../lib/cases';
 
-interface Props { entry: CollectionEntry<'projects'>; style?: string; class?: string; eager?: boolean }
-const { entry, style, class: extra, eager = false } = Astro.props;
+/* `tagged`: say it is a case study, for the homepage, where it sits among other kinds of tile. */
+interface Props { entry: CollectionEntry<'projects'>; style?: string; class?: string; eager?: boolean; tagged?: boolean }
+const { entry, style, class: extra, eager = false, tagged = false } = Astro.props;
 const loading = eager ? 'eager' : 'lazy';
 const look = caseLook[entry.id];
 const d = entry.data;
@@ -21,7 +22,7 @@ const d = entry.data;
           : <img src={look.img} alt={look.alt} loading={loading} decoding="async" />}
     </span>
     <span class="case__text">
-      <span class="case__meta">{d.company} · {d.date.getFullYear()}</span>
+      <span class="case__meta">{tagged && 'Case study · '}{d.company} · {d.date.getFullYear()}</span>
       <span class="case__title">{look.short ?? d.title}</span>
       <span class="case__fig">{d.figure}</span>
     </span>
