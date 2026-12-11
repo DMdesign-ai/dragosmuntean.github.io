@@ -155,12 +155,12 @@ const shoes = [
       mid.style.filter = `blur(${dive * 8}px)`;
       // The other two shoes hang far off in the valley, soft, then fade as you dive.
       farShoes.forEach((el, i) => {
-        const fw = (narrow ? 0.3 : 0.15) * W;
-        const fx = (narrow ? [0.2, 0.8] : [0.12, 0.88])[i] * W;
-        const fy = (narrow ? 0.3 : 0.33) * H - d * H * 0.08;
+        const fw = (narrow ? 0.34 : 0.17) * W;
+        const fx = (narrow ? [0.2, 0.8] : [0.14, 0.86])[i] * W;
+        const fy = (narrow ? 0.42 : 0.46) * H - d * H * 0.08;
         el.style.width = `${fw}px`;
         el.style.transform = `translate3d(${fx - fw / 2 - mx * 16}px, ${fy - fw * R / 2 - my * 10}px, 0) scale(${1 + d * 0.15})`;
-        el.style.opacity = String(0.85 * (1 - seg(p, 0.5, 0.6)));
+        el.style.opacity = String(1 - seg(p, 0.5, 0.6));
       });
 
       const tFade = seg(p, 0.12, 0.26);
@@ -212,7 +212,6 @@ const shoes = [
         shoes.slice(1).forEach((s) => (s.style.opacity = '0'));
         glows.forEach((g) => (g.style.opacity = '0'));
         cards.forEach((c) => (c.style.opacity = '0'));
-        root.classList.remove('is-row');
       } else {
         // Inside the store: the camera settles, each shoe drops onto its pad,
         // the pad lights as the shoe lands, the card floats in above it.
@@ -231,13 +230,14 @@ const shoes = [
           y: H / 2 + ((H - dh) / 2 + v * dh - H / 2) * zoom - my * 6,
         });
         const padW = P.w * dw * zoom;
-        const sw = padW * (narrow ? 1.55 : 1.7);
+        const gapPx = (P.x[1] - P.x[0]) * dw * zoom;                // pad to pad
+        const sw = gapPx * 0.8;                                      // never wider than the gap
         shoes.forEach((s, i) => {
           const t = clamp((land - i * 0.16) / 0.55);
           const pad = at(P.x[i], P.y);
-          const hover = sw * R * 0.06;                                // floats just above the pad
-          const bottom = pad.y - hover - (1 - back(t)) * H * 0.4;
-          const cy = bottom - sw * R * 0.42;
+          // The sole rests on the pad's centre line once landed.
+          const h = sw * R;
+          const cy = pad.y - 0.42 * h - (1 - back(t)) * H * 0.4;
           s.style.transformOrigin = '50% 50%';
           s.style.filter = 'none';
           put(s, pad.x, cy, sw, 0, `scale(${mix(0.85, 1, out3(t))})`);
@@ -250,10 +250,9 @@ const shoes = [
           const c = cards[i];
           const k = out3(seg(p, [0.84, 0.865, 0.885][i], [0.92, 0.945, 0.965][i]));
           c.style.opacity = String(k);
-          c.style.width = `${narrow ? W * 0.3 : Math.min(sw * 0.82, 250)}px`;
-          c.style.transform = `translate3d(${pad.x}px, ${cy - sw * R * 0.36 - 12 + (1 - k) * 14}px, 0) translate(-50%, -100%)`;
+          c.style.width = `${Math.min(gapPx * 0.92, 240)}px`;
+          c.style.transform = `translate3d(${pad.x}px, ${cy - h * 0.36 - 12 + (1 - k) * 14}px, 0) translate(-50%, -100%)`;
         });
-        root.classList.toggle('is-row', land >= 1);
         const g = seg(p, 0.92, 0.99);
         gaps.forEach((el) => el.style.setProperty('--g', String(Math.sin(g * Math.PI))));
       }
@@ -313,7 +312,7 @@ const shoes = [
   .hj__mid { z-index: 2; transform-origin: 50% 70%; }
   .hj__near { z-index: 3; transform-origin: 50% 100%; pointer-events: none; }
   .hj__store { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; visibility: hidden; }
-  .hj__far-shoe { position: absolute; left: 0; top: 0; z-index: 3; max-width: none; height: auto; filter: blur(5px) saturate(0.9); opacity: 0.85; will-change: transform; }
+  .hj__far-shoe { position: absolute; left: 0; top: 0; z-index: 3; max-width: none; height: auto; filter: blur(2.5px); opacity: 1; will-change: transform; }
 
   /* The title stands in the landscape: behind the hills, in front of the sky. */
   .hj__title {
@@ -339,13 +338,6 @@ const shoes = [
     box-shadow: 0 0 40px 8px rgb(168 226 76 / 0.45);
   }
   .hj__part--rfid { filter: drop-shadow(0 0 18px rgb(168 226 76 / 0.9)); }
-  /* Resting in the row, each shoe drifts on its own beat. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hj.is-row .hj__bob { animation: hj-bob 3.6s ease-in-out infinite alternate; }
-    .hj.is-row .hj__shoe[data-i='1'] .hj__bob { animation-delay: -1.2s; }
-    .hj.is-row .hj__shoe[data-i='2'] .hj__bob { animation-delay: -2.3s; }
-  }
-  @keyframes hj-bob { to { transform: translateY(-4%) rotate(-1.2deg); } }
 
   .hj__over { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
   .hj__label {
