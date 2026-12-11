@@ -24,6 +24,7 @@
   .t-lime   { background: var(--hivis); --fg: var(--hivis-ink); --fg-dim: #2E3A16; }
   .t-mist   { background: linear-gradient(170deg, #E4F2C8 0%, #BFE08A 100%); }
   .t-snow   { background: var(--mist); --fg: var(--ink); }
+  .t-navy   { background: linear-gradient(160deg, #1A2550 0%, #0A0F22 100%); --fg: var(--mist); --fg-dim: #AEB5CC; --fig: var(--hivis); }
   .t-violet { background: linear-gradient(160deg, #2A2550 0%, #15122A 100%); --fg: var(--mist); --fg-dim: #B3AECB; }
   .t-paper  { background: #F7F2E4; --fg: var(--ink); --fg-dim: #4F5149; --rule: #E4DCC6; }
 
@@ -38,6 +39,10 @@
   .case--screen .wp { height: 100%; max-width: 62%; width: auto; transition: transform var(--dur) var(--ease); }
   .case--screen:hover .wp { transform: translateY(-4px); }
   /* Help Center: the flow, drawn in the tile's ink. */
+  .case--game .case__media { display: grid; place-items: center; padding: var(--s8) var(--s6) var(--s4); }
+  .case--game .eg { height: 100%; max-width: 62%; width: auto; transition: transform var(--dur) var(--ease); }
+  .case--game:hover .eg { transform: translateY(-4px); }
+
   .case--flow .case__media { display: flex; align-items: center; padding: var(--s6) var(--s6) 0; }
   .case--flow .flow { width: 100%; }
   .t-sky .packet { fill: var(--ink); }

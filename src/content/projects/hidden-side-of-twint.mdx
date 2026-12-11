@@ -1,0 +1,134 @@
+---
+title: "Hidden Side of TWINT"
+description: "A tilt game hidden behind an emoji in TWINT payments. I took it from a hackathon idea to a shipped feature, and six hallway tests decided what its levels became."
+date: 2026-12-01
+tags: ["Prototyping", "Hallway Testing", "Interaction Design"]
+category: "work"
+company: "TWINT"
+figure: "Hackathon idea, now shipped"
+hero: game
+role: "UX/UI Designer"
+duration: "Design from August to September 2026"
+impact:
+  - { text: "Won the TWINT Hackathon 2026", icon: Trophy }
+  - { text: "Six hallway tests changed the levels before the build", icon: Users }
+  - { text: "Shipping in the TWINT app, December 2026", icon: Smartphone }
+flow:
+  - - label: "Emoji in a payment message"
+  - - label: "Game opens over the app"
+  - - { label: "Tilt to steer", kind: check }
+    - { label: "Collect every emoji", kind: check }
+    - { label: "Beat the clock", kind: check }
+  - - label: "Six levels, harder each time"
+  - - { label: "Score and high score", kind: result }
+---
+
+import Flow from '../../components/race/Flow.astro';
+import Findings from '../../components/race/graphics/Findings.astro';
+import LevelShift from '../../components/race/graphics/LevelShift.astro';
+import Themes from '../../components/race/graphics/Themes.astro';
+
+{/* Draft. Not linked from the homepage. Before this goes anywhere public, check
+    with TWINT what can be shown, and fill the TODOs below. */}
+
+## The idea
+
+TWINT ran a hackathon in 2026, and one team pitched a hidden game: pay someone with the right emoji in the message, and a small game opens. I wasn't on that team. I sat close enough to hear their first meeting, and before it ended I had a working prototype, built with Claude. It already played the way the shipped game does. You tilt the phone to steer, and you collect everything on the board before time runs out.
+
+The project won the hackathon. Then it had to become something that could ship inside a payment app, and I designed it from there.
+
+## How it works
+
+You send or receive money, and the message has the emoji in it. The game opens over the app. You tilt your phone to steer a white disc through a maze and collect every emoji on the board before the clock runs out. There are six levels, then a score. Beat your last one and you get a new high score. Scores aren't kept on a server. Your best one lives on your phone.
+
+<div class="gfx gfx--flow"><Flow steps={frontmatter.flow} dir="down" label="How the game works: an emoji in a payment message opens the game, you tilt to steer, collect every emoji and beat the clock, across six levels, and end with a score and high score." /></div>
+
+## My role
+
+I designed the game and every screen around it: the board, the timer and progress bar, the start, level and end screens, the six levels, the scoring and the seasonal themes. I ran the hallway tests and wrote the handover documentation the developers built from. {/* TODO Dragos: who else was on the project (roles only), e.g. "I worked with a product owner and the iOS and Android developers." */}
+
+## Designing for a tilt
+
+A tilt game has a problem a tap game doesn't. The player's eyes stay on the avatar, and the controller is the whole phone. A few rules came out of that.
+
+The board is always 9 by 11 cells. A bigger phone gets bigger cells, not more of them, so a level is the same route on every device and its clock only has to be tuned once.
+
+Speed is counted in cells per second. Counted in pixels, small screens would play faster, and a level tuned on one phone would be too easy on the next.
+
+The avatar and the hazard are negatives of each other, a white disc and a black one. Walls are rounded squares. Shape carries the meaning, so nobody has to read colour at speed.
+
+Pickups reach further than walls push back, and the avatar's hit area is a little smaller than its drawing. Players never notice that. They do notice a corridor they can't fit through.
+
+## A game inside a payment app
+
+The game had to stay out of the way of what TWINT is for. It mustn't slow down the app or its payments, it closes straight back to the app, and the whole thing was estimated at well under 100 KB, because the themes are emoji and colours, with no new artwork.
+
+There was one real conflict. A tilt game wants the screen to stay on, since you never touch it while you play. A payment app should lock when you put it down. {/* TODO Dragos: what was decided about the screen lock, and why. */}
+
+## Testing it in the hallway
+
+The game was a secret, so I couldn't test it with customers. I tested it in the office instead, with six colleagues, and I brought people from the project along to watch.
+
+That mattered. Part of the team wanted one level and simple walls, which was fair for a small hidden feature. In the design file, the first reaction to my level plan was a question: weren't we doing one level? I thought one level would bore people and walls that catch you would make them quit. Arguing didn't settle it. Watching someone get stuck in a corner did.
+
+<Findings
+  label="What testers did, and what changed. Testers dragged the avatar with a finger; no tutorial was added. They got stuck on wall corners; the avatar now can't catch at the top and bottom. They couldn't tell levels 1 to 3 apart and quit on level 3; a time-only level was cut and a fourth hazard level added. They weren't sure the hazard was dangerous; it was kept as designed, to watch after launch."
+  sawLabel="What testers did"
+  thenLabel="What changed"
+  rows={[
+    { saw: "Didn't read the hint and tried to drag the avatar with a finger", then: "No tutorial for now. People work it out by playing", kept: true },
+    { saw: "Got stuck on wall corners, and found it frustrating", then: "The avatar can't catch on the top and bottom walls" },
+    { saw: "Couldn't tell levels 1 to 3 apart, and quit on level 3", then: "One time-only level cut, a level with four hazards added" },
+    { saw: "Weren't sure the hazard was dangerous, and asked for a skull", then: "Kept as designed, to watch after launch", kept: true },
+  ]}
+/>
+
+The levels are the clearest change. Testers couldn't tell the first three apart, because only the clock changed, and nobody watches the clock while steering. We kept one time-only step, then let hazards carry the difficulty, up to four on the last level, one of them blocking the way up and down. We also added a 5° offset, so a phone held the way people hold a phone counts as level.
+
+<LevelShift
+  label="The six levels before and after testing. Planned in August: baseline, less time, less time, then one, two and three hazards. Decided on 18 September: baseline, less time, then one, two, three and four hazards."
+  beforeLabel="Planned, August"
+  afterLabel="After testing, September"
+  before={[{}, { time: true }, { time: true }, { hazards: 1 }, { hazards: 2 }, { hazards: 3 }]}
+  after={[{}, { time: true }, { hazards: 1 }, { hazards: 2 }, { hazards: 3 }, { hazards: 4 }]}
+/>
+
+## One string per season
+
+The game follows the calendar: hearts most of the year, eggs at Easter, a pumpkin at Halloween, eight themes in all. Only three things change with a season: the emoji you collect, the walls and the background. The avatar and the hazard never change, because they decide whether your run goes on.
+
+Making the collectible an emoji was a trade. A season is one string. There's no artwork to export for each platform, and a theme can be switched on remotely, without an app release. The cost is that emoji look different on iPhone and Android, and pale ones like the egg have to be checked against the white avatar before a season goes live.
+
+<Themes
+  label="The eight seasonal themes as designed, each a different background, wall colour and collectible: hearts, Valentine's roses, Easter eggs, footballs, cheese for the 1st of August, party poppers for TWINT's birthday, pumpkins for Halloween and Christmas trees."
+  themes={[
+    { name: "All year", bg: "#0F1F5A", wall: "rgba(126,147,196,0.65)", glyph: "❤️" },
+    { name: "Valentine's Day", bg: "#AD4A73", wall: "rgba(195,128,156,0.65)", glyph: "🌹" },
+    { name: "Easter", bg: "#C78400", wall: "rgba(91,156,178,0.65)", glyph: "🥚" },
+    { name: "Football", bg: "#124D1C", wall: "rgba(78,165,92,0.65)", glyph: "⚽️" },
+    { name: "1st of August", bg: "#F44336", wall: "rgba(192,133,121,0.65)", glyph: "🧀" },
+    { name: "TWINT's birthday", bg: "#470C08", wall: "rgba(165,77,78,0.65)", glyph: "🎉" },
+    { name: "Halloween", bg: "#711B71", wall: "rgba(193,123,193,0.65)", glyph: "🎃" },
+    { name: "Christmas", bg: "#F44336", wall: "#153518", glyph: "🎄" },
+  ]}
+/>
+
+## Results
+
+The game won the TWINT Hackathon 2026 and is shipping in the TWINT app now, in December 2026. It's too early for numbers. Every time someone finds it, it's logged, so there will be some. {/* TODO: add numbers once there are some. */}
+
+## Looking back
+
+### What I took from it
+
+A working prototype in the first hour changed every conversation after it. People were arguing about a game they had already played. And when the arguments got stuck, six people in a hallway settled them faster than any meeting.
+
+### Why this design
+
+A fixed board that scales, tilt as the only control, and a theme that is one string. Each choice kept a hidden side feature small enough for a small team to ship, test and change.
+
+### What I gave up
+
+A bigger game. I had more levels planned, more enemy types, more animation, and longer runs where each level builds on the one before. It would have been more fun, and it was too much for a small hidden feature, so I cut it.
+
+The harder one is access. Tilt is the only control, so people who can't hold a phone steady can't play, and the game doesn't open at all when accessibility settings are on. I wrote down who that leaves out and asked for the decision to be signed off by name, so it couldn't turn up later as something we forgot.

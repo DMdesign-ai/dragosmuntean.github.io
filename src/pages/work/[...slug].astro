@@ -8,6 +8,7 @@ import CaseTile from '../../components/race/CaseTile.astro';
 import HeroShoes from '../../components/race/HeroShoes.astro';
 import HeroShoesGranite from '../../components/race/HeroShoesGranite.astro';
 import WarrantyPhone from '../../components/race/WarrantyPhone.astro';
+import EggPhone from '../../components/race/EggPhone.astro';
 import * as lucide from 'lucide-static';
 import '../../styles/tiles.css';
 
@@ -32,7 +33,7 @@ const year = d.date.getFullYear();
 /* A mood scene, when there is one, takes the flow's place at the top. */
 /* The phone hero sits beside the title, in the flow's place; the flow
    then appears in the body instead. */
-const phone = d.hero === 'phone';
+const phone = d.hero === 'phone' || d.hero === 'game';
 const scene = d.hero && !phone;
 const showFlow = d.flow.length > 0 && !d.hero;
 /* Outcome lines with their Lucide icons (used as published, inlined at build). */
@@ -54,14 +55,17 @@ const outcomes = d.impact.map((i) =>
   {d.hero === 'shoes-granite' && <HeroShoesGranite title={d.title} description={d.description} />}
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
-  <section class:list={['band casehero on-night', { 'casehero--after': scene, 'casehero--phone': phone }]}>
+  <section class:list={['band casehero on-night', { 'casehero--after': scene, 'casehero--phone': d.hero === 'phone' }]}>
     {!scene && <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>}
     {!scene && <div class:list={['casetop', { 'casetop--flow': showFlow, 'casetop--phone': phone }]}>
       <div>
         <h1 class="casetitle words"><Words text={d.title} /></h1>
         <p class="casedesc">{d.description}</p>
       </div>
-      {phone && (
+      {d.hero === 'game' && (
+        <div class="casephone"><EggPhone size="hero" /></div>
+      )}
+      {d.hero === 'phone' && (
         <div class="casephone">
           <WarrantyPhone size="hero" />
           <script is:inline>
@@ -190,11 +194,11 @@ const outcomes = d.impact.map((i) =>
   .casehero--phone { view-transition-name: wc-card; }
   .casetop--phone { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s12); align-items: center; margin-bottom: var(--s12); }
   .casetop--phone .casedesc { margin-bottom: 0; }
-  .casephone :global(.wp) { width: clamp(14rem, 19vw, 16.5rem); }
+  .casephone :global(:is(.wp, .eg)) { width: clamp(14rem, 19vw, 16.5rem); }
   @media (max-width: 900px) {
     .casetop--phone { grid-template-columns: minmax(0, 1fr); gap: var(--s8); }
     .casephone { justify-self: center; }
-    .casephone :global(.wp) { width: min(16rem, 70vw); }
+    .casephone :global(:is(.wp, .eg)) { width: min(16rem, 70vw); }
   }
 
   /* Outcome: three across, an icon beside each line. Stacks on a phone. */

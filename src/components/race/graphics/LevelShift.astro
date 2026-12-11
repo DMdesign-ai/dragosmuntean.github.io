@@ -1,0 +1,57 @@
+---
+/**
+ * The six levels before and after hallway testing, side by side. Each level
+ * is a row: what makes it harder than the one before. Facts only, from the
+ * Figma file: the plan from August, and the decision of 18 September 2026.
+ */
+type Level = { time?: boolean; hazards?: number };
+interface Props { before: Level[]; after: Level[]; label: string; beforeLabel: string; afterLabel: string }
+const { before, after, label, beforeLabel, afterLabel } = Astro.props;
+const text = (l: Level, i: number) =>
+  i === 0 ? 'Baseline' : l.hazards ? `${l.hazards} ${l.hazards === 1 ? 'hazard' : 'hazards'}` : 'Less time';
+---
+<div class="gfx ls" role="img" aria-label={label}>
+  {[{ k: beforeLabel, rows: before, mod: 'before' }, { k: afterLabel, rows: after, mod: 'after' }].map((col) => (
+    <div class:list={['ls__col', `ls__col--${col.mod}`]}>
+      <span class="ls__k">{col.k}</span>
+      <ol class="ls__list">
+        {col.rows.map((l, i) => (
+          <li class:list={['ls__row', { 'ls__row--time': !l.hazards && i > 0, 'ls__row--haz': !!l.hazards }]} style={`--i:${i}`}>
+            <span class="ls__n">{i + 1}</span>
+            <span class="ls__what">{text(l, i)}</span>
+            <span class="ls__dots" aria-hidden="true">
+              {Array.from({ length: l.hazards ?? 0 }).map(() => <i></i>)}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.ls');
+</script>
+
+<style>
+  .ls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); }
+  .ls__k { display: block; margin-bottom: var(--s4); font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
+  .ls__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .ls__row {
+    display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+    max-width: none; padding: var(--s2) var(--s3); border-radius: var(--r-sm);
+    background: var(--ground); font-size: var(--t-14); font-weight: 600;
+  }
+  .ls__n { font-family: var(--f-mono); font-size: var(--t-11); color: var(--fg-dim); }
+  .ls__row--time .ls__what { color: var(--fg-dim); font-weight: 500; }
+  .ls__dots { display: flex; gap: 4px; }
+  .ls__dots i { display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent), inset 0 0 0 2px #FF2D55; }
+  .ls__col--after .ls__row--haz { background: color-mix(in srgb, var(--hivis) 28%, var(--ground)); }
+
+  :global(html.js) .ls .ls__row { opacity: 0; transform: translateY(6px); }
+  :global(html.js) .ls.is-in .ls__row { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay: calc(var(--i) * 70ms); }
+  :global(html.js) .ls.is-in .ls__col--after .ls__row { transition-delay: calc(600ms + var(--i) * 70ms); }
+  @media (max-width: 560px) { .ls { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .ls .ls__row { opacity: 1; transform: none; transition: none; } }
+</style>

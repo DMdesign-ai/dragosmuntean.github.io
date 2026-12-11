@@ -1,0 +1,45 @@
+---
+/**
+ * The seasonal themes as small boards: background, wall colour and the
+ * one collectible that changes. Colours and emoji are copied from the theme
+ * frames in Dragos's Figma file; the boards are drawn, not exported.
+ */
+interface Props { themes: { name: string; bg: string; wall: string; glyph: string }[]; label: string }
+const { themes, label } = Astro.props;
+/* A slice of the level 1 board: 5 × 4 cells. */
+const SLICE = ['11111', '10001', '10101', '10001'];
+---
+<div class="gfx th" role="img" aria-label={label}>
+  <ul class="th__list" role="list">
+    {themes.map((t, i) => (
+      <li class="th__item" style={`--bg:${t.bg};--wall:${t.wall};--i:${i}`}>
+        <span class="th__board" aria-hidden="true">
+          {SLICE.flatMap((row) => [...row].map((c) => c === '1' ? <i class="th__wall"></i> : <i class="th__open">{t.glyph}</i>))}
+        </span>
+        <span class="th__name">{t.name}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.th');
+</script>
+
+<style>
+  .th__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+  .th__item { max-width: none; display: grid; grid-template-rows: auto auto; align-content: start; gap: var(--s2); }
+  .th__board {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: var(--s3);
+    border-radius: var(--r-md); background: linear-gradient(180deg, var(--bg) 0%, #000 100%);
+  }
+  .th__board i { aspect-ratio: 1; min-width: 0; overflow: hidden; display: grid; place-items: center; font-style: normal; font-size: clamp(0.625rem, 1.4vw, 0.875rem); line-height: 1; }
+  .th__wall { border-radius: 25%; background: var(--wall); }
+  .th__name { font-size: var(--t-14); font-weight: 600; }
+
+  :global(html.js) .th .th__item { opacity: 0; transform: translateY(8px); }
+  :global(html.js) .th.is-in .th__item { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay: calc(var(--i) * 60ms); }
+  @media (max-width: 640px) { .th__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .th .th__item { opacity: 1; transform: none; transition: none; } }
+</style>

@@ -1,0 +1,47 @@
+---
+/**
+ * What people did in testing, beside what changed because of it. Each row
+ * pairs one observation with one decision. Rows with no change say so.
+ */
+interface Props { rows: { saw: string; then: string; kept?: boolean }[]; label: string; sawLabel: string; thenLabel: string }
+const { rows, label, sawLabel, thenLabel } = Astro.props;
+---
+<div class="gfx fd" role="img" aria-label={label}>
+  <div class="fd__head" aria-hidden="true"><span>{sawLabel}</span><span>{thenLabel}</span></div>
+  <ul class="fd__list" role="list">
+    {rows.map((r, i) => (
+      <li class:list={['fd__row', { 'fd__row--kept': r.kept }]} style={`--i:${i}`}>
+        <span class="fd__saw">{r.saw}</span>
+        <span class="fd__arrow" aria-hidden="true">→</span>
+        <span class="fd__then">{r.then}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { inView } from '../../../lib/inview';
+  inView('.fd');
+</script>
+
+<style>
+  .fd__head, .fd__row { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr); gap: var(--s3); }
+  .fd__head { margin-bottom: var(--s3); font-family: var(--f-mono); font-size: var(--t-10); letter-spacing: var(--tr-mono-t); text-transform: uppercase; color: var(--fg-dim); }
+  .fd__head span:last-child { grid-column: 3; }
+  .fd__list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .fd__row { max-width: none; align-items: center; font-size: var(--t-14); line-height: 1.4; }
+  .fd__saw { padding: var(--s3); border-radius: var(--r-sm); background: var(--ground); color: var(--fg-dim); }
+  .fd__arrow { text-align: center; color: var(--fg-dim); }
+  .fd__then { padding: var(--s3); border-radius: var(--r-sm); background: color-mix(in srgb, var(--hivis) 28%, var(--ground)); font-weight: 600; }
+  .fd__row--kept .fd__then { background: var(--ground); font-weight: 500; }
+
+  :global(html.js) .fd .fd__then { opacity: 0; transform: translateX(-6px); }
+  :global(html.js) .fd.is-in .fd__then { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay: calc(300ms + var(--i) * 120ms); }
+  @media (max-width: 560px) {
+    .fd__head { display: none; }
+    .fd__row { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+    .fd__arrow { display: none; }
+    .fd__list { gap: var(--s4); }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(html.js) .fd .fd__then { opacity: 1; transform: none; transition: none; } }
+</style>

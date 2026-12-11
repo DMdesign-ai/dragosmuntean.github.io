@@ -1,0 +1,251 @@
+---
+/**
+ * The hidden TWINT game on a phone, playing level 1 on a loop.
+ *
+ * Recreated in HTML and CSS from the in-game screens in Dragos's Figma
+ * file ("Easter egg game - Hidden side of TWINT", Design page). These are
+ * not exported screens. The board (9 × 11, walls and pickups) and the HUD
+ * colours follow the designs; the type is the site's own; the heart is an
+ * SVG stand-in for the ❤️ emoji the game uses; the avatar is a plain white
+ * disc with a hexagon, a stand-in for the TWINT logo.
+ *
+ * The screen is drawn at 300 px wide and scaled to fit the phone, the same
+ * way as WarrantyPhone. The avatar walks a route that visits every open
+ * cell, collecting as it goes, then the level-complete sheet comes up and
+ * the board resets. It runs only while on screen, and not at all with
+ * reduced motion (the board then shows a run in progress).
+ */
+interface Props { size?: 'tile' | 'hero'; label?: string }
+const { size = 'tile', label = 'The hidden game on a phone: the player tilts to steer a white disc through a maze and collects every heart before the timer runs out.' } = Astro.props;
+
+/* Level 1 as designed: 1 = wall, 0 = open. The avatar starts at row 7, column 4. */
+const MAP = [
+  '111111111',
+  '100010001',
+  '101010101',
+  '101000101',
+  '100010001',
+  '110111011',
+  '100010001',
+  '101000101',
+  '101010101',
+  '100000001',
+  '111111111',
+];
+const START = [7, 4];
+/* The cells already collected when motion is reduced, as in the Figma welcome screen (12 of 44). */
+const EATEN = ['6-3', '6-5', '7-3', '7-5', '8-3', '8-5', '9-1', '9-2', '9-3', '9-4', '9-5', '9-6'];
+const cells = MAP.flatMap((row, r) => [...row].map((c, col) => ({ r, c: col, wall: c === '1' })));
+const total = cells.filter((x) => !x.wall).length - 1;
+const heart = 'M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.7h2C14 6.2 15.5 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z';
+---
+<div class:list={['eg', `eg--${size}`]} role="img" aria-label={label} data-map={MAP.join('/')} data-start={START.join(',')}>
+  <span class="eg__island" aria-hidden="true"></span>
+  <div class="eg__screen" aria-hidden="true">
+    <div class="eg__ui">
+      <div class="eg__status"><span>9:41</span><span class="eg__bars"><i></i><i></i><i></i><i></i></span></div>
+      <div class="eg__chrome"><span class="eg__x">✕</span><span class="eg__lvl">LEVEL 1</span></div>
+
+      <div class="eg__timer">
+        <svg viewBox="0 0 66 66"><circle class="eg__track" cx="33" cy="33" r="30" /><circle class="eg__ring" cx="33" cy="33" r="30" pathLength="100" /></svg>
+        <span class="eg__time">0:55</span>
+      </div>
+      <div class="eg__count">
+        <svg viewBox="0 0 24 24"><path d={heart} /></svg>
+        <span><b class="eg__n">12</b> / {total}</span>
+      </div>
+      <div class="eg__bar"><span class="eg__fill" style={`--p:${12 / total}`}></span></div>
+
+      <div class="eg__board">
+        {cells.map((x) => x.wall
+          ? <span class="eg__wall" style={`--r:${x.r};--c:${x.c}`}></span>
+          : (x.r === START[0] && x.c === START[1])
+            ? null
+            : <span class:list={['eg__pick', { 'is-eaten': EATEN.includes(`${x.r}-${x.c}`) }]} data-cell={`${x.r}-${x.c}`} style={`--r:${x.r};--c:${x.c}`}><svg viewBox="0 0 24 24"><path d={heart} /></svg></span>)}
+        <span class="eg__me" style={`--r:${START[0]};--c:${START[1]}`}><svg viewBox="0 0 24 24"><path d="M12 4.5l6.5 3.75v7.5L12 19.5l-6.5-3.75v-7.5z" /></svg></span>
+      </div>
+
+      <div class="eg__sheet">
+        <span class="eg__grip"></span>
+        <span class="eg__badge"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" /><path class="eg__tick" d="M8.2 12.2l2.5 2.5 5-5.2" /></svg></span>
+        <span class="eg__title">Level completed</span>
+        <span class="eg__rows">
+          <span><i>Collected {total} / {total}</i><b>4’400</b></span>
+          <span><i>Bonus</i><b>275</b></span>
+          <span class="eg__score"><i>Score</i><b>4’675</b></span>
+        </span>
+        <span class="eg__btn">Next level</span>
+        <span class="eg__btn eg__btn--line">Exit</span>
+      </div>
+      <span class="eg__home"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STEP = 190;        /* ms per cell */
+  const CLOCK = 55;        /* level 1 clock, seconds */
+  const SHOW = 2600;       /* how long the sheet stays up */
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* A route that visits every open cell: depth-first, walking back along
+     the way it came. Not the best route, just a believable one. */
+  function route(map: string[], start: [number, number]) {
+    const open = (r: number, c: number) => map[r]?.[c] === '0';
+    const seen = new Set<string>();
+    const path: [number, number][] = [];
+    const walk = (r: number, c: number) => {
+      seen.add(`${r}-${c}`);
+      path.push([r, c]);
+      for (const [dr, dc] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+        const nr = r + dr, nc = c + dc;
+        if (open(nr, nc) && !seen.has(`${nr}-${nc}`)) { walk(nr, nc); path.push([r, c]); }
+      }
+    };
+    walk(start[0], start[1]);
+    /* Stop at the last new cell; no need to walk home. */
+    let last = 0;
+    const once = new Set<string>();
+    path.forEach(([r, c], i) => { const k = `${r}-${c}`; if (!once.has(k)) { once.add(k); last = i; } });
+    return path.slice(0, last + 1);
+  }
+
+  document.querySelectorAll<HTMLElement>('.eg').forEach((el) => {
+    const screen = el.querySelector<HTMLElement>('.eg__screen')!;
+    const fit = () => el.style.setProperty('--k', String(screen.clientWidth / 300));
+    new ResizeObserver(fit).observe(screen);
+    fit();
+    if (still) return;
+
+    const map = el.dataset.map!.split('/');
+    const start = el.dataset.start!.split(',').map(Number) as [number, number];
+    const path = route(map, start);
+    const me = el.querySelector<HTMLElement>('.eg__me')!;
+    const picks = new Map([...el.querySelectorAll<HTMLElement>('.eg__pick')].map((p) => [p.dataset.cell!, p]));
+    const n = el.querySelector<HTMLElement>('.eg__n')!;
+    const fill = el.querySelector<HTMLElement>('.eg__fill')!;
+    const time = el.querySelector<HTMLElement>('.eg__time')!;
+    const ring = el.querySelector<SVGCircleElement>('.eg__ring')!;
+    const total = picks.size;
+
+    let i = 0, got = 0, t0 = 0, timer = 0, seen = false, done = false;
+    const reset = () => {
+      i = 0; got = 0; done = false; t0 = performance.now();
+      el.classList.remove('is-done');
+      picks.forEach((p) => p.classList.remove('is-eaten'));
+      me.style.setProperty('--r', String(start[0])); me.style.setProperty('--c', String(start[1]));
+      draw();
+    };
+    const draw = () => {
+      n.textContent = String(got);
+      fill.style.setProperty('--p', String(got / total));
+      const left = Math.max(0, CLOCK - (performance.now() - t0) / 1000);
+      time.textContent = `0:${String(Math.ceil(left)).padStart(2, '0')}`;
+      ring.style.strokeDashoffset = String(100 - (left / CLOCK) * 100);
+    };
+    const tick = () => {
+      if (done) { reset(); timer = window.setTimeout(tick, STEP); return; }
+      const [r, c] = path[i];
+      me.style.setProperty('--r', String(r)); me.style.setProperty('--c', String(c));
+      const p = picks.get(`${r}-${c}`);
+      if (p && !p.classList.contains('is-eaten')) { p.classList.add('is-eaten'); got++; }
+      draw();
+      i++;
+      if (i >= path.length) { done = true; el.classList.add('is-done'); timer = window.setTimeout(tick, SHOW); return; }
+      timer = window.setTimeout(tick, STEP);
+    };
+    const run = () => { if (!timer && seen && !document.hidden) { if (!t0) reset(); timer = window.setTimeout(tick, STEP); } };
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? run() : stop(); }).observe(el);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+  });
+</script>
+
+<style>
+  .eg {
+    --k: 1;
+    position: relative; box-sizing: border-box;
+    aspect-ratio: 316 / 666;
+    padding: 2.6%;
+    background: #0B0C0B; border-radius: 13% / 6.2%;
+    box-shadow: 0 30px 60px -24px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.14);
+  }
+  .eg__island {
+    position: absolute; z-index: 3; top: 3.6%; left: 50%; translate: -50% 0;
+    width: 30%; height: 2.9%; border-radius: 999px; background: #0B0C0B;
+  }
+  .eg__screen {
+    position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 11% / 5.2%;
+    background: linear-gradient(180deg, #0F1F5A 0%, #0A171B 30%, #04090B 85%, #050A10 100%);
+  }
+  .eg__ui {
+    position: absolute; left: 0; top: 0; width: 300px; height: 650px;
+    transform: scale(var(--k)); transform-origin: 0 0;
+    font-family: var(--f-read); color: #FAFAFA; font-size: 11px; line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+  }
+  .eg__status { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 26px 0 30px; font-size: 13px; font-weight: 600; }
+  .eg__bars { display: flex; gap: 2px; align-items: flex-end; }
+  .eg__bars i { display: block; width: 3px; background: #FAFAFA; border-radius: 1px; }
+  .eg__bars i:nth-child(1) { height: 4px; } .eg__bars i:nth-child(2) { height: 6px; } .eg__bars i:nth-child(3) { height: 8px; } .eg__bars i:nth-child(4) { height: 10px; }
+
+  .eg__chrome { display: flex; justify-content: space-between; align-items: center; height: 33px; padding: 0 14px; }
+  .eg__x { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.08); font-size: 12px; }
+  .eg__lvl { font-family: var(--f-mono); font-size: 8px; letter-spacing: 0.08em; color: rgba(255,255,255,0.7); }
+
+  .eg__timer { position: relative; width: 66px; height: 66px; margin: 6px auto 0; }
+  .eg__timer svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .eg__timer circle { fill: rgba(255,255,255,0.08); stroke-width: 3; }
+  .eg__track { stroke: rgba(255,255,255,0.18); }
+  .eg__ring { fill: none !important; stroke: rgba(255,255,255,0.85); stroke-dasharray: 100; stroke-dashoffset: 0; stroke-linecap: round; transition: stroke-dashoffset 400ms linear; }
+  .eg__time { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .eg__count { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 16px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .eg__count svg { width: 12px; height: 12px; fill: #F2344B; }
+  .eg__bar { height: 6px; margin: 8px 42px 0; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .eg__fill { display: block; height: 100%; width: 100%; border-radius: 3px; background: #FF2D55; transform: scaleX(var(--p)); transform-origin: left; transition: transform 300ms var(--ease); }
+
+  /* The board: 9 × 11 cells of 28.5 px with 1.5 px gutters, as designed (39 pt cells, 2 pt gutters) at this scale. */
+  .eg__board { --cell: 28.5px; --gut: 1.5px; position: relative; width: calc(9 * var(--cell) + 8 * var(--gut)); height: calc(11 * var(--cell) + 10 * var(--gut)); margin: 24px auto 0; }
+  .eg__board > span { position: absolute; width: var(--cell); height: var(--cell); left: calc(var(--c) * (var(--cell) + var(--gut))); top: calc(var(--r) * (var(--cell) + var(--gut))); }
+  .eg__wall { border-radius: 8px; background: rgba(126,147,196,0.65); }
+  .eg__pick { display: grid; place-items: center; }
+  .eg__pick svg { width: 15px; height: 15px; fill: #F2344B; filter: drop-shadow(0 0 4px rgba(242,52,75,0.45)); transition: transform 420ms cubic-bezier(.18,.9,.32,1), opacity 420ms cubic-bezier(.18,.9,.32,1); }
+  .eg__pick.is-eaten svg { transform: translateY(-16px) scale(1.6); opacity: 0; }
+  .eg__me {
+    z-index: 2; display: grid; place-items: center;
+    transition: left 190ms linear, top 190ms linear;
+  }
+  .eg__me::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px rgba(255,255,255,0.55); }
+  .eg__me svg { position: relative; width: 15px; height: 15px; fill: none; stroke: #0B0C0B; stroke-width: 2.6; stroke-linejoin: round; }
+
+  /* The level-complete sheet. */
+  .eg__sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 470px; z-index: 4;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 22px 34px; box-sizing: border-box;
+    border-radius: 28px 28px 0 0; background: rgba(38,38,38,0.96);
+    box-shadow: 0 -20px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+    transform: translateY(calc(100% + 80px)); visibility: hidden;
+    transition: transform 520ms var(--ease), visibility 0s 520ms;
+  }
+  .eg.is-done .eg__sheet { transform: none; visibility: visible; transition: transform 520ms var(--ease), visibility 0s; }
+  .eg__grip { width: 30px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.3); }
+  .eg__badge { margin-top: 52px; width: 64px; height: 70px; }
+  .eg__badge svg { width: 100%; height: 100%; }
+  .eg__badge path:first-child { fill: #34C759; stroke: #A9EFB9; stroke-width: 0.8; }
+  .eg__tick { fill: none; stroke: #0B2E14; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .eg__title { margin-top: 18px; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+  .eg__rows { display: grid; gap: 12px; width: 184px; margin-top: 22px; font-size: 11.5px; font-weight: 700; color: #A3A3A3; }
+  .eg__rows > span { display: flex; justify-content: space-between; }
+  .eg__rows i { font-style: normal; }
+  .eg__rows b { color: #FAFAFA; font-variant-numeric: tabular-nums; }
+  .eg__score { font-size: 15px; color: #FAFAFA; }
+  .eg__btn { display: block; width: 100%; height: 42px; margin-top: auto; border-radius: 999px; background: #fff; color: #111; text-align: center; line-height: 42px; font-size: 13px; font-weight: 600; }
+  .eg__btn--line { margin-top: 8px; background: none; color: #fff; border: 1px solid #fff; box-sizing: border-box; line-height: 40px; }
+  .eg__home { position: absolute; z-index: 5; bottom: 8px; left: 50%; translate: -50% 0; width: 104px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.85); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eg *, .eg *::before { transition: none !important; animation: none !important; }
+  }
+</style>
