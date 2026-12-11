@@ -8,8 +8,8 @@
  * to three shoes compared on cards, gaps where a shoe has no such spec.
  *
  * Steps: one wheel turn, swipe or key press plays one step to its end, and
- * input waits until it has finished. Valley, shoe opens, store with the
- * shoes landed, specs. On phones the specs are one table instead of cards.
+ * input waits until it has finished. Valley, then the shoe opens, then the
+ * store with the shoes landing and their specs. On phones the specs are one table instead of cards.
  *
  * Choreography: the shoe leads every beat. Parts open as a wave with
  * shrinking gaps (outer parts first, the tag last), labels only fade, the
@@ -64,7 +64,6 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
       </picture>
     ))}
     <h1 class="hj__title">{title.split(' ').map((w) => <span>{w}</span>)}</h1>
-    <a class="hj__crumb back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>
     <p class="hj__desc">{description}</p>
     <!-- The other two shoes, out of focus in the distance: a hint that there are three. -->
     <img class="hj__far-shoe" data-i="1" src={`${img}/tennis.webp`} alt="" width="1200" height="748" />
@@ -114,7 +113,7 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
     const pin = $('.hj__pin'), far = $('.hj__far'), mid = $('.hj__mid'), near = $('.hj__near');
-    const title = $('.hj__title'), crumb = $('.hj__crumb'), desc = $('.hj__desc'), flood = $('.hj__flood');
+    const title = $('.hj__title'), desc = $('.hj__desc'), flood = $('.hj__flood');
     const store = $('.hj__store:not(.hj__lit)'), lits = $$('.hj__lit'), sshoes = $$('.hj__sshoe'), farShoes = $$('.hj__far-shoe');
     const shoes = $$('.hj__shoe'), bobs = $$('.hj__bob'), rig = $('.hj__rig');
     const cards = $$('.hj__card'), table = $('.hj__table'), gaps = $$('.hj__gap');
@@ -156,11 +155,11 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
     let W = 0, H = 0, narrow = false;
     let mx = 0, my = 0, tx = 0, ty = 0;   // pointer, eased and target, -1 to 1
 
-    let tTop = 0, tBot = 0, dH = 0;   // the title's top and bottom, untransformed; description height
+    let dH = 0;   // description height
     const measure = () => {
       W = pin.clientWidth; H = pin.clientHeight; narrow = W / H < 0.8;
       root.classList.toggle('is-narrow', narrow);
-      tTop = title.offsetTop; tBot = tTop + title.offsetHeight; dH = desc.offsetHeight;
+      dH = desc.offsetHeight;
     };
 
     function layer(el: HTMLElement, scale: number, y: number, depth: number) {
@@ -203,16 +202,9 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
       const tFade = seg(p, 0.12, 0.26);
       title.style.opacity = String(cmp ? 0 : 1 - tFade);
       title.style.transform = `translate3d(${-mx * 14}px, calc(${-tFade * 16}% + ${-my * 8}px), 0) scale(${1 + d * 0.08})`;
-      // The link sits above the title and the description under it; both leave with it.
-      const tOut = String(cmp ? 0 : 1 - seg(p, 0.06, 0.18));
-      crumb.style.opacity = desc.style.opacity = tOut;
-      crumb.style.visibility = desc.style.visibility = p > 0.2 ? 'hidden' : 'visible';
-      // Phones: link above, description under the title. Wider screens: both
-      // above it, in the sky, so the description never sits on the shoe.
-      const lift = -my * 8 - tFade * 40;
-      const descTop = narrow ? tBot + 14 : tTop - 14 - dH;
-      crumb.style.transform = `translate3d(${-mx * 14}px, ${(narrow ? tTop : descTop) - 10 + lift}px, 0) translate(-50%, -100%)`;
-      desc.style.transform = `translate3d(${-mx * 14}px, ${descTop + lift}px, 0) translateX(-50%)`;
+      // The description sits under the shoe and leaves with the title.
+      desc.style.opacity = String(cmp ? 0 : 1 - seg(p, 0.06, 0.18));
+      desc.style.visibility = p > 0.2 ? 'hidden' : 'visible';
       flood.style.opacity = String(fl);
 
       // Trail shoe.
@@ -233,6 +225,9 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
         shoes[0].style.opacity = '1';
         shoes[0].style.filter = `blur(${dive * 3}px)`;
         rig.style.transform = `rotateX(${10 * ex}deg) rotateY(${-12 * ex}deg)`;
+        const sole = cy - h / 2 + h * 0.9;                          // the sole's lowest point in the image
+        const dy = Math.min(sole + 14, H - dH - 20) - tFade * 30;
+        desc.style.transform = `translate3d(${-mx * 28}px, ${dy - my * 17}px, 0) translateX(-50%)`;
         for (const [k, s] of Object.entries(SPREAD)) {
           const t = local(k);
           const fly = 1 + dive * 1.4;
@@ -329,8 +324,8 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
          One input plays one step to its end; input waits until it has. The page
          scrolls one screen per step underneath, so leaving and coming back
          lines up with the step you are on. */
-      const STOPS = [0, 0.52, 0.84, 1];
-      const PLAY = [1500, 1900, 1100];                     // ms, step i to i + 1
+      const STOPS = [0, 0.52, 1];
+      const PLAY = [1500, 2800];                           // ms, step i to i + 1
       const N = STOPS.length - 1;
       let step = 0, now = 0, raf = 0, last = 0;
       let anim: { from: number; to: number; t0: number; ms: number } | null = null;
@@ -447,7 +442,7 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
 <style>
   .hj { position: relative; background: #8EC5EE; color: var(--ink); }
   .hj__pin { position: relative; height: calc(100svh - var(--header-h)); min-height: 32rem; overflow: hidden; perspective: 1400px; isolation: isolate; }
-  .hj.is-live { height: calc(100svh - var(--header-h) + 300svh); }   /* one screen per step */
+  .hj.is-live { height: calc(100svh - var(--header-h) + 200svh); }   /* one screen per step */
   .hj.is-live .hj__pin { position: sticky; top: var(--header-h); }
 
   .hj__layer { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; will-change: transform; }
@@ -524,13 +519,10 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
 
   .hj__flood { position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle at 50% 55%, #C6F06E, #A8E24C 60%); opacity: 0; pointer-events: none; }
 
-  /* Above and under the title, in front of the hills so the link can be clicked. */
-  .hj__crumb, .hj__desc { position: absolute; z-index: 7; left: 50%; top: 0; margin: 0; will-change: transform, opacity; text-shadow: 0 0 14px rgb(255 255 255 / 0.9), 0 0 4px rgb(255 255 255 / 0.9); }
-  .hj__crumb { color: #0E2238; text-decoration: none; white-space: nowrap; font-size: 0.8125rem; font-weight: 500; padding: var(--s1) var(--s2); }
-  /* A soft light haze behind the words, no edges, so they read over cloud and rock. */
-  .hj__crumb::before, .hj__desc::before { content: ''; position: absolute; inset: -0.9rem -2.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0)); pointer-events: none; }
-  .hj__crumb:hover { text-decoration: underline; }
-  .hj__desc { width: min(76rem, calc(100% - 2 * var(--s4))); text-align: center; font-size: 1.0625rem; line-height: 1.45; font-weight: 500; color: #0E2238; text-wrap: balance; }
+  /* Under the shoe, in front of everything, with a soft light haze and no card. */
+  .hj__desc { position: absolute; z-index: 7; left: 50%; top: 0; margin: 0; will-change: transform, opacity; text-shadow: 0 0 14px rgb(255 255 255 / 0.9), 0 0 4px rgb(255 255 255 / 0.9); }
+  .hj__desc::before { content: ''; position: absolute; inset: -0.9rem -2.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0)); pointer-events: none; }
+  .hj__desc { width: min(36rem, calc(100% - 2 * var(--s4))); text-align: center; font-size: 1.0625rem; line-height: 1.45; font-weight: 500; color: #0E2238; text-wrap: balance; }
   @media (max-width: 640px) { .hj__desc { font-size: var(--t-16, 1rem); } }
 
   .hj__note {
@@ -542,6 +534,5 @@ const shoes: { name: string; v: Partial<Record<(typeof rows)[number], string>> }
 
   /* No script: the scene and the title only. */
   .hj:not(.is-live, .is-still) :is(.hj__stage, .hj__over) { display: none; }
-  .hj:not(.is-live, .is-still) .hj__crumb { top: var(--s4); transform: translateX(-50%); }
   .hj:not(.is-live, .is-still) .hj__desc { top: auto; bottom: var(--s8); transform: translateX(-50%); }
 </style>
