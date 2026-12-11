@@ -39,10 +39,19 @@ const shoes = [
 <section class="hj" aria-label={title}>
   <div class="hj__pin">
     <img class="hj__layer hj__far" src={`${img}/far.webp`} alt="" width="2400" height="1350" fetchpriority="high" />
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset={`${img}/store-tall.webp`} width="1080" height="1920" />
+      <img class="hj__store" src={`${img}/store-wide.webp`} alt="" width="2400" height="1350" loading="lazy" />
+    </picture>
     <h1 class="hj__title">{title.split(' ').map((w) => <span>{w}</span>)}</h1>
+    <!-- The other two shoes, out of focus in the distance: a hint that there are three. -->
+    <img class="hj__far-shoe" data-i="1" src={`${img}/tennis.webp`} alt="" width="1200" height="748" />
+    <img class="hj__far-shoe" data-i="2" src={`${img}/lifestyle.webp`} alt="" width="1200" height="748" />
     <img class="hj__layer hj__mid" src={`${img}/mid.webp`} alt="" width="2400" height="1350" />
+    <img class="hj__layer hj__near" src={`${img}/near.webp`} alt="" width="2400" height="1350" />
 
     <div class="hj__stage" aria-hidden="true">
+      {[0, 1, 2].map((i) => <span class="hj__glow" data-i={i}></span>)}
       <div class="hj__shoe" data-i="0">
         <div class="hj__bob"><div class="hj__rig">
           {parts.map((p) => <img class={`hj__part hj__part--${p.id}`} src={`${img}/trail-${p.id}.webp`} alt="" width="1200" height="748" />)}
@@ -51,8 +60,6 @@ const shoes = [
       <div class="hj__shoe" data-i="1"><div class="hj__bob"><img class="hj__whole" src={`${img}/tennis.webp`} alt="" width="1200" height="748" /></div></div>
       <div class="hj__shoe" data-i="2"><div class="hj__bob"><img class="hj__whole" src={`${img}/lifestyle.webp`} alt="" width="1200" height="748" /></div></div>
     </div>
-
-    <img class="hj__layer hj__near" src={`${img}/near.webp`} alt="" width="2400" height="1350" />
 
     <div class="hj__over" aria-hidden="true">
       {parts.map((p) => <span class="hj__label" data-id={p.id}><i></i>{p.label}</span>)}
@@ -81,6 +88,7 @@ const shoes = [
     const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
     const pin = $('.hj__pin'), far = $('.hj__far'), mid = $('.hj__mid'), near = $('.hj__near');
     const title = $('.hj__title'), copy = $('.hj__copy'), flood = $('.hj__flood');
+    const store = $('.hj__store'), farShoes = $$('.hj__far-shoe'), glows = $$('.hj__glow');
     const shoes = $$('.hj__shoe'), bobs = $$('.hj__bob'), rig = $('.hj__rig');
     const cards = $$('.hj__card'), gaps = $$('.hj__gap');
     const labels = new Map($$('.hj__label').map((l) => [l.dataset.id!, l]));
@@ -107,6 +115,12 @@ const shoes = [
     };
     const partEl = Object.fromEntries(Object.keys(SPREAD).map((k) => [k, $(`.hj__part--${k}`)]));
 
+    /* Where the three pads sit in the store photos (centre x, y and width,
+       as fractions of the image), measured from the lit versions. */
+    const PADS = {
+      wide: { iw: 2400, ih: 1350, x: [0.2826, 0.4981, 0.7136], y: 0.6244, w: 0.147 },
+      tall: { iw: 1080, ih: 1920, x: [0.2584, 0.5003, 0.7416], y: 0.6005, w: 0.176 },
+    };
     let W = 0, H = 0, narrow = false;
     let mx = 0, my = 0, tx = 0, ty = 0;   // pointer, eased and target, -1 to 1
 
@@ -131,15 +145,23 @@ const shoes = [
       const land = seg(p, 0.71, 0.86);
 
       // World: far barely moves, the meadow slides out of frame.
-      if (!cmp) {
-        layer(far, mix(1.06, 1.14, d), mix(0, -2, d), 8);
-        layer(mid, mix(1.08, 1.3, d), mix(0, 7, d), 20);
-        layer(near, mix(1.12, 1.9, d), mix(0, 32, d), 44);
-      } else {
-        layer(far, 1.08, -1, 8); layer(mid, 1.14, 3, 20); layer(near, 1.32, 16, 44);
-      }
-      far.style.filter = `blur(${cmp ? 3 : dive * 6}px)`;
-      mid.style.filter = `blur(${cmp ? 4 : dive * 8}px)`;
+      // Outside: the valley. Inside (after the lime): the store.
+      for (const el of [far, mid, near, title, ...farShoes]) el.style.visibility = cmp ? 'hidden' : 'visible';
+      store.style.visibility = cmp ? 'visible' : 'hidden';
+      layer(far, mix(1.06, 1.14, d), mix(0, -2, d), 8);
+      layer(mid, mix(1.08, 1.3, d), mix(0, 7, d), 20);
+      layer(near, mix(1.12, 1.9, d), mix(0, 32, d), 44);
+      far.style.filter = `blur(${dive * 6}px)`;
+      mid.style.filter = `blur(${dive * 8}px)`;
+      // The other two shoes hang far off in the valley, soft, then fade as you dive.
+      farShoes.forEach((el, i) => {
+        const fw = (narrow ? 0.3 : 0.15) * W;
+        const fx = (narrow ? [0.2, 0.8] : [0.12, 0.88])[i] * W;
+        const fy = (narrow ? 0.3 : 0.33) * H - d * H * 0.08;
+        el.style.width = `${fw}px`;
+        el.style.transform = `translate3d(${fx - fw / 2 - mx * 16}px, ${fy - fw * R / 2 - my * 10}px, 0) scale(${1 + d * 0.15})`;
+        el.style.opacity = String(0.85 * (1 - seg(p, 0.5, 0.6)));
+      });
 
       const tFade = seg(p, 0.12, 0.26);
       title.style.opacity = String(cmp ? 0 : 1 - tFade);
@@ -160,7 +182,7 @@ const shoes = [
         const w = mix(mix(w0, w1, d), fitW, ex);
         const h = w * R;
         const cx = W / 2;
-        const cy = mix(mix(narrow ? 0.62 : 0.64, 0.52, d) * H, H * 0.5 + 0.135 * h, ex);
+        const cy = mix(mix(narrow ? 0.56 : 0.55, 0.47, d) * H, H * 0.5 + 0.135 * h, ex);
         put(shoes[0], cx, cy, w, 28, `scale(${1 + dive * dive * 13})`);
         shoes[0].style.transformOrigin = `${TAG.x * 100}% ${TAG.y * 100}%`;
         shoes[0].style.opacity = '1';
@@ -188,31 +210,48 @@ const shoes = [
           lb.style.opacity = String(lab);
         }
         shoes.slice(1).forEach((s) => (s.style.opacity = '0'));
+        glows.forEach((g) => (g.style.opacity = '0'));
         cards.forEach((c) => (c.style.opacity = '0'));
         root.classList.remove('is-row');
       } else {
-        // Three shoes land in a soft arc; shoe 1 is whole again.
+        // Inside the store: the camera settles, each shoe drops onto its pad,
+        // the pad lights as the shoe lands, the card floats in above it.
         $$('.hj__label').forEach((l) => (l.style.opacity = '0'));
         rig.style.transform = 'none';
         for (const [k, el] of Object.entries(partEl)) {
           el.style.transform = 'none';
           el.style.opacity = k === 'insole' || k === 'rfid' ? '0' : '1';
         }
-        const xs = narrow ? [0.2, 0.5, 0.8] : [0.22, 0.5, 0.78];
-        const rowW = narrow ? W * 0.3 : Math.min(W * 0.25, (H * 0.36) / R);
-        const base = narrow ? 0.72 : 0.64;
+        const P = narrow ? PADS.tall : PADS.wide;
+        const sc = Math.max(W / P.iw, H / P.ih), dw = P.iw * sc, dh = P.ih * sc;
+        const zoom = mix(1.14, 1, out3(seg(p, 0.7, 0.84)));      // the camera settles
+        store.style.transform = `translate3d(${-mx * 10}px, ${-my * 6}px, 0) scale(${zoom})`;
+        const at = (u: number, v: number) => ({
+          x: W / 2 + ((W - dw) / 2 + u * dw - W / 2) * zoom - mx * 10,
+          y: H / 2 + ((H - dh) / 2 + v * dh - H / 2) * zoom - my * 6,
+        });
+        const padW = P.w * dw * zoom;
+        const sw = padW * (narrow ? 1.55 : 1.7);
         shoes.forEach((s, i) => {
-          const t = clamp((land - i * 0.14) / 0.6);
-          const cy = H * (base - (i === 1 ? 0.035 : 0)) + (1 - back(t)) * H * 0.28;
+          const t = clamp((land - i * 0.16) / 0.55);
+          const pad = at(P.x[i], P.y);
+          const hover = sw * R * 0.06;                                // floats just above the pad
+          const bottom = pad.y - hover - (1 - back(t)) * H * 0.4;
+          const cy = bottom - sw * R * 0.42;
           s.style.transformOrigin = '50% 50%';
           s.style.filter = 'none';
-          put(s, xs[i] * W, cy, rowW, 28, `scale(${mix(0.8, 1, out3(t))})`);
+          put(s, pad.x, cy, sw, 0, `scale(${mix(0.85, 1, out3(t))})`);
           s.style.opacity = String(clamp(t * 3));
+          const gl = glows[i];
+          gl.style.width = `${padW * 1.05}px`;
+          gl.style.height = `${padW * 1.05 * (narrow ? 0.2 : 0.26)}px`;
+          gl.style.transform = `translate3d(${pad.x}px, ${pad.y}px, 0) translate(-50%, -50%)`;
+          gl.style.opacity = String(clamp((t - 0.6) / 0.25));
           const c = cards[i];
           const k = out3(seg(p, [0.84, 0.865, 0.885][i], [0.92, 0.945, 0.965][i]));
           c.style.opacity = String(k);
-          c.style.width = `${narrow ? W * 0.3 : Math.min(rowW * 0.9, 250)}px`;
-          c.style.transform = `translate3d(${xs[i] * W - mx * 28}px, ${cy - (rowW * R) / 2 - 10 + (1 - k) * 14}px, 0) translate(-50%, -100%)`;
+          c.style.width = `${narrow ? W * 0.3 : Math.min(sw * 0.82, 250)}px`;
+          c.style.transform = `translate3d(${pad.x}px, ${cy - sw * R * 0.36 - 12 + (1 - k) * 14}px, 0) translate(-50%, -100%)`;
         });
         root.classList.toggle('is-row', land >= 1);
         const g = seg(p, 0.92, 0.99);
@@ -272,7 +311,9 @@ const shoes = [
   .hj__layer { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; will-change: transform; }
   .hj__far { z-index: 0; transform-origin: 50% 40%; }
   .hj__mid { z-index: 2; transform-origin: 50% 70%; }
-  .hj__near { z-index: 4; transform-origin: 50% 100%; pointer-events: none; }
+  .hj__near { z-index: 3; transform-origin: 50% 100%; pointer-events: none; }
+  .hj__store { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; visibility: hidden; }
+  .hj__far-shoe { position: absolute; left: 0; top: 0; z-index: 3; max-width: none; height: auto; filter: blur(5px) saturate(0.9); opacity: 0.85; will-change: transform; }
 
   /* The title stands in the landscape: behind the hills, in front of the sky. */
   .hj__title {
@@ -284,13 +325,19 @@ const shoes = [
   }
   @media (max-aspect-ratio: 4/5) { .hj__title { top: 11%; font-size: 17vw; flex-direction: column; align-items: center; } }
 
-  .hj__stage { position: absolute; inset: 0; z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+  .hj__stage { position: absolute; inset: 0; z-index: 4; transform-style: preserve-3d; pointer-events: none; }
   .hj__shoe { position: absolute; left: 0; top: 0; will-change: transform; }
   .hj__bob { position: relative; aspect-ratio: 1200 / 748; }
   .hj__rig { position: absolute; inset: 0; transform-style: preserve-3d; }
   .hj__part, .hj__whole { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
   .hj__part, .hj__whole { filter: drop-shadow(0 14px 18px rgb(14 34 56 / 0.22)); }
   .hj__part--insole { opacity: 0; }
+  /* A pad lighting up under a shoe that has just landed. */
+  .hj__glow {
+    position: absolute; left: 0; top: 0; opacity: 0; border-radius: 50%;
+    background: radial-gradient(closest-side, #E4FF9A, #A8E24C 55%, rgb(168 226 76 / 0) 100%);
+    box-shadow: 0 0 40px 8px rgb(168 226 76 / 0.45);
+  }
   .hj__part--rfid { filter: drop-shadow(0 0 18px rgb(168 226 76 / 0.9)); }
   /* Resting in the row, each shoe drifts on its own beat. */
   @media (prefers-reduced-motion: no-preference) {
