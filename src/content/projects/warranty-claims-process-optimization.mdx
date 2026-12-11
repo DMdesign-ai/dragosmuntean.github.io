@@ -6,6 +6,7 @@ tags: ["UX Research", "Prototyping", "UI Design"]
 category: "work"
 company: "On"
 figure: "2.3× faster"
+hero: phone
 role: "Senior UX/UI Designer"
 team: "Post-purchase team: PM, developers, me"
 impact:
@@ -25,6 +26,7 @@ flow:
 import Loop from '../../components/race/graphics/Loop.astro';
 import FormChecks from '../../components/race/graphics/FormChecks.astro';
 import Bars from '../../components/race/graphics/Bars.astro';
+import Flow from '../../components/race/Flow.astro';
 
 
 ## The problem
@@ -51,6 +53,8 @@ They also helped us see the limits. We worked with external partners, and their 
 I mapped the whole journey to see where claims got stuck and where customers dropped off.
 
 Most of the delay came from the back and forth. A claim came in with something missing, support wrote to ask for it, and the claim waited again. Customers often only found out later that their claim wasn't complete.
+
+<div class="gfx gfx--flow"><Flow steps={frontmatter.flow} dir="down" label="How a claim moves now: three checks in the form, then a complete claim reaches support and is processed. The step where support wrote back for missing details is removed." /></div>
 
 ## The fix
 

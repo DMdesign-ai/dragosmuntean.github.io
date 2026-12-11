@@ -41,6 +41,24 @@ const path = Astro.url.pathname;
   <link rel="home" href="/" />
   <meta name="description" content={description} />
   <script is:inline>document.documentElement.classList.add('js');</script>
+  <script is:inline>
+    /* Page-to-page morphs run only between a Warranty Claims tile and its
+       case study; every other link loads as before. */
+    (function () {
+      var wc = '/work/warranty-claims-process-optimization/';
+      var involves = function (from, to) {
+        return [from, to].some(function (u) { try { return new URL(u).pathname.indexOf(wc) > -1; } catch (e) { return false; } });
+      };
+      addEventListener('pageswap', function (e) {
+        if (e.viewTransition && !(e.activation && involves(location.href, e.activation.entry.url))) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); }
+      });
+      addEventListener('pagereveal', function (e) {
+        if (!e.viewTransition) return;
+        var a = window.navigation && navigation.activation;
+        if (!(a && a.from && involves(a.from.url, location.href))) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); }
+      });
+    })();
+  </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body class={`${ground === 'night' ? 'on-night' : 'on-snow'}${menu ? '' : ' no-menu'}`}>

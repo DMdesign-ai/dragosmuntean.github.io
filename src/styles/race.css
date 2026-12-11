@@ -724,6 +724,9 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 
 /* A graphic that should be as wide as its content, centred. */
 .gfx--narrow > * { max-width: 30rem; margin-inline: auto; }
+/* A flow diagram keeps the width it was laid out for, so its connectors
+   run down the gaps between boxes. */
+.gfx.gfx--flow .flow { max-width: 32rem; margin-inline: auto; }
 
 /* --- CTA: a link that takes you somewhere (open the project, play it full
        screen, read the original). A real button, so it reads as the next
@@ -741,3 +744,25 @@ a:hover .arrow--out,  a:focus-visible .arrow--out  { translate: 2px -2px; }
 .cta .arrow { transition: transform var(--dur-fast) var(--ease); }
 .cta:hover .arrow { transform: translateX(3px); }
 .cta:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* ---------- page morph: Warranty Claims tile into its case study ----------
+   Cross-document view transitions (Chrome, Edge, Safari 18.2+). Browsers
+   without them load the page as usual; reduced motion turns them off. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-group(root) { animation-duration: 320ms; }
+::view-transition-group(wc-card),
+::view-transition-group(wc-phone) { animation-duration: 640ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+/* The tile and the case hero differ in shape, so neither snapshot is
+   stretched: the tile's own olive ground grows from the tile to the hero,
+   then the hero fades in on top of it. */
+::view-transition-image-pair(wc-card) {
+  overflow: hidden; border-radius: var(--r-lg);
+  background: linear-gradient(160deg, #2E3B1C 0%, #151B0F 100%);
+}
+::view-transition-old(wc-card),
+::view-transition-new(wc-card) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(wc-card) { animation: vt-out 160ms ease-out both; }
+::view-transition-new(wc-card) { animation: vt-in 300ms ease-out 360ms both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }

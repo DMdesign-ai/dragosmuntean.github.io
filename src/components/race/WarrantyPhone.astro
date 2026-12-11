@@ -1,0 +1,259 @@
+---
+/**
+ * The Warranty Claims flow on a phone, looping.
+ *
+ * Recreated in HTML and CSS from the mobile designs in Dragos's Figma file
+ * (the "On Code" flow). These are not exported screens: the layout, copy
+ * and steps follow the designs, the type is the site's own, the On mark is
+ * cropped from a screenshot of on.com, and the shoe is a stand-in from the
+ * Hybrid Explorer scene.
+ *
+ * The screen is drawn at 300 px wide and scaled to fit the phone, so it
+ * reads the same in the homepage tile and at the top of the case study.
+ * Both copies share view-transition names, so a click on the tile grows
+ * the phone into the case study.
+ */
+interface Props { size?: 'tile' | 'hero'; label?: string }
+const { size = 'tile', label = 'A warranty claim on a phone: the customer picks the shoe, the order is matched, photos are added, and the claim is started.' } = Astro.props;
+const dir = '/images/projects/warranty-phone';
+const steps = ['Contact information', 'Order information', 'Product selection', 'Warranty information', 'Review and submit claim'];
+---
+<div class:list={['wp', `wp--${size}`]} role="img" aria-label={label} data-step="0">
+  <span class="wp__island" aria-hidden="true"></span>
+  <div class="wp__screen" aria-hidden="true">
+    <div class="wp__ui">
+      <div class="wp__status"><span>9:41</span><span class="wp__bars"><i></i><i></i><i></i><i></i></span></div>
+
+      <!-- 1. The product page: the way into a claim. -->
+      <section class="wp__page wp__page--product">
+        <img class="wp__mark" src={`${dir}/on-mark.png`} alt="" width="61" height="122" />
+        <div class="wp__hero"><img src={`${dir}/shoe.webp`} alt="" width="720" height="451" /></div>
+        <p class="wp__model">Cloudeclipse</p>
+        <div class="wp__links">
+          <span class="wp__link">Returns &amp; Exchanges<b>→</b></span>
+          <span class="wp__link wp__link--go">Warranty<b>→</b><span class="wp__tap"></span></span>
+        </div>
+        <span class="wp__link wp__link--wide">Trade in<b>→</b></span>
+        <footer class="wp__foot"><b>On newsletter</b><span>Sign up for exclusive offers and product previews</span><i>Email</i></footer>
+      </section>
+
+      <!-- 2. The claim form: each step closes with a tick once it checks out. -->
+      <section class="wp__page wp__page--form">
+        <img class="wp__mark" src={`${dir}/on-mark.png`} alt="" width="61" height="122" />
+        <h3 class="wp__h">Warranty claims</h3>
+        <p class="wp__intro">A claim can only be made for purchases from On or an authorized retailer, and needs proof of purchase.</p>
+        <ol class="wp__steps">
+          {steps.map((s, i) => (
+            <li class="wp__step" data-i={i}>
+              <span class="wp__row"><span class="wp__dot"><span class="wp__n">{i + 1}</span><svg viewBox="0 0 16 16"><path d="M4 8.4l2.6 2.6L12 5.6" /></svg></span>{s}</span>
+              <span class="wp__body"><span class="wp__in">
+                {i === 0 && <span class="wp__done">Michael Ocean<br />existing-user@example.com</span>}
+                {i === 1 && <>
+                  <span class="wp__label">Order number</span>
+                  <span class="wp__field"><span class="wp__typed">R 123 123 123</span></span>
+                  <span class="wp__done">R 123 123 123</span>
+                </>}
+                {i === 2 && <span class="wp__card"><img src={`${dir}/shoe.webp`} alt="" width="720" height="451" /><span>Cloudeclipse<br /><small>9 Women's</small></span></span>}
+                {i === 3 && <>
+                  <span class="wp__label">Photos of the soles, inner tag and defect</span>
+                  <span class="wp__photos">
+                    <span class="wp__photo" data-p="0"><img src={`${dir}/shoe.webp`} alt="" /></span>
+                    <span class="wp__photo" data-p="1"><img src={`${dir}/shoe.webp`} alt="" /></span>
+                    <span class="wp__photo" data-p="2"><img src={`${dir}/shoe.webp`} alt="" /></span>
+                  </span>
+                  <span class="wp__done">Images uploaded successfully.</span>
+                </>}
+                {i === 4 && <span class="wp__btn">Submit claim</span>}
+              </span></span>
+            </li>
+          ))}
+        </ol>
+        <span class="wp__cancel">Cancel warranty claim</span>
+        <footer class="wp__foot"><b>On newsletter</b><span>Sign up for exclusive offers and product previews</span><i>Email</i></footer>
+      </section>
+
+      <!-- 3. The claim is in. -->
+      <section class="wp__page wp__page--done">
+        <img class="wp__mark" src={`${dir}/on-mark.png`} alt="" width="61" height="122" />
+        <h3 class="wp__h">Warranty claim started</h3>
+        <p class="wp__thanks">Thank you for your inquiry, Michael. We'll look at your claim and get back to you <b>within 14 business days.</b></p>
+        <span class="wp__card"><img src={`${dir}/shoe.webp`} alt="" width="720" height="451" /><span>Cloudeclipse<br /><small>9 Women's</small></span></span>
+        <span class="wp__btn">Continue shopping</span>
+        <footer class="wp__foot"><b>On newsletter</b><span>Sign up for exclusive offers and product previews</span><i>Email</i></footer>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* The loop. Each step holds for its time, then the next one shows; the
+     last returns to the start. It runs only while the phone is on screen,
+     and not at all with reduced motion (the last step stays). The step is
+     kept for the page the tile opens, so the phone carries on there. */
+  const HOLD = [1500, 700, 700, 900, 800, 700, 420, 420, 650, 650, 450, 3200];
+  const LAST = HOLD.length - 1;
+  const KEY = 'wp-step';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.wp').forEach((el) => {
+    const screen = el.querySelector<HTMLElement>('.wp__screen')!;
+    /* Scale the 300 px screen to the phone. */
+    const fit = () => el.style.setProperty('--k', String(screen.clientWidth / 300));
+    new ResizeObserver(fit).observe(screen);
+    fit();
+
+    if (still) { el.dataset.step = String(LAST); return; }
+
+    let step = Number(el.dataset.step) || 0;
+    let timer = 0;
+    let seen = false;
+    const tick = () => {
+      step = step >= LAST ? 0 : step + 1;
+      el.dataset.step = String(step);
+      timer = window.setTimeout(tick, HOLD[step]);
+    };
+    const run = () => { if (!timer && seen && !document.hidden) timer = window.setTimeout(tick, HOLD[step]); };
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? run() : stop(); }).observe(el);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+
+    /* Opening the case study from a tile keeps the phone where it was. */
+    el.closest('a')?.addEventListener('click', () => {
+      try { sessionStorage.setItem(KEY, String(step)); } catch {}
+    });
+  });
+</script>
+
+<style>
+  .wp {
+    --k: 1;
+    position: relative; box-sizing: border-box;
+    aspect-ratio: 316 / 666;
+    padding: 2.6%;
+    background: #0B0C0B; border-radius: 13% / 6.2%;
+    box-shadow: 0 30px 60px -24px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.14);
+    view-transition-name: wc-phone;
+  }
+  .wp__island {
+    position: absolute; z-index: 2; top: 3.6%; left: 50%; translate: -50% 0;
+    width: 30%; height: 2.9%; border-radius: 999px; background: #0B0C0B;
+  }
+  .wp__screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 11% / 5.2%; background: #fff; }
+  .wp__ui {
+    position: absolute; left: 0; top: 0; width: 300px; height: 650px;
+    transform: scale(var(--k)); transform-origin: 0 0;
+    font-family: var(--f-read); color: #111; font-size: 11px; line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wp__status { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 26px 0 30px; font-size: 13px; font-weight: 600; }
+  .wp__bars { display: flex; gap: 2px; align-items: flex-end; }
+  .wp__bars i { display: block; width: 3px; background: #111; border-radius: 1px; }
+  .wp__bars i:nth-child(1) { height: 4px; } .wp__bars i:nth-child(2) { height: 6px; }
+  .wp__bars i:nth-child(3) { height: 8px; } .wp__bars i:nth-child(4) { height: 10px; }
+
+  /* Pages slide in from the right, like the real flow. */
+  .wp__page { position: absolute; inset: 44px 0 0; padding: 8px 18px 18px; background: #fff; transition: transform 520ms var(--ease), opacity 520ms var(--ease); }
+  .wp__page--form, .wp__page--done { transform: translateX(100%); }
+  .wp[data-step] .wp__page--product { transform: none; }
+  .wp:not([data-step="0"]):not([data-step="1"]) .wp__page--product { transform: translateX(-30%); opacity: 0; }
+  .wp:not([data-step="0"]):not([data-step="1"]) .wp__page--form { transform: none; }
+  .wp[data-step="11"] .wp__page--form { transform: translateX(-30%); opacity: 0; }
+  .wp[data-step="11"] .wp__page--done { transform: none; }
+
+  .wp__mark { display: block; width: auto; height: 22px; margin-bottom: 12px; }
+  .wp__h { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 8px; }
+  .wp__intro, .wp__thanks { color: #444; margin: 0 0 14px; }
+
+  /* Product page */
+  .wp__hero { margin: 0 -18px; height: 210px; display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 55%, #fff 0%, #EEEFEB 70%); }
+  .wp__hero img { width: 86%; height: auto; transform: rotate(-6deg); }
+  .wp__model { margin: 12px 0 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .wp__links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .wp__link { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 92px; padding: 12px; background: #F4F4F2; border-radius: 6px; font-size: 13px; font-weight: 600; }
+  .wp__link b { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #111; border-radius: 50%; font-weight: 400; }
+  .wp__link--wide { height: 70px; }
+  .wp__tap { position: absolute; left: 70%; top: 64%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: rgba(17,17,17,0.18); transform: scale(0.3); opacity: 0; }
+  .wp[data-step="1"] .wp__tap { animation: wp-tap 600ms var(--ease) forwards; }
+  .wp[data-step="1"] .wp__link--go { background: #E9E9E5; }
+  @keyframes wp-tap { 30% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+  /* Form steps: closed rows, one open at a time, ticks as they pass. */
+  .wp__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .wp__step { border: 1px solid #E4E4E0; border-radius: 6px; padding: 10px 12px; transition: border-color 300ms; }
+  .wp__row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+  .wp__dot { position: relative; flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid #111; border-radius: 50%; font-size: 9px; transition: background 260ms, color 260ms; }
+  .wp__dot svg { position: absolute; width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset 320ms var(--ease) 80ms; }
+  .wp__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease); }
+  .wp__in { overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding-left: 26px; }
+  .wp__in > :first-child { margin-top: 8px; }
+  .wp__label { color: #666; font-size: 10px; }
+  .wp__field { display: block; height: 30px; padding: 0 8px; border: 1px solid #CFCFCB; border-radius: 4px; line-height: 30px; font-size: 11px; }
+  .wp__typed { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: top; max-width: 0; }
+  .wp__done { color: #444; font-size: 10.5px; }
+  .wp__card { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #E4E4E0; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .wp__card img { width: 56px; height: 36px; object-fit: contain; }
+  .wp__card small { font-weight: 400; color: #666; }
+  .wp__photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .wp__photo { position: relative; aspect-ratio: 1; border: 1px dashed #BDBDB8; border-radius: 4px; overflow: hidden; background: #FAFAF8; }
+  .wp__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.15); transition: opacity 300ms, transform 420ms var(--ease); background: #1E2633; }
+  .wp__photo[data-p="0"] img { object-position: 85% 90%; }
+  .wp__photo[data-p="1"] img { object-position: 20% 30%; }
+  .wp__photo[data-p="2"] img { object-position: 50% 60%; }
+  .wp__btn { display: block; height: 34px; border-radius: 999px; background: #111; color: #fff; text-align: center; line-height: 34px; font-size: 12px; font-weight: 600; transition: transform 160ms; }
+  .wp__page--done .wp__card { margin-bottom: 14px; }
+
+  .wp__cancel { display: block; margin: 12px 0 0; text-align: center; font-size: 10px; text-decoration: underline; color: #444; }
+  .wp__foot { display: flex; flex-direction: column; gap: 6px; margin: 18px -18px 0; padding: 18px 18px 200px; background: #111; color: #fff; font-size: 10px; }
+  .wp__foot b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .wp__foot span { color: #B5B5B0; }
+  .wp__foot i { font-style: normal; color: #8A8A85; padding: 6px 0; border-bottom: 1px solid #444; margin-top: 6px; }
+  .wp__page--done .wp__btn { margin-bottom: 4px; }
+
+  /* Which step is open, by step of the loop:
+     2 order open · 3 typed · 4 product open · 5 warranty open ·
+     6–8 photos in · 9 review open · 10 submit pressed · 11 done. */
+  .wp[data-step="2"] .wp__step[data-i="1"] .wp__body,
+  .wp[data-step="3"] .wp__step[data-i="1"] .wp__body,
+  .wp[data-step="4"] .wp__step[data-i="2"] .wp__body,
+  .wp:is([data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"]) .wp__step[data-i="3"] .wp__body,
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="4"] .wp__body { grid-template-rows: 1fr; }
+  .wp[data-step="2"] .wp__step[data-i="1"],
+  .wp[data-step="3"] .wp__step[data-i="1"],
+  .wp[data-step="4"] .wp__step[data-i="2"],
+  .wp:is([data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"]) .wp__step[data-i="3"],
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="4"] { border-color: #111; }
+  /* The open field shows while typing; the summary line once it's done. */
+  .wp__step .wp__done { display: none; }
+  .wp__step[data-i="0"] .wp__done { display: block; }
+  .wp[data-step="3"] .wp__typed { max-width: 100px; transition: max-width 700ms steps(13); }
+  /* Ticked steps keep a one-line summary of what was entered. */
+  .wp__step[data-i="0"] .wp__body { grid-template-rows: 1fr; }
+  .wp:is([data-step="4"],[data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="1"] .wp__body { grid-template-rows: 1fr; }
+  .wp:is([data-step="4"],[data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="1"] :is(.wp__label, .wp__field) { display: none; }
+  .wp:is([data-step="4"],[data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="1"] .wp__done { display: block; }
+  .wp:is([data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="2"] .wp__body { grid-template-rows: 1fr; }
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="3"] :is(.wp__label, .wp__photos) { display: none; }
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="3"] .wp__body { grid-template-rows: 1fr; }
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="3"] .wp__done { display: block; }
+  /* Photos land one by one. */
+  .wp:is([data-step="6"],[data-step="7"],[data-step="8"]) .wp__photo[data-p="0"] img,
+  .wp:is([data-step="7"],[data-step="8"]) .wp__photo[data-p="1"] img,
+  .wp[data-step="8"] .wp__photo[data-p="2"] img { opacity: 1; transform: none; }
+  .wp:is([data-step="6"],[data-step="7"],[data-step="8"]) .wp__photo[data-p="0"],
+  .wp:is([data-step="7"],[data-step="8"]) .wp__photo[data-p="1"],
+  .wp[data-step="8"] .wp__photo[data-p="2"] { border-style: solid; }
+  .wp[data-step="10"] .wp__page--form .wp__btn { transform: scale(0.96); background: #333; }
+  /* Ticks. */
+  .wp__step[data-i="0"] .wp__dot,
+  .wp:not([data-step="0"]):not([data-step="1"]):not([data-step="2"]):not([data-step="3"]) .wp__step[data-i="1"] .wp__dot,
+  .wp:is([data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="2"] .wp__dot,
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="3"] .wp__dot { background: #111; color: transparent; }
+  .wp__step[data-i="0"] .wp__dot svg,
+  .wp:not([data-step="0"]):not([data-step="1"]):not([data-step="2"]):not([data-step="3"]) .wp__step[data-i="1"] .wp__dot svg,
+  .wp:is([data-step="5"],[data-step="6"],[data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="2"] .wp__dot svg,
+  .wp:is([data-step="9"],[data-step="10"],[data-step="11"]) .wp__step[data-i="3"] .wp__dot svg { stroke-dashoffset: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wp *, .wp *::before { transition: none !important; animation: none !important; }
+  }
+</style>

@@ -2,6 +2,7 @@
 /** A case study as a tile. Styles live in src/styles/tiles.css. */
 import type { CollectionEntry } from 'astro:content';
 import Flow from './Flow.astro';
+import WarrantyPhone from './WarrantyPhone.astro';
 import { caseLook, helpTileFlow } from '../../lib/cases';
 
 interface Props { entry: CollectionEntry<'projects'>; style?: string; class?: string; eager?: boolean }
@@ -16,7 +17,7 @@ const d = entry.data;
       {look.kind === 'flow'
         ? <span aria-hidden="true" style="display:contents"><Flow steps={helpTileFlow} dir="down" compact label="How a help centre question gets answered" /></span>
         : look.kind === 'screen'
-          ? <span class="phone"><span class="phone__island" aria-hidden="true"></span><img src={look.img} alt={look.alt} loading={loading} decoding="async" /></span>
+          ? <WarrantyPhone label={look.alt} />
           : <img src={look.img} alt={look.alt} loading={loading} decoding="async" />}
     </span>
     <span class="case__text">

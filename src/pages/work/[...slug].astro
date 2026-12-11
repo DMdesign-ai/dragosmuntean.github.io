@@ -7,6 +7,7 @@ import Flow from '../../components/race/Flow.astro';
 import CaseTile from '../../components/race/CaseTile.astro';
 import HeroShoes from '../../components/race/HeroShoes.astro';
 import HeroShoesGranite from '../../components/race/HeroShoesGranite.astro';
+import WarrantyPhone from '../../components/race/WarrantyPhone.astro';
 import * as lucide from 'lucide-static';
 import '../../styles/tiles.css';
 
@@ -29,6 +30,10 @@ const quotesInBody = entry.body?.includes('<Quotes') ?? false;
 
 const year = d.date.getFullYear();
 /* A mood scene, when there is one, takes the flow's place at the top. */
+/* The phone hero sits beside the title, in the flow's place; the flow
+   then appears in the body instead. */
+const phone = d.hero === 'phone';
+const scene = d.hero && !phone;
 const showFlow = d.flow.length > 0 && !d.hero;
 /* Outcome lines with their Lucide icons (used as published, inlined at build). */
 const outcomes = d.impact.map((i) =>
@@ -49,13 +54,27 @@ const outcomes = d.impact.map((i) =>
   {d.hero === 'shoes-granite' && <HeroShoesGranite title={d.title} description={d.description} />}
 
   <!-- ── case hero: night, so the light case-study body reads as the document ── -->
-  <section class:list={['band casehero on-night', { 'casehero--after': d.hero }]}>
-    {!d.hero && <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>}
-    {!d.hero && <div class:list={['casetop', { 'casetop--flow': showFlow }]}>
+  <section class:list={['band casehero on-night', { 'casehero--after': scene, 'casehero--phone': phone }]}>
+    {!scene && <a class="back registry hit" href="/work/" data-back><span class="arrow arrow--back" aria-hidden="true">←</span> <span data-back-label>Work</span></a>}
+    {!scene && <div class:list={['casetop', { 'casetop--flow': showFlow, 'casetop--phone': phone }]}>
       <div>
         <h1 class="casetitle words"><Words text={d.title} /></h1>
         <p class="casedesc">{d.description}</p>
       </div>
+      {phone && (
+        <div class="casephone">
+          <WarrantyPhone size="hero" />
+          <script is:inline>
+            /* Carry on from the step the tile was showing, before the first
+               paint, so the morph lands on the same screen. */
+            (function () {
+              var el = document.querySelector('.casephone .wp'), s = null;
+              try { s = sessionStorage.getItem('wp-step'); sessionStorage.removeItem('wp-step'); } catch (e) {}
+              if (s !== null && el) el.setAttribute('data-step', s);
+            })();
+          </script>
+        </div>
+      )}
       {showFlow && (
         <div class="caseflow">
           <Flow steps={d.flow} dir="down" label={`How ${d.title} works, step by step`} />
@@ -164,6 +183,18 @@ const outcomes = d.impact.map((i) =>
   @media (max-width: 900px) {
     .casetop--flow { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .caseflow { padding: var(--s6); }
+  }
+
+  /* Phone hero: title on the left, the phone on the right. The section
+     shares the tile's view-transition name, so the tile grows into it. */
+  .casehero--phone { view-transition-name: wc-card; }
+  .casetop--phone { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s12); align-items: center; margin-bottom: var(--s12); }
+  .casetop--phone .casedesc { margin-bottom: 0; }
+  .casephone :global(.wp) { width: clamp(14rem, 19vw, 16.5rem); }
+  @media (max-width: 900px) {
+    .casetop--phone { grid-template-columns: minmax(0, 1fr); gap: var(--s8); }
+    .casephone { justify-self: center; }
+    .casephone :global(.wp) { width: min(16rem, 70vw); }
   }
 
   /* Outcome: three across, an icon beside each line. Stacks on a phone. */

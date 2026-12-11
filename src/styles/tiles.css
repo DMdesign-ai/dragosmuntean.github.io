@@ -30,20 +30,13 @@
   /* ---------- case tiles ---------- */
   .case { display: flex; flex-direction: column; }
   .case__media { position: relative; flex: 1; min-height: 0; display: block; overflow: hidden; }
-  /* Warranty: the real screen inside a phone frame drawn in CSS (a
-     recreated frame, not a product mockup file). */
-  .phone {
-    position: absolute; left: 50%; top: var(--s6);
-    width: min(58%, 14rem);
-    padding: 2.2%; box-sizing: border-box;
-    background: #0B0C0B; border-radius: 2rem;
-    box-shadow: 0 24px 48px -16px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12);
-    transform: translateX(-50%) rotate(-4deg);
-    transition: transform var(--dur) var(--ease);
-  }
-  .phone img { width: 100%; height: auto; display: block; border-radius: 1.6rem / 1.6rem; }
-  .phone__island { position: absolute; top: 3.2%; left: 50%; width: 30%; height: 3%; translate: -50% 0; border-radius: 999px; background: #0B0C0B; z-index: 1; }
-  .case--screen:hover .phone { transform: translateX(-50%) rotate(0deg) translateY(-4px); }
+  /* Warranty: the claim flow on an upright phone (recreated in code, see
+     WarrantyPhone.astro), with room on every side. The tile and the phone
+     carry view-transition names, so the tile grows into the case study. */
+  .case--screen { view-transition-name: wc-card; }
+  .case--screen .case__media { display: grid; place-items: center; padding: var(--s8) var(--s6) var(--s4); }
+  .case--screen .wp { height: 100%; max-width: 62%; width: auto; transition: transform var(--dur) var(--ease); }
+  .case--screen:hover .wp { transform: translateY(-4px); }
   /* Help Center: the flow, drawn in the tile's ink. */
   .case--flow .case__media { display: flex; align-items: center; padding: var(--s6) var(--s6) 0; }
   .case--flow .flow { width: 100%; }

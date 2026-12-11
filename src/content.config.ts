@@ -27,7 +27,7 @@ const projects = defineCollection({
     /** A full-height mood scene that opens the case study (illustration,
         not the shipped design). shoes: version 2, sunny and layered;
         shoes-granite: version 1, kept as an alternative. */
-    hero: z.enum(['shoes', 'shoes-granite']).optional(),
+    hero: z.enum(['shoes', 'shoes-granite', 'phone']).optional(),
     /** The real flow, drawn at the top of the case study. Steps run in
         order; a step may hold several boxes. Facts only, from the text. */
     flow: z
